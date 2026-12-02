@@ -4,11 +4,9 @@
 
 코딩테스트 문제 풀이 기록입니다. 알고리즘 **200**문제, SQL **39**문제 · 마지막 풀이 2026-12-02
 
-### [풀이 찾아보기 → woochan0408.github.io/algorithm-solutions](https://woochan0408.github.io/algorithm-solutions/)
+<a href="https://woochan0408.github.io/algorithm-solutions/"><img src="https://img.shields.io/badge/%ED%92%80%EC%9D%B4%20%EC%B0%BE%EC%95%84%EB%B3%B4%EA%B8%B0-%ED%8E%98%EC%9D%B4%EC%A7%80%20%EC%97%B4%EA%B8%B0-1F6FEB?style=for-the-badge" alt="풀이 찾아보기 페이지 열기"></a> <a href="LIST.md"><img src="https://img.shields.io/badge/%EC%A0%84%EC%B2%B4%20%EB%AA%A9%EB%A1%9D-200%EB%AC%B8%EC%A0%9C-24292F?style=for-the-badge" alt="전체 목록 200문제"></a> <a href="SQL/README.md"><img src="https://img.shields.io/badge/SQL-39%EB%AC%B8%EC%A0%9C-24292F?style=for-the-badge" alt="SQL 39문제"></a> <a href="https://woochan0408.github.io/algorithm-solutions/#retry"><img src="https://img.shields.io/badge/%EB%8B%A4%EC%8B%9C%20%ED%92%80%20%EB%AC%B8%EC%A0%9C-71%EB%AC%B8%EC%A0%9C-C2410C?style=for-the-badge" alt="다시 풀 문제 71문제"></a> <a href="https://solved.ac/tesabel48"><img src="http://mazassumnida.wtf/api/mini/generate_badge?boj=tesabel48" height="28" alt="solved.ac"></a>
 
-문제 이름·번호·풀이 본문 검색, 분류·난이도·출처로 걸러 보기, 다시 풀 문제 모아 보기를 한 화면에서 합니다.
-
-[![solved.ac](http://mazassumnida.wtf/api/mini/generate_badge?boj=tesabel48)](https://solved.ac/tesabel48)
+페이지에서 문제 이름·번호·풀이 본문 검색, 분류·난이도·출처 필터, 다시 풀 문제 모아 보기를 하고, 자작 문제는 그 자리에서 풀고 채점합니다.
 
 ## 최근 푼 문제
 
@@ -25,25 +23,29 @@
 | 2026&#8209;04&#8209;01 | <img src="assets/tier/8.svg" height="18" alt="S3"> | [🔢 Four Squares](https://boj.kr/17626) | 수학 | [풀&#8288;이](solutions/Math/FourSquares_17626.md) | 🔁 |
 | 2026&#8209;03&#8209;28 | <img src="assets/tier/8.svg" height="18" alt="S3"> | [🧩 2×n 타일링 2](https://boj.kr/11727) | DP | [풀&#8288;이](solutions/DP/2%C3%97n%ED%83%80%EC%9D%BC%EB%A7%812_11727.md) |  |
 
-전체 200문제는 [찾아보기 페이지](https://woochan0408.github.io/algorithm-solutions/) 또는 [LIST.md](LIST.md)에 있습니다.
+<a href="LIST.md"><img src="https://img.shields.io/badge/%EC%A0%84%EC%B2%B4%20%EB%AA%A9%EB%A1%9D-LIST.md-24292F?style=for-the-badge" alt="전체 목록 LIST.md"></a> <a href="https://woochan0408.github.io/algorithm-solutions/"><img src="https://img.shields.io/badge/%EA%B2%80%EC%83%89%20%C2%B7%20%ED%95%84%ED%84%B0-%ED%8E%98%EC%9D%B4%EC%A7%80%EC%97%90%EC%84%9C%20%EB%B3%B4%EA%B8%B0-1F6FEB?style=for-the-badge" alt="검색 · 필터 페이지에서 보기"></a>
 
 ## 분류
 
 | 묶음 | 분류 (문제 수) |
 |:--:|:--|
-| 탐색 | [BFS/DFS](solutions/BFS_DFS) 34 · [이분탐색](solutions/Binary_Search) 9 · [브루트포스](solutions/Brute_Force) 7 |
-| 그래프 | [그래프](solutions/Graph) 3 · [최단경로](solutions/Shortest_Path) 6 · [위상정렬](solutions/Topological_Sort) 0 · [유니온파인드](solutions/Union_Find) 2 |
-| 자료구조 | [스택/큐](solutions/Stack_Queue) 8 · [트리](solutions/Tree) 1 · [세그먼트트리](solutions/Segment_Tree) 0 |
-| 최적화 | [DP](solutions/DP) 31 · [그리디](solutions/Greedy) 20 · [분할정복](solutions/Divide_Conquer) 4 |
-| 기법 | [구현](solutions/Implementation) 42 · [백트래킹](solutions/Backtracking) 16 · [비트마스킹](solutions/Bitmask) 1 · [투포인터](solutions/Two_Pointer) 7 · [슬라이딩윈도우](solutions/Sliding_Window) 0 · [문자열](solutions/String) 0 · [정렬](solutions/Sorting) 4 · [수학](solutions/Math) 1 · [누적합](solutions/Prefix_Sum) 2 · [기타](solutions/Etc) 2 |
+| 탐색 | <a href="solutions/BFS_DFS"><img src="https://img.shields.io/badge/BFS%2FDFS-34-00C853?style=flat-square" alt="BFS/DFS"></a> <a href="solutions/Binary_Search"><img src="https://img.shields.io/badge/%EC%9D%B4%EB%B6%84%ED%83%90%EC%83%89-9-00BCD4?style=flat-square" alt="이분탐색"></a> <a href="solutions/Brute_Force"><img src="https://img.shields.io/badge/%EB%B8%8C%EB%A3%A8%ED%8A%B8%ED%8F%AC%EC%8A%A4-7-E91E63?style=flat-square" alt="브루트포스"></a> |
+| 그래프 | <a href="solutions/Graph"><img src="https://img.shields.io/badge/%EA%B7%B8%EB%9E%98%ED%94%84-3-5C6BC0?style=flat-square" alt="그래프"></a> <a href="solutions/Shortest_Path"><img src="https://img.shields.io/badge/%EC%B5%9C%EB%8B%A8%EA%B2%BD%EB%A1%9C-6-2196F3?style=flat-square" alt="최단경로"></a> <a href="solutions/Topological_Sort"><img src="https://img.shields.io/badge/%EC%9C%84%EC%83%81%EC%A0%95%EB%A0%AC-0-4CAF50?style=flat-square" alt="위상정렬"></a> <a href="solutions/Union_Find"><img src="https://img.shields.io/badge/%EC%9C%A0%EB%8B%88%EC%98%A8%ED%8C%8C%EC%9D%B8%EB%93%9C-2-5C6BC0?style=flat-square" alt="유니온파인드"></a> |
+| 자료구조 | <a href="solutions/Stack_Queue"><img src="https://img.shields.io/badge/%EC%8A%A4%ED%83%9D%2F%ED%81%90-8-3F51B5?style=flat-square" alt="스택/큐"></a> <a href="solutions/Tree"><img src="https://img.shields.io/badge/%ED%8A%B8%EB%A6%AC-1-8BC34A?style=flat-square" alt="트리"></a> <a href="solutions/Segment_Tree"><img src="https://img.shields.io/badge/%EC%84%B8%EA%B7%B8%EB%A8%BC%ED%8A%B8%ED%8A%B8%EB%A6%AC-0-795548?style=flat-square" alt="세그먼트트리"></a> |
+| 최적화 | <a href="solutions/DP"><img src="https://img.shields.io/badge/DP-31-FF5252?style=flat-square" alt="DP"></a> <a href="solutions/Greedy"><img src="https://img.shields.io/badge/%EA%B7%B8%EB%A6%AC%EB%94%94-20-FFA000?style=flat-square" alt="그리디"></a> <a href="solutions/Divide_Conquer"><img src="https://img.shields.io/badge/%EB%B6%84%ED%95%A0%EC%A0%95%EB%B3%B5-4-7C4DFF?style=flat-square" alt="분할정복"></a> |
+| 기법 | <a href="solutions/Implementation"><img src="https://img.shields.io/badge/%EA%B5%AC%ED%98%84-42-FF69B4?style=flat-square" alt="구현"></a> <a href="solutions/Backtracking"><img src="https://img.shields.io/badge/%EB%B0%B1%ED%8A%B8%EB%9E%98%ED%82%B9-16-FF6F00?style=flat-square" alt="백트래킹"></a> <a href="solutions/Bitmask"><img src="https://img.shields.io/badge/%EB%B9%84%ED%8A%B8%EB%A7%88%EC%8A%A4%ED%82%B9-1-607D8B?style=flat-square" alt="비트마스킹"></a> <a href="solutions/Two_Pointer"><img src="https://img.shields.io/badge/%ED%88%AC%ED%8F%AC%EC%9D%B8%ED%84%B0-7-009688?style=flat-square" alt="투포인터"></a> <a href="solutions/Sliding_Window"><img src="https://img.shields.io/badge/%EC%8A%AC%EB%9D%BC%EC%9D%B4%EB%94%A9%EC%9C%88%EB%8F%84%EC%9A%B0-0-00ACC1?style=flat-square" alt="슬라이딩윈도우"></a> <a href="solutions/String"><img src="https://img.shields.io/badge/%EB%AC%B8%EC%9E%90%EC%97%B4-0-F44336?style=flat-square" alt="문자열"></a> <a href="solutions/Sorting"><img src="https://img.shields.io/badge/%EC%A0%95%EB%A0%AC-4-FFCA28?style=flat-square" alt="정렬"></a> <a href="solutions/Math"><img src="https://img.shields.io/badge/%EC%88%98%ED%95%99-1-673AB7?style=flat-square" alt="수학"></a> <a href="solutions/Prefix_Sum"><img src="https://img.shields.io/badge/%EB%88%84%EC%A0%81%ED%95%A9-2-9E9E9E?style=flat-square" alt="누적합"></a> <a href="solutions/Etc"><img src="https://img.shields.io/badge/%EA%B8%B0%ED%83%80-2-9E9E9E?style=flat-square" alt="기타"></a> |
 
 ## SQL
 
-SQL 풀이 39문제 → [SQL 목록](SQL/README.md) · [페이지에서 보기](https://woochan0408.github.io/algorithm-solutions/#sql)
+SQL 풀이 39문제
+
+<a href="SQL/README.md"><img src="https://img.shields.io/badge/SQL%20%EB%AA%A9%EB%A1%9D-SQL%2FREADME.md-24292F?style=for-the-badge" alt="SQL 목록 SQL/README.md"></a> <a href="https://woochan0408.github.io/algorithm-solutions/#sql"><img src="https://img.shields.io/badge/SQL-%ED%8E%98%EC%9D%B4%EC%A7%80%EC%97%90%EC%84%9C%20%EB%B3%B4%EA%B8%B0-1F6FEB?style=for-the-badge" alt="SQL 페이지에서 보기"></a>
 
 ## 다시 풀 문제
 
-알고리즘 52문제, SQL 19문제 → [페이지에서 모아 보기](https://woochan0408.github.io/algorithm-solutions/#retry)
+알고리즘 52문제, SQL 19문제
+
+<a href="https://woochan0408.github.io/algorithm-solutions/#retry"><img src="https://img.shields.io/badge/%EB%8B%A4%EC%8B%9C%20%ED%92%80%20%EB%AC%B8%EC%A0%9C-%ED%8E%98%EC%9D%B4%EC%A7%80%EC%97%90%EC%84%9C%20%EB%AA%A8%EC%95%84%20%EB%B3%B4%EA%B8%B0-C2410C?style=for-the-badge" alt="다시 풀 문제 페이지에서 모아 보기"></a>
 
 <details>
 <summary>알고리즘 다시 풀 문제 목록 펼치기</summary>
@@ -105,4 +107,6 @@ SQL 풀이 39문제 → [SQL 목록](SQL/README.md) · [페이지에서 보기](
 
 ## 풀이 추가하기
 
-풀이 파일을 `solutions/<분류>/`에 넣고 `python scripts/add.py`로 목록에 등록합니다. `main`에 올리면 GitHub Actions가 목록을 검사하고 이 README와 페이지를 다시 만듭니다. 자세한 절차는 [CLAUDE.md](CLAUDE.md)에 있습니다.
+풀이 파일을 `solutions/<분류>/`에 넣고 `python scripts/add.py`로 목록에 등록합니다. `main`에 올리면 GitHub Actions가 목록을 검사하고 이 README와 페이지를 다시 만듭니다.
+
+<a href="CLAUDE.md"><img src="https://img.shields.io/badge/%EC%9E%90%EC%84%B8%ED%95%9C%20%EC%A0%88%EC%B0%A8-CLAUDE.md-24292F?style=for-the-badge" alt="자세한 절차 CLAUDE.md"></a>

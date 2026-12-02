@@ -7,6 +7,7 @@
 - `scripts/add.py` — 풀이를 목록에 등록
 - `scripts/build.py` — 목록 검사, `README.md` · `LIST.md` · `SQL/README.md` 생성, 찾아보기 페이지(`_site/`) 생성
 - `site/template.html` — 찾아보기 페이지 화면
+- `practice/problems/` · `practice/worker.js` — 자작 문제와 브라우저 채점기(예전 `coding-practice` 저장소의 연습장을 합친 것). 문제 파일은 `practice/tools/build_problems.py`가 만든다.
 - `README.md` · `LIST.md` · `SQL/README.md` — **자동 생성 결과물. 직접 고치지 않는다.**
 
 찾아보기 페이지: https://woochan0408.github.io/algorithm-solutions/
@@ -25,7 +26,7 @@
 
 1. 다른 파일을 확인하거나 수정하기 전에 저장소 루트에서 `git pull --rebase origin main`을 먼저 실행한다. (Actions가 README를 커밋하므로 원격이 앞서 있는 경우가 많다.)
 2. 표 행의 풀이 링크에서 저장 경로와 파일명을 추출한다.
-   - 저장소 루트: `/Users/woochan0408/Desktop/algorithm-solutions`
+   - 저장소 루트: `/Users/woochan0408/Desktop/코딩`
    - 다운로드 폴더: `/Users/woochan0408/Downloads`
 3. 다운로드 폴더에서 풀이 링크의 파일명과 정확히 일치하는 `.md` 파일을 찾는다.
 4. 대상 디렉터리가 없으면 생성하고, 다운로드한 파일을 표에 적힌 저장소 경로로 이동한다.
@@ -55,6 +56,14 @@ python3 scripts/add.py --file solutions/DP/문제이름_1234.md --title "문제 
 
 난이도는 백준 `G4`(또는 solved.ac 숫자 `12`), 프로그래머스 `Lv.2`, 그 밖은 적은 글자 그대로 저장된다. 메모·다시 풀기 표시를 고칠 때는 `data/*.json`의 해당 항목을 직접 고친 뒤 `scripts/build.py`를 실행한다.
 
+## 자작 문제 (페이지에서 직접 푸는 문제)
+
+- 자작 문제는 페이지 안에서 풀고 채점한다. 백준·프로그래머스 문제는 "문제 풀러 가기"로 해당 사이트에 보낸다.
+- 새 자작 문제는 `practice/tools/build_problems.py`의 `PROBLEMS`에 추가하고 `python3 practice/tools/build_problems.py`를 실행한다. `practice/problems/<id>.json`과 `index.json`이 만들어진다.
+- 풀이 글이 아직 없어도 목록에 "풀이 글 없음"으로 나타난다.
+- 자작 문제의 풀이 글을 등록할 때는 `--practice <id>`를 붙이거나, 등록 뒤 `data/problems.json`의 해당 항목에 `"practice": "<id>"`를 넣는다. 그래야 풀이와 문제가 한 줄로 묶인다.
+- 풀이 시간·제출 기록은 브라우저(localStorage `cp:v1`)에만 저장된다. 저장소에는 올라가지 않는다.
+
 ## 새 분류를 추가할 때
 
 `solutions/add_category_guide.md`를 따른다.
@@ -67,7 +76,7 @@ python3 scripts/add.py --file solutions/DP/문제이름_1234.md --title "문제 
 - 형식:
 
 ```bash
-git -C "/Users/woochan0408/Desktop/algorithm-solutions" add -A "/Users/woochan0408/Desktop/algorithm-solutions/data" "/Users/woochan0408/Desktop/algorithm-solutions/README.md" "/Users/woochan0408/Desktop/algorithm-solutions/LIST.md" "/Users/woochan0408/Desktop/algorithm-solutions/SQL/README.md" "/Users/woochan0408/Desktop/algorithm-solutions/<풀이 파일 경로>" && git -C "/Users/woochan0408/Desktop/algorithm-solutions" commit -m "docs: <문제명> 풀이 추가" && git -C "/Users/woochan0408/Desktop/algorithm-solutions" push origin main
+git -C "/Users/woochan0408/Desktop/코딩" add -A "/Users/woochan0408/Desktop/코딩/data" "/Users/woochan0408/Desktop/코딩/README.md" "/Users/woochan0408/Desktop/코딩/LIST.md" "/Users/woochan0408/Desktop/코딩/SQL/README.md" "/Users/woochan0408/Desktop/코딩/<풀이 파일 경로>" && git -C "/Users/woochan0408/Desktop/코딩" commit -m "docs: <문제명> 풀이 추가" && git -C "/Users/woochan0408/Desktop/코딩" push origin main
 ```
 
 ## 푸시 요청을 받은 경우

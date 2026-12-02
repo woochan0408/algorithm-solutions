@@ -107,6 +107,7 @@ def main():
     ap.add_argument("--source", default="백준"); ap.add_argument("--tier"); ap.add_argument("--keywords")
     ap.add_argument("--date", default=date.today().isoformat()); ap.add_argument("--comment", default="")
     ap.add_argument("--retry", action="store_true")
+    ap.add_argument("--practice", help="자작 문제 id (practice/problems/<id>.json). 지정하면 페이지에서 '여기서 풀기'가 붙는다")
     a = ap.parse_args()
     if a.row:
         kind, e = from_row(a.row)
@@ -114,6 +115,10 @@ def main():
         kind, e = from_args(a)
     else:
         ap.error("표 한 줄을 주거나 --file 과 --title 을 지정하세요")
+    if a.practice:
+        if not (ROOT / "practice/problems" / f"{a.practice}.json").is_file():
+            sys.exit(f"자작 문제가 없습니다: practice/problems/{a.practice}.json")
+        e["practice"] = a.practice
     if not (ROOT / e["file"]).is_file():
         sys.exit(f"풀이 파일이 없습니다: {e['file']} (먼저 파일을 제자리에 넣으세요)")
     path = ROOT / ("data/problems.json" if kind == "algo" else "data/sql.json")

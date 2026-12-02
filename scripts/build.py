@@ -178,6 +178,27 @@ def problem_row(e: dict, prefix: str = "") -> str:
 GENERATED = "<!-- 이 파일은 scripts/build.py 가 data/ 에서 만듭니다. 직접 고치지 마세요. -->\n"
 
 
+# README 에서 링크는 글자 대신 버튼(배지)으로 보여 준다.
+CAT_COLOR = {"BFS/DFS": "00C853", "분할정복": "7C4DFF", "DP": "FF5252", "그리디": "FFA000", "이분탐색": "00BCD4", "정렬": "FFCA28", "구현": "FF69B4", "브루트포스": "E91E63", "누적합": "9E9E9E", "백트래킹": "FF6F00", "최단경로": "2196F3", "유니온파인드": "5C6BC0", "스택/큐": "3F51B5", "트리": "8BC34A", "비트마스킹": "607D8B", "투포인터": "009688", "기타": "9E9E9E", "그래프": "5C6BC0", "수학": "673AB7", "세그먼트트리": "795548", "슬라이딩윈도우": "00ACC1", "문자열": "F44336", "위상정렬": "4CAF50"}
+KW_COLOR = {"GROUP BY": "9B59B6", "NULL 처리": "F44336", "CTE": "3F51B5", "CASE WHEN": "FF9800", "JOIN": "4A90D9", "윈도우 함수": "E91E63", "HAVING": "8E44AD", "날짜": "009688", "문자열": "4CAF50", "서브쿼리": "2E86AB", "집합 연산": "00BCD4"}
+
+
+def _sh(t: str) -> str:
+    return quote(str(t).replace("-", "--").replace("_", "__"), safe="")
+
+
+def button(label: str, msg: str, href: str, color: str = "24292F") -> str:
+    """큰 버튼: 이동용 링크."""
+    return f'<a href="{href}"><img src="https://img.shields.io/badge/{_sh(label)}-{_sh(msg)}-{color}?style=for-the-badge" alt="{label} {msg}"></a>'
+
+
+def chip(label: str, msg, href: str | None, color: str) -> str:
+    """작은 버튼: 분류·키워드."""
+    name = _sh(label) + (f"-{_sh(msg)}" if msg != "" else "")
+    img = f'<img src="https://img.shields.io/badge/{name}-{color}?style=flat-square" alt="{label}">'
+    return f'<a href="{href}">{img}</a>' if href else img
+
+
 def render_readme(problems, sql) -> str:
     retry = [e for e in problems if e["retry"]]
     sql_retry = [e for e in sql if e["retry"]]
@@ -185,9 +206,14 @@ def render_readme(problems, sql) -> str:
     counts = Counter(e["category"] for e in problems)
     out = [GENERATED, "# Algorithm Solutions\n"]
     out.append(f"코딩테스트 문제 풀이 기록입니다. 알고리즘 **{len(problems)}**문제, SQL **{len(sql)}**문제 · 마지막 풀이 {last}\n")
-    out.append(f"### [풀이 찾아보기 → woochan0408.github.io/algorithm-solutions]({SITE_URL})\n")
-    out.append("문제 이름·번호·풀이 본문 검색, 분류·난이도·출처로 걸러 보기, 다시 풀 문제 모아 보기를 한 화면에서 합니다.\n")
-    out.append(f"[![solved.ac](http://mazassumnida.wtf/api/mini/generate_badge?boj={BOJ_HANDLE})](https://solved.ac/{BOJ_HANDLE})\n")
+    out.append(" ".join([
+        button("풀이 찾아보기", "페이지 열기", SITE_URL, "1F6FEB"),
+        button("전체 목록", f"{len(problems)}문제", "LIST.md"),
+        button("SQL", f"{len(sql)}문제", "SQL/README.md"),
+        button("다시 풀 문제", f"{len(retry) + len(sql_retry)}문제", SITE_URL + "#retry", "C2410C"),
+        f'<a href="https://solved.ac/{BOJ_HANDLE}"><img src="http://mazassumnida.wtf/api/mini/generate_badge?boj={BOJ_HANDLE}" height="28" alt="solved.ac"></a>',
+    ]) + "\n")
+    out.append("페이지에서 문제 이름·번호·풀이 본문 검색, 분류·난이도·출처 필터, 다시 풀 문제 모아 보기를 하고, 자작 문제는 그 자리에서 풀고 채점합니다.\n")
     out.append("## 최근 푼 문제\n")
     out.append("| 날&#8288;짜 | 난이도 | 문제 | 분류 | 풀&#8288;이 | 메모 |")
     out.append("|:--:|:--:|:--|:--:|:--:|:--|")
@@ -195,17 +221,19 @@ def render_readme(problems, sql) -> str:
         name = (e["emoji"] + " " if e.get("emoji") else "") + e["title"]
         memo = md_escape(e["comment"]) + (" 🔁" if e["retry"] else "")
         out.append(f"| {nb(e['date'])} | {tier_md(e['tier'])} | {md_link(name, e.get('url'))} | {CAT_LABEL[e['category']]} | {file_link(e.get('file'))} | {memo.strip()} |")
-    out.append(f"\n전체 {len(problems)}문제는 [찾아보기 페이지]({SITE_URL}) 또는 [LIST.md](LIST.md)에 있습니다.\n")
+    out.append("\n" + button("전체 목록", "LIST.md", "LIST.md") + " " + button("검색 · 필터", "페이지에서 보기", SITE_URL, "1F6FEB") + "\n")
     out.append("## 분류\n")
     out.append("| 묶음 | 분류 (문제 수) |")
     out.append("|:--:|:--|")
     for g in dict.fromkeys(g for _, _, g in CATEGORIES):
-        cells = [f"[{l}](solutions/{f}) {counts.get(f, 0)}" for f, l, gg in CATEGORIES if gg == g]
-        out.append(f"| {g} | {' · '.join(cells)} |")
+        cells = [chip(l, counts.get(f, 0), f"solutions/{f}", CAT_COLOR.get(l, "6E7781")) for f, l, gg in CATEGORIES if gg == g]
+        out.append(f"| {g} | {' '.join(cells)} |")
     out.append("\n## SQL\n")
-    out.append(f"SQL 풀이 {len(sql)}문제 → [SQL 목록](SQL/README.md) · [페이지에서 보기]({SITE_URL}#sql)\n")
+    out.append(f"SQL 풀이 {len(sql)}문제\n")
+    out.append(button("SQL 목록", "SQL/README.md", "SQL/README.md") + " " + button("SQL", "페이지에서 보기", SITE_URL + "#sql", "1F6FEB") + "\n")
     out.append("## 다시 풀 문제\n")
-    out.append(f"알고리즘 {len(retry)}문제, SQL {len(sql_retry)}문제 → [페이지에서 모아 보기]({SITE_URL}#retry)\n")
+    out.append(f"알고리즘 {len(retry)}문제, SQL {len(sql_retry)}문제\n")
+    out.append(button("다시 풀 문제", "페이지에서 모아 보기", SITE_URL + "#retry", "C2410C") + "\n")
     out.append("<details>\n<summary>알고리즘 다시 풀 문제 목록 펼치기</summary>\n")
     for e in retry:
         name = (e["emoji"] + " " if e.get("emoji") else "") + e["title"]
@@ -213,13 +241,14 @@ def render_readme(problems, sql) -> str:
     out.append("\n</details>\n")
     out.append("## 풀이 추가하기\n")
     out.append("풀이 파일을 `solutions/<분류>/`에 넣고 `python scripts/add.py`로 목록에 등록합니다. "
-               "`main`에 올리면 GitHub Actions가 목록을 검사하고 이 README와 페이지를 다시 만듭니다. 자세한 절차는 [CLAUDE.md](CLAUDE.md)에 있습니다.\n")
+               "`main`에 올리면 GitHub Actions가 목록을 검사하고 이 README와 페이지를 다시 만듭니다.\n")
+    out.append(button("자세한 절차", "CLAUDE.md", "CLAUDE.md") + "\n")
     return "\n".join(out)
 
 
 def render_list(problems) -> str:
     out = [GENERATED, f"# 알고리즘 풀이 전체 목록 ({len(problems)}문제)\n",
-           f"검색과 필터는 [찾아보기 페이지]({SITE_URL})가 편합니다.\n",
+           button("검색 · 필터", "페이지에서 보기", SITE_URL, "1F6FEB") + " " + button("처음으로", "README", "README.md") + "\n",
            "| 날&#8288;짜 | 난이도 | 문제 | 분류 | 출처 | 풀&#8288;이 | 메모 | 다시 |", "|:--:|:--:|:--|:--:|:--:|:--:|:--|:--:|"]
     out += [problem_row(e) for e in problems]
     return "\n".join(out) + "\n"
@@ -227,12 +256,12 @@ def render_list(problems) -> str:
 
 def render_sql_readme(sql) -> str:
     out = [GENERATED, f"# SQL 문제 풀이 ({len(sql)}문제)\n",
-           f"검색과 키워드 필터는 [찾아보기 페이지]({SITE_URL}#sql)가 편합니다.\n",
-           "| 날&#8288;짜 | 문제 | 키워드 | 출처 | 풀&#8288;이 | 메모 | 다시 |", "|:--:|:--|:--|:--:|:--:|:--|:--:|"]
+           button("검색 · 키워드 필터", "페이지에서 보기", SITE_URL + "#sql", "1F6FEB") + " " + button("알고리즘", "README", "../README.md") + "\n",
+           "| 날&#8288;짜 | 문제 | 키워드 | 출&#8288;처 | 풀&#8288;이 | 메모 | 다&#8288;시 |", "|:--:|:--|:--|:--:|:--:|:--|:--:|"]
     for e in sorted(sql, key=lambda e: e["date"], reverse=True):
-        kws = " ".join(f"`{k}`" for k in e["keywords"])
+        kws = " ".join(chip(k, "", None, KW_COLOR.get(k, "6E7781")) for k in e["keywords"])
         f = quote(e["file"][len("SQL/"):])
-        out.append(f"| {nb(e['date'])} | {md_link(e['title'], e.get('url'))} | {kws} | {e['source']} | [풀&#8288;이]({f}) | {md_escape(e['comment'])} | {'🔁' if e['retry'] else ''} |")
+        out.append(f"| {nb(e['date'])} | {md_link(e['title'], e.get('url'))} | {kws} | {"&#8288;".join(e['source'])} | [풀&#8288;이]({f}) | {md_escape(e['comment'])} | {'🔁' if e['retry'] else ''} |")
     return "\n".join(out) + "\n"
 
 
@@ -303,8 +332,32 @@ def build_site(problems, sql, out: Path):
             d["num"] = m.group(1) if m else ""
         return d
 
+    # 자작 문제(이 사이트에서 직접 푸는 문제). 풀이 글이 아직 없는 문제도 목록에 올린다.
+    pidx = json.loads((ROOT / "practice/problems/index.json").read_text(encoding="utf-8"))
+    algo = [pack(e, "algo") for e in problems]
+    linked = {e.get("practice") for e in problems}
+    by_label = {l: f for f, l, _ in CATEGORIES}
+    by_label.update({f: f for f, _, _ in CATEGORIES})
+    by_label.update({"BFS": "BFS_DFS", "DFS": "BFS_DFS"})
+    for e in problems:
+        if e.get("practice") and e["practice"] not in {x["id"] for x in pidx}:
+            raise SystemExit(f"::error::{e['title']}: practice/problems 에 {e['practice']} 문제가 없습니다")
+    for x in pidx:
+        if x["id"] in linked:
+            continue
+        folder = by_label.get(x["type"], CATEGORIES[-1][0])
+        lv = re.search(r"(\d)", x["level"])
+        tier = {"kind": "prog", "level": int(lv.group(1))} if lv else {"kind": "etc", "label": x["level"]}
+        algo.insert(0, {"kind": "algo", "slug": None, "id": "practice-" + x["id"], "practice": x["id"], "todo": True,
+                        "category": folder, "cat": CAT_LABEL[folder], "tier": tier, "tierText": tier_text(tier),
+                        "tierGroup": tier_group(tier), "emoji": "", "title": x["title"], "url": None, "source": "자작",
+                        "file": None, "date": "", "comment": "", "retry": False, "num": ""})
+    shutil.copytree(ROOT / "practice/problems", out / "problems")
+    shutil.copy(ROOT / "practice/worker.js", out / "worker.js")
+
     data = {
-        "algo": [pack(e, "algo") for e in problems],
+        "algo": algo,
+        "practice": pidx,
         "sql": [pack(e, "sql") for e in sorted(sql, key=lambda e: e["date"], reverse=True)],
         "categories": [l for _, l, _ in CATEGORIES],
         "blob": BLOB,
@@ -314,7 +367,7 @@ def build_site(problems, sql, out: Path):
     (out / "search.json").write_text(json.dumps(search, ensure_ascii=False), encoding="utf-8")
     tpl = (ROOT / "site/template.html").read_text(encoding="utf-8")
     light = HtmlFormatter(style="xcode").get_style_defs(".md pre")
-    dark = HtmlFormatter(style="github-dark").get_style_defs(".md pre")
+    dark = HtmlFormatter(style="github-dark").get_style_defs("[data-theme=dark] .md pre")
     dark = "\n".join(l for l in dark.splitlines() if "background" not in l.split("{")[0] or ".md pre ." in l)
     page = (tpl.replace("/*__PYGMENTS_LIGHT__*/", light)
                .replace("/*__PYGMENTS_DARK__*/", dark)

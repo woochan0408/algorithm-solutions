@@ -12,7 +12,8 @@
   "file": "solutions/DP/징검다리건너기_자작.md",
   "date": "2026-12-02",
   "comment": "불가능 상태는 -inf",
-  "retry": false
+  "retry": false,
+  "practice": "stepping-stones"
  },
  {
   "category": "Implementation",
@@ -27,7 +28,8 @@
   "file": "solutions/Implementation/눈치우기로봇_자작.md",
   "date": "2026-12-01",
   "comment": "nonlocal 주의",
-  "retry": false
+  "retry": false,
+  "practice": "snow-robot"
  },
  {
   "category": "Implementation",

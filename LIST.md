@@ -2,7 +2,7 @@
 
 # 알고리즘 풀이 전체 목록 (200문제)
 
-검색과 필터는 [찾아보기 페이지](https://woochan0408.github.io/algorithm-solutions/)가 편합니다.
+<a href="https://woochan0408.github.io/algorithm-solutions/"><img src="https://img.shields.io/badge/%EA%B2%80%EC%83%89%20%C2%B7%20%ED%95%84%ED%84%B0-%ED%8E%98%EC%9D%B4%EC%A7%80%EC%97%90%EC%84%9C%20%EB%B3%B4%EA%B8%B0-1F6FEB?style=for-the-badge" alt="검색 · 필터 페이지에서 보기"></a> <a href="README.md"><img src="https://img.shields.io/badge/%EC%B2%98%EC%9D%8C%EC%9C%BC%EB%A1%9C-README-24292F?style=for-the-badge" alt="처음으로 README"></a>
 
 | 날&#8288;짜 | 난이도 | 문제 | 분류 | 출처 | 풀&#8288;이 | 메모 | 다시 |
 |:--:|:--:|:--|:--:|:--:|:--:|:--|:--:|
