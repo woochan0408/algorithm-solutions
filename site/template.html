@@ -85,7 +85,8 @@ select.btn{padding-right:8px}
 .r .c-src{width:76px;justify-content:flex-start}
 .tier{display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:22px;border-radius:6px;font-size:12px;font-weight:800;color:#fff;padding:0 6px;letter-spacing:0}
 .tier.Bronze{background:#ad5600}.tier.Silver{background:#435f7a}.tier.Gold{background:#d98c00}.tier.Platinum{background:#1fa37a}.tier.Diamond{background:#0093d0}.tier.Ruby{background:#d6004a}
-.tier.lv{background:none;color:var(--ink);border:1px solid var(--faint)}
+.tier.lv{background:#6e7781}
+.tier.lv1{background:#2f8fd8}.tier.lv2{background:#2f9e55}.tier.lv3{background:#e2703a}.tier.lv4{background:#d6423a}.tier.lv5{background:#9b4fd0}
 .tier.etc{background:none;color:var(--sub);border:1px dashed var(--faint);font-weight:600}
 .kws{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
 .empty{padding:60px 0;text-align:center;color:var(--sub)}
@@ -310,7 +311,7 @@ let bodies = null, shown = [];
 function score(e){ const t=e.tier; if(!t) return 0; if(t.kind==='boj') return t.level; if(t.kind==='prog') return [0,5,9,13,17,21][t.level]||0; return 8; }
 function tierChip(e){
   if(e.kind!=='algo') return '';
-  const g=e.tierGroup, cls = TIER_KO[g] ? g : (g.startsWith('Lv') ? 'lv' : 'etc');
+  const g=e.tierGroup, cls = TIER_KO[g] ? g : (g.startsWith('Lv') ? 'lv lv'+g.replace(/\D/g,'') : 'etc');
   return `<span class="tier ${cls}" title="${esc(TIER_KO[g]||g)}">${esc(e.tierText)}</span>`;
 }
 function groups(){
@@ -527,7 +528,7 @@ async function openSolve(id){
   const ioRows=isSql?'':p.examples.map(ex=>`<tr>${ex.args.map(a=>`<td>${esc(pyRepr(a))}</td>`).join('')}<td>${esc(pyRepr(ex.expected))}</td></tr>`).join('');
   const lv=(meta.level||'').replace(/\s+/g,'');
   if(isSql) $('s-desc').innerHTML=`<div class="desc-inner sqld"><div class="p-meta"><span class="tier etc">SQL</span><span>자작 문제</span></div><h1>${esc(p.title)}</h1>${p.description}</div>`;
-  else $('s-desc').innerHTML=`<div class="desc-inner"><div class="p-meta"><span class="tier lv">${esc(lv)}</span><span class="tag">${esc(p.type)}</span><span>자작 문제</span></div><h1>${esc(p.title)}</h1>
+  else $('s-desc').innerHTML=`<div class="desc-inner"><div class="p-meta"><span class="tier lv lv${lv.replace(/\D/g,'')}">${esc(lv)}</span><span class="tag">${esc(p.type)}</span><span>자작 문제</span></div><h1>${esc(p.title)}</h1>
     ${p.description.replace(/<h3>입출력 예 설명<\/h3>/,`<h3>입출력 예</h3><div style="overflow-x:auto"><table class="io-table"><tr>${p.params.map(x=>`<th>${esc(x)}</th>`).join('')}<th>result</th></tr>${ioRows}</table></div><h3>입출력 예 설명</h3>`)}</div>`;
   $('s-desc').scrollTop=0;
   $('s-work').innerHTML=`<div class="toolbar">

@@ -140,6 +140,17 @@ def write_tier_svgs():
         p = d / f"{lv}.svg"
         if not p.exists() or p.read_text(encoding="utf-8") != svg:
             p.write_text(svg, encoding="utf-8")
+    # 프로그래머스 레벨: 레벨마다 색을 달리한 같은 모양의 배지
+    for lv, color in enumerate(["#2f8fd8", "#2f9e55", "#e2703a", "#d6423a", "#9b4fd0"], start=1):
+        svg = (
+            f'<svg xmlns="http://www.w3.org/2000/svg" width="38" height="20" viewBox="0 0 38 20" role="img" aria-label="Lv.{lv}">'
+            f'<rect width="38" height="20" rx="5" fill="{color}"/>'
+            f'<text x="19" y="14.3" text-anchor="middle" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" '
+            f'font-size="11.5" font-weight="700" fill="#fff">Lv.{lv}</text></svg>\n'
+        )
+        p = d / f"lv{lv}.svg"
+        if not p.exists() or p.read_text(encoding="utf-8") != svg:
+            p.write_text(svg, encoding="utf-8")
 
 
 # ───────────────────────── 마크다운 문서 ─────────────────────────
@@ -164,6 +175,8 @@ def file_link(f: str | None, prefix: str = "") -> str:
 def tier_md(t: dict, prefix: str = "") -> str:
     if t["kind"] == "boj" and t["level"]:
         return f'<img src="{prefix}assets/tier/{t["level"]}.svg" height="18" alt="{tier_text(t)}">'
+    if t["kind"] == "prog" and 1 <= t["level"] <= 5:
+        return f'<img src="{prefix}assets/tier/lv{t["level"]}.svg" height="18" alt="Lv.{t["level"]}">'
     return tier_text(t)
 
 
