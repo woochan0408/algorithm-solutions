@@ -165,6 +165,14 @@ a.ib:hover{text-decoration:none}
 .io-table th,.io-table td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top;white-space:nowrap}
 .io-table th{background:var(--panel);font-weight:600}
 .io-table td{font-family:ui-monospace,"SF Mono",Menlo,monospace}
+.sqld h2{margin:14px 0 0;font-size:16.5px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+.sqld h3{border:0;padding:0;margin:6px 0 0;font-size:14.5px}
+.sqld table{border-collapse:collapse;font-size:13px;display:block;overflow-x:auto;max-width:100%}
+.sqld th,.sqld td{border:1px solid var(--line);padding:5px 9px;text-align:left;white-space:nowrap}
+.sqld th{background:var(--panel);font-weight:600}
+.sqld hr{border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}
+.sqld blockquote{margin:0;padding:8px 14px;border-left:3px solid var(--line);color:var(--sub)}
+.verdict:not(.ok):not(.bad){font-size:14px;color:var(--sub)}
 .work{display:flex;flex-direction:column;min-height:0;min-width:0}
 .toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:8px 14px;border-bottom:1px solid var(--line)}
 .stopwatch,.actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -369,7 +377,7 @@ function stats(){
   const last=[...a,...q].map(e=>e.date).filter(Boolean).sort().pop();
   const d30=new Date(Date.now()-30*864e5).toISOString().slice(0,10);
   const recent=[...a,...q].filter(e=>e.date>=d30).length;
-  $('stats').innerHTML=`<div class="stat"><b>${a.filter(e=>!e.todo).length}</b><span>알고리즘</span></div><div class="stat"><b>${q.length}</b><span>SQL</span></div>
+  $('stats').innerHTML=`<div class="stat"><b>${a.filter(e=>!e.todo).length}</b><span>알고리즘</span></div><div class="stat"><b>${q.filter(e=>!e.todo).length}</b><span>SQL</span></div>
     <div class="stat link" id="s-retry"><b>${re}</b><span>다시 풀 문제</span></div><div class="stat"><b>${recent}</b><span>최근 30일</span></div><div class="stat"><b style="font-size:17px;line-height:1.95">${last}</b><span>마지막 풀이</span></div>`;
   $('links').innerHTML=`<a href="${DATA.repo}" target="_blank" rel="noopener">GitHub 저장소 ↗</a><a href="https://solved.ac/${DATA.boj}" target="_blank" rel="noopener">solved.ac ${DATA.boj} ↗</a><span>/ 검색 · ← → 이동 · Esc 닫기</span>`;
 }
@@ -472,39 +480,57 @@ const CM='https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/'; let cmRea
 function loadCM(){ if(cmReady) return cmReady;
   const css=document.createElement('link'); css.rel='stylesheet'; css.href=CM+'codemirror.min.css'; document.head.insertBefore(css,document.querySelector('style'));
   const add=src=>new Promise((ok,no)=>{ const s=document.createElement('script'); s.src=CM+src; s.onload=ok; s.onerror=no; document.head.appendChild(s); });
-  cmReady=add('codemirror.min.js').then(()=>Promise.all(['mode/python/python.min.js','addon/edit/matchbrackets.min.js','addon/edit/closebrackets.min.js','addon/selection/active-line.min.js','addon/comment/comment.min.js'].map(add)));
+  cmReady=add('codemirror.min.js').then(()=>Promise.all(['mode/python/python.min.js','addon/edit/matchbrackets.min.js','addon/edit/closebrackets.min.js','mode/sql/sql.min.js','addon/selection/active-line.min.js','addon/comment/comment.min.js'].map(add)));
   return cmReady; }
-const pcache={}; async function loadProblem(id){ if(!pcache[id]) pcache[id]=await (await fetch(`problems/${id}.json`)).json(); return pcache[id]; }
+const pcache={}; async function loadProblem(id){ if(!pcache[id]) pcache[id]=await (await fetch(`${id.startsWith('sql-')?'sqlp':'problems'}/${id}.json`)).json(); return pcache[id]; }
+// SQL 채점: 브라우저 안의 SQLite 로 실행해 기대 결과와 비교한다
+let sqlWorker=null, sqlPending=null, sqlSeq=0;
+function startSqlWorker(){ sqlWorker=new Worker('sqlworker.js'); setPy('loading','SQL 준비 중…');
+  sqlWorker.onmessage=e=>{ const m=e.data; if(m.type==='ready'){ if(!sqlPending) setPy('ready','SQL 준비됨'); }
+    if(m.type==='result'&&sqlPending&&sqlPending.id===m.id){ clearTimeout(sqlPending.timer); const p=sqlPending; sqlPending=null; setPy('ready','SQL 준비됨'); p.resolve(m.data); } };
+  sqlWorker.onerror=()=>setPy('loading','SQL 엔진을 불러오지 못했습니다. 새로고침해 주세요.'); }
+function runSql(setup,query){ return new Promise(resolve=>{ const id=++sqlSeq;
+  const timer=setTimeout(()=>{ if(!sqlPending||sqlPending.id!==id) return; sqlPending=null; sqlWorker.terminate(); startSqlWorker(); resolve({timeout:true}); },15000);
+  sqlPending={id,resolve,timer}; setPy('running','실행 중…'); sqlWorker.postMessage({id,setup,query}); }); }
+const sqlShow=v=>v===null||v===undefined?'<i>NULL</i>':esc(typeof v==='number'&&!Number.isInteger(v)?String(Math.round(v*1e4)/1e4):v);
+function sqlTable(cols,rows){ return `<div style="overflow-x:auto;margin-bottom:10px"><table class="io-table"><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr>${rows.slice(0,100).map(r=>`<tr>${r.map(v=>`<td>${sqlShow(v)}</td>`).join('')}</tr>`).join('')}</table></div>`+(rows.length>100?`<p class="hint">${rows.length}행 중 100행만 보여 줍니다.</p>`:''); }
+const sqlNorm=v=>{ if(v===null||v===undefined) return 'NULL'; const t=String(v).trim(); return t!==''&&!isNaN(t)?String(Math.round(Number(t)*1e6)/1e6):t; };
+function sqlDiff(exp,got){ if(got.columns.length!==exp.columns.length) return `컬럼 수가 다릅니다. 기대 ${exp.columns.length}개, 내 결과 ${got.columns.length}개`;
+  if(got.rows.length!==exp.rows.length) return `행 수가 다릅니다. 기대 ${exp.rows.length}행, 내 결과 ${got.rows.length}행`;
+  for(let i=0;i<exp.rows.length;i++) for(let j=0;j<exp.columns.length;j++) if(sqlNorm(exp.rows[i][j])!==sqlNorm(got.rows[i][j])) return `${i+1}번째 행의 ${exp.columns[j]} 값이 다릅니다. 기대 ${sqlNorm(exp.rows[i][j])}, 내 결과 ${sqlNorm(got.rows[i][j])}`;
+  return ''; }
 function armTwice(btn,label,confirmLabel,action){ let armed=false,t; btn.addEventListener('click',()=>{
   if(!armed){ armed=true; btn.textContent=confirmLabel; t=setTimeout(()=>{ armed=false; btn.textContent=label; },2500); return; }
   clearTimeout(t); armed=false; btn.textContent=label; action(); }); }
 let solveCleanup=null;
 function closeSolve(){ if(!state.solving) return; if(solveCleanup){ solveCleanup(); solveCleanup=null; } state.solving=null; $('solve').hidden=true; document.body.classList.remove('solving','open'); state.cur=null; document.title='Algorithm Solutions'; }
 async function openSolve(id){
-  const meta=DATA.practice.find(p=>p.id===id); if(!meta){ location.hash=''; return; }
+  const isSql=id.startsWith('sql-');
+  const meta=(isSql?DATA.sqlPractice:DATA.practice).find(p=>p.id===id); if(!meta){ location.hash=''; return; }
   if(state.solving===id) return;
-  closeSolve(); state.solving=id; if(state.tab!=='algo'){ setTab('algo'); } render();
+  closeSolve(); state.solving=id; setTab(isSql?'sql':'algo'); render();
   document.body.classList.remove('open'); document.body.classList.add('solving'); $('solve').hidden=false;
   $('s-title').textContent=meta.title; document.title=meta.title+' · Algorithm Solutions';
   $('s-desc').innerHTML='<p class="empty">불러오는 중…</p>'; $('s-work').innerHTML='';
-  const entry=DATA.algo.find(e=>e.practice===id&&e.slug); $('s-sol').hidden=!entry; $('s-sol').onclick=()=>entry&&openEntry(entry.id,false);
-  if(!worker) startWorker();
+  const entry=(isSql?DATA.sql:DATA.algo).find(e=>e.practice===id&&e.slug); $('s-sol').hidden=!entry; $('s-sol').onclick=()=>entry&&openEntry(entry.id,false);
+  if(isSql){ if(!sqlWorker) startSqlWorker(); else setPy('ready','SQL 준비됨'); } else if(!worker) startWorker(); else setPy(workerReady?'ready':'loading',workerReady?'파이썬 준비됨':'파이썬 준비 중…');
   let p; try{ [p]=await Promise.all([loadProblem(id),loadCM()]); }catch(_){ if(state.solving===id) $('s-desc').innerHTML='<p class="empty">문제를 불러오지 못했습니다. 새로고침해 주세요.</p>'; return; }
   if(state.solving!==id) return;
   const r=rec(id); if(!r.timer) r.timer={elapsed:0,startedAt:0,running:false}; if(!r.submissions) r.submissions=[];
-  const ioRows=p.examples.map(ex=>`<tr>${ex.args.map(a=>`<td>${esc(pyRepr(a))}</td>`).join('')}<td>${esc(pyRepr(ex.expected))}</td></tr>`).join('');
-  const lv=meta.level.replace(/\s+/g,'');
-  $('s-desc').innerHTML=`<div class="desc-inner"><div class="p-meta"><span class="tier lv">${esc(lv)}</span><span class="tag">${esc(p.type)}</span><span>자작 문제</span></div><h1>${esc(p.title)}</h1>
+  const ioRows=isSql?'':p.examples.map(ex=>`<tr>${ex.args.map(a=>`<td>${esc(pyRepr(a))}</td>`).join('')}<td>${esc(pyRepr(ex.expected))}</td></tr>`).join('');
+  const lv=(meta.level||'').replace(/\s+/g,'');
+  if(isSql) $('s-desc').innerHTML=`<div class="desc-inner sqld"><div class="p-meta"><span class="tier etc">SQL</span><span>자작 문제</span></div><h1>${esc(p.title)}</h1>${p.description}</div>`;
+  else $('s-desc').innerHTML=`<div class="desc-inner"><div class="p-meta"><span class="tier lv">${esc(lv)}</span><span class="tag">${esc(p.type)}</span><span>자작 문제</span></div><h1>${esc(p.title)}</h1>
     ${p.description.replace(/<h3>입출력 예 설명<\/h3>/,`<h3>입출력 예</h3><div style="overflow-x:auto"><table class="io-table"><tr>${p.params.map(x=>`<th>${esc(x)}</th>`).join('')}<th>result</th></tr>${ioRows}</table></div><h3>입출력 예 설명</h3>`)}</div>`;
   $('s-desc').scrollTop=0;
   $('s-work').innerHTML=`<div class="toolbar">
       <div class="stopwatch"><span class="clock" id="clock">00:00</span><button class="ib" id="sw-toggle" type="button">시작</button><button class="ib" id="sw-reset" type="button">리셋</button></div>
-      <div class="actions"><button class="ib" id="helped" type="button" aria-pressed="${r.helped?'true':'false'}" title="힌트나 도움을 받고 푼 문제로 표시">도움 받음</button><button class="ib" id="reset-code" type="button">초기화</button><button class="ib" id="run" type="button" title="⌘/Ctrl + Enter">예제 실행</button><button class="ib primary" id="submit" type="button">제출</button></div>
+      <div class="actions"><button class="ib" id="helped" type="button" aria-pressed="${r.helped?'true':'false'}" title="힌트나 도움을 받고 푼 문제로 표시">도움 받음</button><button class="ib" id="reset-code" type="button">초기화</button><button class="ib" id="run" type="button" title="⌘/Ctrl + Enter">${isSql?'실행':'예제 실행'}</button><button class="ib primary" id="submit" type="button">제출</button></div>
     </div>
     <div class="editor" id="editor"></div>
     <div class="bottom"><div class="wtabs" role="tablist"><button class="wtab" id="tab-result" role="tab" aria-selected="true" type="button">실행 결과</button><button class="wtab" id="tab-history" role="tab" aria-selected="false" type="button">제출 기록 (${r.submissions.length})</button></div>
-      <div class="panel" id="panel"><p class="hint">예제 실행은 입출력 예만, 제출은 숨은 테스트까지 채점합니다. 타이머는 코드를 치기 시작하면 자동으로 켜집니다.</p></div></div>`;
-  const cm=CodeMirror($('editor'),{ value:r.draft??p.template, mode:'python', theme:'practice', lineNumbers:true, indentUnit:4, tabSize:4, indentWithTabs:false, matchBrackets:true, autoCloseBrackets:true, styleActiveLine:true,
+      <div class="panel" id="panel"><p class="hint">${isSql?'실행은 결과 표를 보여 주고, 제출은 예시 결과와 비교해 채점합니다. MySQL 문법으로 쓰면 됩니다(브라우저 안의 SQLite로 실행하며, 일부 MySQL 전용 문법은 지원하지 않습니다).':'예제 실행은 입출력 예만, 제출은 숨은 테스트까지 채점합니다.'} 타이머는 코드를 치기 시작하면 자동으로 켜집니다.</p></div></div>`;
+  const cm=CodeMirror($('editor'),{ value:r.draft??p.template, mode:isSql?'text/x-mysql':'python', theme:'practice', lineNumbers:true, indentUnit:4, tabSize:4, indentWithTabs:false, matchBrackets:true, autoCloseBrackets:true, styleActiveLine:true,
     extraKeys:{ Tab:c=>c.somethingSelected()?c.indentSelection('add'):c.replaceSelection('    ','end'), 'Shift-Tab':c=>c.indentSelection('subtract'),
       Backspace:c=>{ if(c.somethingSelected()) return CodeMirror.Pass; const cur=c.getCursor(), before=c.getLine(cur.line).slice(0,cur.ch); if(cur.ch===0||/[^ ]/.test(before)) return CodeMirror.Pass; const n=cur.ch%4||4; c.replaceRange('',{line:cur.line,ch:cur.ch-n},cur); },
       'Cmd-Enter':()=>doRun(), 'Ctrl-Enter':()=>doRun(), 'Cmd-/':'toggleComment', 'Ctrl-/':'toggleComment' } });
@@ -538,13 +564,26 @@ async function openSolve(id){
       ${res.error?`<pre class="err">${esc(res.error)}</pre>`:''}${res.stdout?`<pre class="out">${esc(res.stdout)}</pre>`:''}</div>`; }
   let busy=false; const setButtons=d=>['run','submit'].forEach(i=>$(i).disabled=d);
   const waitMsg=m=>`<p class="hint">${workerReady?m:'파이썬을 불러오는 중입니다. 처음 한 번만 몇 초 걸립니다…'}</p>`;
-  async function doRun(){ if(busy) return; busy=true; setButtons(true); setResult(waitMsg('실행 중…'));
+  async function sqlGo(submit){ if(busy) return; busy=true; setButtons(true); setResult('<p class="hint">실행 중…</p>');
+    const code=cm.getValue(), out=await runSql(p.setup,code); busy=false; if(state.solving!==id) return; setButtons(false);
+    let ok=false, body;
+    if(out.timeout) body='<div class="verdict bad">시간 초과</div><p>15초 안에 끝나지 않았습니다.</p>';
+    else if(out.error) body=`<div class="verdict bad">실행 에러</div><pre class="err">${esc(out.error)}</pre>`;
+    else if(out.empty) body='<div class="verdict bad">결과 없음</div><p>SELECT 문이 결과를 돌려주지 않았습니다.</p>';
+    else if(!submit) body=`<div class="verdict">${out.rows.length}행</div>`+sqlTable(out.columns,out.rows);
+    else { const why=sqlDiff(p.expected,out); ok=!why;
+      body=ok?`<div class="verdict ok">정답입니다</div><p>풀이 시간 <b>${fmtClock(elapsed())}</b></p>`+sqlTable(out.columns,out.rows)
+        :`<div class="verdict bad">틀렸습니다</div><p>${esc(why)}</p><p class="hint">내 결과</p>${sqlTable(out.columns,out.rows)}<p class="hint">기대 결과</p>${sqlTable(p.expected.columns,p.expected.rows)}`; }
+    if(submit){ if(ok&&r.timer.running){ r.timer.elapsed=elapsed(); r.timer.running=false; }
+      r.submissions.push({at:Date.now(),code,passed:ok?1:0,total:1,elapsed:Math.round(elapsed())}); saveStore(); tick(); tabHist.textContent=`제출 기록 (${r.submissions.length})`; }
+    setResult(body); }
+  async function doRun(){ if(isSql) return sqlGo(false); if(busy) return; busy=true; setButtons(true); setResult(waitMsg('실행 중…'));
     const out=await runPython(cm.getValue(),p.examples,RUN_MS); busy=false; if(state.solving!==id) return; setButtons(false);
     if(out.timeout) return setResult(`<div class="verdict bad">시간 초과</div><p>${RUN_MS/1000}초 안에 끝나지 않았습니다. 무한 루프가 없는지 확인해 보세요.</p>`);
     if(out.error) return setResult(`<div class="verdict bad">실행 에러</div><pre class="err">${esc(out.error)}</pre>${out.stdout?`<pre class="out">${esc(out.stdout)}</pre>`:''}`);
     const passed=out.results.filter(x=>x.ok).length;
     setResult(`<div class="verdict ${passed===out.results.length?'ok':'bad'}">예제 ${passed} / ${out.results.length} 통과</div>`+out.results.map((res,i)=>caseHtml(p.examples[i],res,i)).join('')); }
-  async function doSubmit(){ if(busy) return; busy=true; setButtons(true); setResult(waitMsg('채점 중…'));
+  async function doSubmit(){ if(isSql) return sqlGo(true); if(busy) return; busy=true; setButtons(true); setResult(waitMsg('채점 중…'));
     const code=cm.getValue(), cases=[...p.examples,...p.hidden];
     const out=await runPython(code,cases,SUBMIT_MS); busy=false; if(state.solving!==id) return; setButtons(false);
     const total=cases.length; let passed=0, body='';

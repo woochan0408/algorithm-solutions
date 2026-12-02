@@ -10,7 +10,8 @@
   "file": "SQL/solves/자작문제_UFO목격신고집계.md",
   "date": "2026-03-06",
   "comment": "",
-  "retry": false
+  "retry": false,
+  "practice": "sql-ufo"
  },
  {
   "keywords": [
@@ -52,7 +53,8 @@
   "file": "SQL/solves/자작문제_KDA스냅샷리포트.md",
   "date": "2026-03-05",
   "comment": "느낀점 적어둔거 계속 인지하면서 풀기.",
-  "retry": true
+  "retry": true,
+  "practice": "sql-kda"
  },
  {
   "keywords": [
@@ -66,7 +68,8 @@
   "file": "SQL/solves/Velog_와이너리경매투자등급.md",
   "date": "2026-03-05",
   "comment": "",
-  "retry": false
+  "retry": false,
+  "practice": "sql-winery"
  },
  {
   "keywords": [
@@ -74,12 +77,13 @@
    "HAVING"
   ],
   "title": "버그 헌터",
-  "url": null,
+  "url": "https://velog.io/@tesabel/Claude자작-SQL-문제-버그-헌터",
   "source": "자작",
   "file": "SQL/solves/Claude자작_버그헌터.md",
   "date": "2026-03-05",
   "comment": "",
-  "retry": false
+  "retry": false,
+  "practice": "sql-bug-hunter"
  },
  {
   "keywords": [

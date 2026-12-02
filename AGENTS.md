@@ -64,6 +64,13 @@ python3 scripts/add.py --file solutions/DP/문제이름_1234.md --title "문제 
 - 자작 문제의 풀이 글을 등록할 때는 `--practice <id>`를 붙이거나, 등록 뒤 `data/problems.json`의 해당 항목에 `"practice": "<id>"`를 넣는다. 그래야 풀이와 문제가 한 줄로 묶인다.
 - 풀이 시간·제출 기록은 브라우저(localStorage `cp:v1`)에만 저장된다. 저장소에는 올라가지 않는다.
 
+### 자작 SQL 문제
+
+- 문제 글(벨로그에 올린 것과 같은 형식의 Markdown)을 `practice/sql/<이름>.md`로 넣고 `practice/sql/index.json`에 `id`(반드시 `sql-`로 시작)·`title`·`emoji`·`src`·`date`·`url`을 한 줄 추가한다.
+- 문제 글에는 `## ✅ 예시 결과` 표와 `## 💻 실습 코드`의 ```` ```sql ```` 블록(CREATE·INSERT)이 있어야 한다. 실습 코드로 표를 만들고, 제출한 쿼리의 결과를 예시 결과 표와 비교해 채점한다(행 순서 포함, 숫자는 값으로 비교).
+- 실행은 브라우저 안의 SQLite(sql.js)에서 한다. `practice/sqlcompat.js`가 MySQL과의 차이를 메운다: `/`는 소수 나눗셈, `DIV`, `DATE_FORMAT`·`YEAR`·`MONTH`·`DATEDIFF`·`TIMESTAMPDIFF`·`DATE_ADD(…, INTERVAL n 단위)`·`IF`·`LEFT`·`RIGHT`·`CONCAT` 등. 지원하지 않는 것: `날짜 + INTERVAL 1 DAY` 꼴, `FIELD()`, 사용자 변수.
+- 풀이 글을 등록할 때는 `data/sql.json`의 해당 항목에 `"practice": "sql-…"`를 넣는다.
+
 ## 새 분류를 추가할 때
 
 `solutions/add_category_guide.md`를 따른다.

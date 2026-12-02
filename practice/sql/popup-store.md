@@ -1,0 +1,196 @@
+## 📌 테이블 설명
+
+### POPUP_STORE
+| 컬럼명 | 타입 | 설명 |
+|--------|------|------|
+| POPUP_ID | INT | 팝업스토어 고유 ID |
+| BRAND_NAME | VARCHAR(50) | 팝업스토어 브랜드명 |
+| BRANCH_NAME | VARCHAR(50) | 운영 지점명 |
+| START_DATE | DATE | 팝업 시작일 |
+| END_DATE | DATE | 팝업 종료일 |
+
+### MEMBER
+| 컬럼명 | 타입 | 설명 |
+|--------|------|------|
+| MEMBER_ID | INT | 회원 고유 ID |
+| MEMBER_NAME | VARCHAR(50) | 회원 이름 |
+| MEMBER_GRADE | VARCHAR(10) | 회원 등급 |
+
+### WALKIN_PURCHASE
+| 컬럼명 | 타입 | 설명 |
+|--------|------|------|
+| PURCHASE_ID | INT | 현장 구매 ID |
+| POPUP_ID | INT | 구매가 발생한 팝업스토어 ID |
+| MEMBER_ID | INT | 구매 회원 ID |
+| PURCHASE_DATE | DATE | 현장 구매일 |
+| PURCHASE_AMOUNT | INT | 현장 구매 금액 |
+| PAYMENT_STATUS | VARCHAR(20) | 결제 상태 |
+
+### RESERVATION_PICKUP
+| 컬럼명 | 타입 | 설명 |
+|--------|------|------|
+| PICKUP_ID | INT | 사전예약 수령 ID |
+| POPUP_ID | INT | 수령이 발생한 팝업스토어 ID |
+| MEMBER_ID | INT | 수령 회원 ID |
+| PICKUP_DATE | DATE | 수령일 |
+| PICKUP_AMOUNT | INT | 수령 금액 |
+| PICKUP_STATUS | VARCHAR(20) | 수령 상태 |
+
+## ❓ 문제
+
+백화점 운영팀은 **모바일 사전예약 수령이 현장 구매보다 더 강한 매출을 만든 팝업스토어**를 찾고 있습니다.  
+또한, 단순히 예약 수령 매출이 큰 것뿐만 아니라 **충성 고객(GOLD, VIP)의 참여도 함께 높은지** 확인하려고 합니다.
+
+다음 조건을 만족하는 팝업스토어의 운영 실적을 조회하는 SQL을 작성하세요.
+
+### 조건
+1. 현장 구매 내역은 `PAYMENT_STATUS = 'COMPLETED'` 인 데이터만 집계합니다.
+2. 모바일 사전예약 수령 내역은 `PICKUP_STATUS = 'PICKED_UP'` 인 데이터만 집계합니다.
+3. 두 이력을 하나로 합쳐 팝업스토어별로 분석합니다.
+4. 팝업스토어별 `RESERVATION_SALES` 가 `WALKIN_SALES` 보다 큰 경우만 조회합니다.
+5. 해당 팝업스토어에서 거래한 회원 중 `MEMBER_GRADE` 가 `GOLD` 또는 `VIP` 인 **서로 다른 회원 수**가 2명 이상인 경우만 조회합니다.
+
+### 출력 컬럼
+- `POPUP_ID`
+- `BRAND_NAME`
+- `BRANCH_NAME`
+- `WALKIN_SALES`
+- `RESERVATION_SALES`
+- `TOTAL_SALES`
+- `HIGH_GRADE_MEMBER_COUNT`
+
+### 정렬 조건
+1. `TOTAL_SALES` 내림차순
+2. `POPUP_ID` 오름차순
+
+## 📊 예시 테이블
+
+**POPUP_STORE**
+
+| POPUP_ID | BRAND_NAME | BRANCH_NAME | START_DATE | END_DATE |
+|------|------|------|------|------|
+| 101 | LUCENT | 서울본점 | 2025-05-01 | 2025-05-07 |
+| 102 | NOMAD BAGS | 잠실점 | 2025-05-03 | 2025-05-09 |
+| 103 | MOOD LIGHT | 대전점 | 2025-05-01 | 2025-05-06 |
+| 104 | FRESH BITE | 부산점 | 2025-05-02 | 2025-05-08 |
+| 105 | URBAN SOLE | 판교점 | 2025-05-04 | 2025-05-10 |
+
+**MEMBER**
+
+| MEMBER_ID | MEMBER_NAME | MEMBER_GRADE |
+|------|------|------|
+| 1 | 김하늘 | VIP |
+| 2 | 이지훈 | GOLD |
+| 3 | 박소연 | SILVER |
+| 4 | 최민서 | VIP |
+| 5 | 정유진 | BRONZE |
+| 6 | 한도윤 | GOLD |
+
+**WALKIN_PURCHASE**
+
+| PURCHASE_ID | POPUP_ID | MEMBER_ID | PURCHASE_DATE | PURCHASE_AMOUNT | PAYMENT_STATUS |
+|------|------|------|------|------|------|
+| 1001 | 101 | 1 | 2025-05-01 | 120000 | COMPLETED |
+| 1002 | 101 | 3 | 2025-05-02 | 80000 | COMPLETED |
+| 1003 | 102 | 2 | 2025-05-03 | 150000 | COMPLETED |
+| 1004 | 102 | 5 | 2025-05-04 | 70000 | CANCELLED |
+| 1005 | 103 | 4 | 2025-05-02 | 90000 | COMPLETED |
+| 1006 | 104 | 2 | 2025-05-03 | 60000 | COMPLETED |
+| 1007 | 105 | 6 | 2025-05-05 | 110000 | COMPLETED |
+
+**RESERVATION_PICKUP**
+
+| PICKUP_ID | POPUP_ID | MEMBER_ID | PICKUP_DATE | PICKUP_AMOUNT | PICKUP_STATUS |
+|------|------|------|------|------|------|
+| 2001 | 101 | 2 | 2025-05-03 | 130000 | PICKED_UP |
+| 2002 | 101 | 4 | 2025-05-04 | 170000 | PICKED_UP |
+| 2003 | 102 | 6 | 2025-05-05 | 90000 | PICKED_UP |
+| 2004 | 102 | 3 | 2025-05-06 | 60000 | PICKED_UP |
+| 2005 | 103 | 1 | 2025-05-03 | 100000 | CANCELLED |
+| 2006 | 104 | 1 | 2025-05-04 | 140000 | PICKED_UP |
+| 2007 | 105 | 4 | 2025-05-06 | 150000 | PICKED_UP |
+
+## ✅ 예시 결과
+
+| POPUP_ID | BRAND_NAME | BRANCH_NAME | WALKIN_SALES | RESERVATION_SALES | TOTAL_SALES | HIGH_GRADE_MEMBER_COUNT |
+|------|------|------|------|------|------|------|
+| 101 | LUCENT | 서울본점 | 200000 | 300000 | 500000 | 3 |
+| 105 | URBAN SOLE | 판교점 | 110000 | 150000 | 260000 | 2 |
+| 104 | FRESH BITE | 부산점 | 60000 | 140000 | 200000 | 2 |
+
+## 💻 실습 코드
+
+```sql
+-- 테이블 생성 및 데이터 삽입
+-- 복사해서 바로 실행 가능
+-- 테이블명, 컬럼명 모두 대문자
+
+CREATE TABLE POPUP_STORE (
+    POPUP_ID INT PRIMARY KEY,
+    BRAND_NAME VARCHAR(50),
+    BRANCH_NAME VARCHAR(50),
+    START_DATE DATE,
+    END_DATE DATE
+);
+
+CREATE TABLE MEMBER (
+    MEMBER_ID INT PRIMARY KEY,
+    MEMBER_NAME VARCHAR(50),
+    MEMBER_GRADE VARCHAR(10)
+);
+
+CREATE TABLE WALKIN_PURCHASE (
+    PURCHASE_ID INT PRIMARY KEY,
+    POPUP_ID INT,
+    MEMBER_ID INT,
+    PURCHASE_DATE DATE,
+    PURCHASE_AMOUNT INT,
+    PAYMENT_STATUS VARCHAR(20),
+    FOREIGN KEY (POPUP_ID) REFERENCES POPUP_STORE(POPUP_ID),
+    FOREIGN KEY (MEMBER_ID) REFERENCES MEMBER(MEMBER_ID)
+);
+
+CREATE TABLE RESERVATION_PICKUP (
+    PICKUP_ID INT PRIMARY KEY,
+    POPUP_ID INT,
+    MEMBER_ID INT,
+    PICKUP_DATE DATE,
+    PICKUP_AMOUNT INT,
+    PICKUP_STATUS VARCHAR(20),
+    FOREIGN KEY (POPUP_ID) REFERENCES POPUP_STORE(POPUP_ID),
+    FOREIGN KEY (MEMBER_ID) REFERENCES MEMBER(MEMBER_ID)
+);
+
+INSERT INTO POPUP_STORE (POPUP_ID, BRAND_NAME, BRANCH_NAME, START_DATE, END_DATE) VALUES
+(101, 'LUCENT', '서울본점', '2025-05-01', '2025-05-07'),
+(102, 'NOMAD BAGS', '잠실점', '2025-05-03', '2025-05-09'),
+(103, 'MOOD LIGHT', '대전점', '2025-05-01', '2025-05-06'),
+(104, 'FRESH BITE', '부산점', '2025-05-02', '2025-05-08'),
+(105, 'URBAN SOLE', '판교점', '2025-05-04', '2025-05-10');
+
+INSERT INTO MEMBER (MEMBER_ID, MEMBER_NAME, MEMBER_GRADE) VALUES
+(1, '김하늘', 'VIP'),
+(2, '이지훈', 'GOLD'),
+(3, '박소연', 'SILVER'),
+(4, '최민서', 'VIP'),
+(5, '정유진', 'BRONZE'),
+(6, '한도윤', 'GOLD');
+
+INSERT INTO WALKIN_PURCHASE (PURCHASE_ID, POPUP_ID, MEMBER_ID, PURCHASE_DATE, PURCHASE_AMOUNT, PAYMENT_STATUS) VALUES
+(1001, 101, 1, '2025-05-01', 120000, 'COMPLETED'),
+(1002, 101, 3, '2025-05-02', 80000, 'COMPLETED'),
+(1003, 102, 2, '2025-05-03', 150000, 'COMPLETED'),
+(1004, 102, 5, '2025-05-04', 70000, 'CANCELLED'),
+(1005, 103, 4, '2025-05-02', 90000, 'COMPLETED'),
+(1006, 104, 2, '2025-05-03', 60000, 'COMPLETED'),
+(1007, 105, 6, '2025-05-05', 110000, 'COMPLETED');
+
+INSERT INTO RESERVATION_PICKUP (PICKUP_ID, POPUP_ID, MEMBER_ID, PICKUP_DATE, PICKUP_AMOUNT, PICKUP_STATUS) VALUES
+(2001, 101, 2, '2025-05-03', 130000, 'PICKED_UP'),
+(2002, 101, 4, '2025-05-04', 170000, 'PICKED_UP'),
+(2003, 102, 6, '2025-05-05', 90000, 'PICKED_UP'),
+(2004, 102, 3, '2025-05-06', 60000, 'PICKED_UP'),
+(2005, 103, 1, '2025-05-03', 100000, 'CANCELLED'),
+(2006, 104, 1, '2025-05-04', 140000, 'PICKED_UP'),
+(2007, 105, 4, '2025-05-06', 150000, 'PICKED_UP');
+```

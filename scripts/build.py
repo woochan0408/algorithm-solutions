@@ -353,12 +353,50 @@ def build_site(problems, sql, out: Path):
                         "tierGroup": tier_group(tier), "emoji": "", "title": x["title"], "url": None, "source": "자작",
                         "file": None, "date": "", "comment": "", "retry": False, "num": ""})
     shutil.copytree(ROOT / "practice/problems", out / "problems")
-    shutil.copy(ROOT / "practice/worker.js", out / "worker.js")
+    for f in ("worker.js", "sqlworker.js", "sqlcompat.js"):
+        shutil.copy(ROOT / "practice" / f, out / f)
+
+    # 자작 SQL 문제: practice/sql/<이름>.md (벨로그 글과 같은 형식) → 문제 설명·표 만들기 코드·기대 결과
+    sidx = json.loads((ROOT / "practice/sql/index.json").read_text(encoding="utf-8"))
+    (out / "sqlp").mkdir()
+    md_plain = MarkdownIt("commonmark", {"html": False, "highlight": hl}).enable("table")
+
+    def table_row(line):
+        return [c.strip() for c in line.strip().strip("|").split("|")]
+
+    for x in sidx:
+        text = (ROOT / "practice/sql" / x["src"]).read_text(encoding="utf-8")
+        cut = re.search(r"^##\s*💻?\s*실습 코드", text, re.M)
+        res = re.search(r"^##\s*✅?\s*(예시 결과|기대 출력)", text, re.M)
+        code = re.search(r"```sql\n(.*?)```", text[cut.start():], re.S) if cut else None
+        if not (cut and res and code):
+            raise SystemExit(f"::error::practice/sql/{x['src']}: '예시 결과' 표와 '실습 코드' 블록이 필요합니다")
+        rows = [table_row(l) for l in text[res.start():cut.start()].splitlines() if l.strip().startswith("|")]
+        expected = {"columns": rows[0], "rows": [[None if v == "NULL" else v for v in r] for r in rows[2:]]}
+        body = re.sub(r"\n-{3,}\s*$", "\n", text[:cut.start()].rstrip())
+        (out / "sqlp" / f"{x['id']}.json").write_text(json.dumps({
+            "id": x["id"], "title": x["title"], "description": md_plain.render(body), "setup": code.group(1),
+            "expected": expected, "template": "-- 코드를 입력하세요\nSELECT \n",
+        }, ensure_ascii=False), encoding="utf-8")
+    sql_packed = [pack(e, "sql") for e in sorted(sql, key=lambda e: e["date"], reverse=True)]
+    slinked = {e.get("practice") for e in sql}
+    for e in sql:
+        if e.get("practice") and e["practice"] not in {x["id"] for x in sidx}:
+            raise SystemExit(f"::error::{e['title']}: practice/sql/index.json 에 {e['practice']} 문제가 없습니다")
+    for x in reversed(sidx):
+        if x["id"] not in slinked:
+            sql_packed.insert(0, {"kind": "sql", "slug": None, "id": "practice-" + x["id"], "practice": x["id"], "todo": True,
+                                  "keywords": [], "emoji": x.get("emoji", ""), "title": x["title"], "url": x.get("url"), "source": "자작",
+                                  "file": None, "date": "", "comment": "", "retry": False, "num": ""})
+    for e in sql_packed:
+        if e.get("practice") and not e.get("emoji"):
+            e["emoji"] = next((x.get("emoji", "") for x in sidx if x["id"] == e["practice"]), "")
 
     data = {
         "algo": algo,
         "practice": pidx,
-        "sql": [pack(e, "sql") for e in sorted(sql, key=lambda e: e["date"], reverse=True)],
+        "sql": sql_packed,
+        "sqlPractice": [{"id": x["id"], "title": x["title"]} for x in sidx],
         "categories": [l for _, l, _ in CATEGORIES],
         "blob": BLOB,
         "repo": f"https://github.com/{REPO}",

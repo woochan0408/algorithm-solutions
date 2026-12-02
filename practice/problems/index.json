@@ -22,5 +22,11 @@
     "title": "야근 분배",
     "type": "이분탐색",
     "level": "Lv. 3"
+  },
+  {
+    "id": "stray-cat",
+    "title": "길냥이의 귀가 본능",
+    "type": "최단경로",
+    "level": "Lv. 3"
   }
 ]

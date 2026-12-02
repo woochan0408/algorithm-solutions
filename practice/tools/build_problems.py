@@ -154,6 +154,60 @@ def hidden_overtime():
     return cases
 
 
+# ---------- 5. 길냥이의 귀가 본능 ----------
+def _cat(board, k, any_dir):
+    """any_dir=False: 진행 방향으로만 점프(출발 직후는 아무 방향). True: 꺾으면서도 점프(꺾는 비용 추가)."""
+    import heapq
+    n = len(board)
+    D = [(0, 1), (1, 0), (0, -1), (-1, 0)]
+    dist = {}
+    pq = [(0, 0, 0, -1, 0)]
+    while pq:
+        c, r, x, d, used = heapq.heappop(pq)
+        if dist.get((r, x, d, used), 10**18) < c:
+            continue
+        if (r, x) == (n - 1, n - 1):
+            return c
+        for nd, (dr, dc) in enumerate(D):
+            turn = 500 if d != -1 and nd != d else 0
+            nr, nc = r + dr, x + dc
+            if 0 <= nr < n and 0 <= nc < n and board[nr][nc] == 0 and c + 100 + turn < dist.get((nr, nc, nd, used), 10**18):
+                dist[(nr, nc, nd, used)] = c + 100 + turn
+                heapq.heappush(pq, (c + 100 + turn, nr, nc, nd, used))
+            if used < k and (any_dir or d == -1 or nd == d):
+                nr, nc = r + 2 * dr, x + 2 * dc
+                cost = c + 1200 + (turn if any_dir else 0)
+                if 0 <= nr < n and 0 <= nc < n and board[nr][nc] == 0 and cost < dist.get((nr, nc, nd, used + 1), 10**18):
+                    dist[(nr, nc, nd, used + 1)] = cost
+                    heapq.heappush(pq, (cost, nr, nc, nd, used + 1))
+    return -1
+
+
+def ref_cat(board, k):
+    return _cat(board, k, False)
+
+
+def hidden_cat():
+    """문제 글이 '꺾으면서 점프'를 따로 정하지 않아, 두 해석의 답이 같은 입력만 숨은 테스트로 쓴다."""
+    cases = [
+        [[[0, 0, 0], [1, 1, 0], [0, 0, 0]], 0],
+        [[[0, 1, 0], [1, 1, 0], [0, 0, 0]], 1],
+        [[[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]], 5],
+    ]
+    cases = [c for c in cases if _cat(c[0], c[1], False) == _cat(c[0], c[1], True) != -1]
+    sizes = [3, 4, 5, 5, 6, 7, 8, 10, 12, 15, 18, 20, 22, 25, 25, 25, 25]
+    while len(cases) < 30:
+        n = random.choice(sizes)
+        k = random.randint(0, 5)
+        wall = random.choice([0.15, 0.25, 0.35, 0.45])
+        g = [[1 if random.random() < wall else 0 for _ in range(n)] for _ in range(n)]
+        g[0][0] = g[n - 1][n - 1] = 0
+        a = _cat(g, k, False)
+        if a != -1 and a == _cat(g, k, True):
+            cases.append([g, k])
+    return cases
+
+
 PROBLEMS = [
     {
         "id": "snow-robot",
@@ -285,6 +339,48 @@ PROBLEMS = [
 <h3>입출력 예 설명</h3>
 <p><b>입출력 예 #1</b></p>
 <p>[7, 2, 5] / [10, 8]로 나누면 두 팀원의 업무 시간은 14와 18이고, 가장 오래 일하는 팀원은 18시간 일합니다. 이보다 작게 만드는 방법은 없습니다.</p>
+""",
+    },
+    {
+        "id": "stray-cat",
+        "title": "길냥이의 귀가 본능",
+        "type": "최단경로",
+        "level": "Lv. 3",
+        "params": ["board", "k"],
+        "template": "def solution(board, k):\n    answer = 0\n    return answer\n",
+        "ref": ref_cat,
+        "examples": [
+            [[[0, 0, 0], [0, 0, 0], [0, 0, 0]], 1],
+            [[[0, 0, 0, 0, 0], [1, 1, 1, 1, 0], [0, 0, 0, 0, 0], [0, 1, 1, 1, 1], [0, 0, 0, 0, 0]], 1],
+            [[[0, 0, 0, 0, 0], [1, 1, 1, 1, 0], [0, 0, 0, 0, 0], [0, 1, 1, 1, 1], [0, 0, 0, 0, 0]], 0],
+        ],
+        "hidden": hidden_cat,
+        "description": """
+<h3>문제 설명</h3>
+<p>길고양이 <code>나비</code>는 오늘도 동네를 돌아다니다가 해가 지기 전에 집으로 돌아가려 한다. 나비가 사는 동네는 <code>N × N</code> 크기의 정사각형 격자 <code>board</code>로 이루어져 있으며, 각 칸은 <code>0</code>(지나갈 수 있는 길) 또는 <code>1</code>(담장이나 건물이 있어서 지나갈 수 없는 곳)로 표시되어 있다.</p>
+<p>나비는 좌측 상단 <code>(0, 0)</code>에서 출발하여 우측 하단 <code>(N-1, N-1)</code>에 있는 집까지 돌아가야 한다. 나비는 상, 하, 좌, 우로 인접한 빈 칸으로만 이동할 수 있다.</p>
+<p>고양이에게도 체력이 필요하다:</p>
+<ul>
+  <li>인접한 칸으로 한 칸 이동할 때마다 체력 <b>100</b>이 소모된다.</li>
+  <li>이전 이동 방향과 <b>다른 방향으로 꺾어서</b> 이동하면, 급격한 방향 전환으로 체력 <b>500</b>이 <b>추가로</b> 소모된다.</li>
+</ul>
+<p class="callout">그런데 나비에게는 비장의 무기가 있다. 바로 <b>고양이 점프</b>! 나비는 현재 이동 방향으로 <b>2칸 앞</b>이 빈 칸이면, 중간 칸의 담장을 뛰어넘어 바로 2칸 앞으로 착지할 수 있다. (중간 칸이 벽이든 빈 칸이든 상관없다.) 단, 점프 시에는 체력 <b>1200</b>이 소모된다.</p>
+<p>나비는 이 점프를 최대 <code>k</code>번까지 사용할 수 있다. 나비가 집까지 돌아가는 데 필요한 <b>최소 체력</b>을 return 하도록 solution 함수를 완성해주세요.</p>
+<h3>제한사항</h3>
+<ul>
+  <li>3 ≤ <code>board</code>의 한 변의 길이 N ≤ 25</li>
+  <li><code>board</code>의 각 칸은 <code>0</code> 또는 <code>1</code>입니다.</li>
+  <li>0 ≤ <code>k</code> ≤ 5</li>
+  <li><code>(0, 0)</code>과 <code>(N-1, N-1)</code>의 값은 항상 <code>0</code>입니다.</li>
+  <li>출발점에서 도착점까지 항상 도달할 수 있는 입력만 주어집니다.</li>
+</ul>
+<h3>입출력 예 설명</h3>
+<p><b>입출력 예 #1</b></p>
+<p>3×3 격자에 담장이 없다. 나비가 <code>(0,0) → (0,1) → (0,2) → (1,2) → (2,2)</code>로 이동하면 이동 4칸(400) + 방향 전환 1번(500) = <b>900</b>이 최소이다. 점프를 쓸 필요가 없다.</p>
+<p><b>입출력 예 #2</b></p>
+<p>담장이 가로로 길게 놓여 있어 일반 이동으로만 가면 크게 우회해야 한다. 하지만 점프를 1번 사용하면 담장을 뛰어넘어 우회를 줄일 수 있어 최소 체력이 <b>2300</b>이 된다.</p>
+<p><b>입출력 예 #3</b></p>
+<p>입출력 예 #2와 같은 격자이지만 k = 0이라 점프를 사용할 수 없다. 담장을 모두 돌아서 가야 하므로 최소 체력이 <b>3600</b>이다.</p>
 """,
     },
 ]

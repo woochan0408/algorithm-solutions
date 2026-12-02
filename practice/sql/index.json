@@ -1,0 +1,8 @@
+[
+ {"id": "sql-popup-store", "title": "팝업스토어 운영 실적 조회", "emoji": "🛍️", "src": "popup-store.md", "date": "2026-03-24", "url": "https://velog.io/@tesabel/SQL-자작문제-시간여행-입국-심사-이상-패턴-분석"},
+ {"id": "sql-ufo", "title": "UFO 목격 신고 집계", "emoji": "🛸", "src": "ufo.md", "date": "2026-03-06", "url": "https://velog.io/@tesabel/SQL-자작문제-UFO-목격-신고-집계"},
+ {"id": "sql-roastery", "title": "로스터리 원두 블렌딩 기록", "emoji": "☕", "src": "roastery.md", "date": "2026-03-05", "url": "https://velog.io/@tesabel/SQL-자작문제-로스터리-원두-블렌딩-기록"},
+ {"id": "sql-kda", "title": "소환사 협곡 KDA 스냅샷 리포트", "emoji": "🎮", "src": "kda.md", "date": "2026-03-05", "url": "https://velog.io/@tesabel/소환사-협곡-KDA-스냅샷-리포트-문제"},
+ {"id": "sql-winery", "title": "와이너리 빈티지 경매 투자 등급 분석", "emoji": "🍷", "src": "winery.md", "date": "2026-03-05", "url": "https://velog.io/@tesabel/SQL-AI-자작문제-와이너리-빈티지-경매-투자-등급-분석-91vbwmw0"},
+ {"id": "sql-bug-hunter", "title": "버그 헌터", "emoji": "🐛", "src": "bug-hunter.md", "date": "2026-03-05", "url": "https://velog.io/@tesabel/Claude자작-SQL-문제-버그-헌터"}
+]
