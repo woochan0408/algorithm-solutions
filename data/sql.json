@@ -25,7 +25,8 @@
   "file": "SQL/solves/자체제작_배틀래퍼디스전.md",
   "date": "2026-03-06",
   "comment": "",
-  "retry": false
+  "retry": false,
+  "practice": "sql-battle-rapper"
  },
  {
   "keywords": [
@@ -39,7 +40,8 @@
   "file": "SQL/solves/자작문제_아이돌서바이벌.md",
   "date": "2026-03-06",
   "comment": "",
-  "retry": false
+  "retry": false,
+  "practice": "sql-idol-survival"
  },
  {
   "keywords": [

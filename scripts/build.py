@@ -366,17 +366,28 @@ def build_site(problems, sql, out: Path):
 
     for x in sidx:
         text = (ROOT / "practice/sql" / x["src"]).read_text(encoding="utf-8")
-        cut = re.search(r"^##\s*💻?\s*실습 코드", text, re.M)
+        cut = re.search(r"^##\s*💻?\s*(실습 코드|SQL 작성용)", text, re.M)
         res = re.search(r"^##\s*✅?\s*(예시 결과|기대 출력)", text, re.M)
         code = re.search(r"```sql\n(.*?)```", text[cut.start():], re.S) if cut else None
         if not (cut and res and code):
-            raise SystemExit(f"::error::practice/sql/{x['src']}: '예시 결과' 표와 '실습 코드' 블록이 필요합니다")
-        rows = [table_row(l) for l in text[res.start():cut.start()].splitlines() if l.strip().startswith("|")]
+            raise SystemExit(f"::error::practice/sql/{x['src']}: '예시 결과'(또는 '기대 출력') 표와 '실습 코드' sql 블록이 필요합니다")
+        rows = []  # 제목 바로 아래의 첫 표만 기대 결과로 읽는다 (뒤에 해설 표가 더 있을 수 있다)
+        for l in text[res.start():cut.start()].splitlines()[1:]:
+            if l.strip().startswith("|"):
+                rows.append(table_row(l))
+            elif rows:
+                break
         expected = {"columns": rows[0], "rows": [[None if v == "NULL" else v for v in r] for r in rows[2:]]}
+        # 문제 글의 정렬 규칙이 두 가지로 읽힐 때, 예시 표에서 두 행을 맞바꾼 결과도 정답으로 받는다 (index.json 의 altSwap)
+        alts = []
+        for a, b in x.get("altSwap", []):
+            r2 = [list(r) for r in expected["rows"]]
+            r2[a], r2[b] = r2[b], r2[a]
+            alts.append({"columns": expected["columns"], "rows": r2})
         body = re.sub(r"\n-{3,}\s*$", "\n", text[:cut.start()].rstrip())
         (out / "sqlp" / f"{x['id']}.json").write_text(json.dumps({
             "id": x["id"], "title": x["title"], "description": md_plain.render(body), "setup": code.group(1),
-            "expected": expected, "template": "-- 코드를 입력하세요\nSELECT \n",
+            "expected": expected, "expectedAlt": alts, "template": "-- 코드를 입력하세요\nSELECT \n",
         }, ensure_ascii=False), encoding="utf-8")
     sql_packed = [pack(e, "sql") for e in sorted(sql, key=lambda e: e["date"], reverse=True)]
     slinked = {e.get("practice") for e in sql}

@@ -571,7 +571,7 @@ async function openSolve(id){
     else if(out.error) body=`<div class="verdict bad">실행 에러</div><pre class="err">${esc(out.error)}</pre>`;
     else if(out.empty) body='<div class="verdict bad">결과 없음</div><p>SELECT 문이 결과를 돌려주지 않았습니다.</p>';
     else if(!submit) body=`<div class="verdict">${out.rows.length}행</div>`+sqlTable(out.columns,out.rows);
-    else { const why=sqlDiff(p.expected,out); ok=!why;
+    else { const why=sqlDiff(p.expected,out); ok=!why||(p.expectedAlt||[]).some(e=>!sqlDiff(e,out));
       body=ok?`<div class="verdict ok">정답입니다</div><p>풀이 시간 <b>${fmtClock(elapsed())}</b></p>`+sqlTable(out.columns,out.rows)
         :`<div class="verdict bad">틀렸습니다</div><p>${esc(why)}</p><p class="hint">내 결과</p>${sqlTable(out.columns,out.rows)}<p class="hint">기대 결과</p>${sqlTable(p.expected.columns,p.expected.rows)}`; }
     if(submit){ if(ok&&r.timer.running){ r.timer.elapsed=elapsed(); r.timer.running=false; }

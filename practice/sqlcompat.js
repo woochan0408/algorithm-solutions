@@ -108,7 +108,8 @@
   function run(SQL, setup, query) {
     const db = new SQL.Database();
     try {
-      register(db); db.exec(setup);
+      // MySQL 의 AUTO_INCREMENT 는 SQLite 문법으로 바꾼다
+      register(db); db.exec(setup.replace(/\bINT(?:EGER)?\s+PRIMARY\s+KEY\s+AUTO_INCREMENT\b/gi, "INTEGER PRIMARY KEY AUTOINCREMENT").replace(/\bAUTO_INCREMENT\b/gi, ""));
       const q = prepare(query);
       let res;
       try { res = db.exec(q); }
