@@ -1,6 +1,19 @@
 # Algorithm Solution Workflow
 
-이 저장소에서 사용자가 문제 풀이용 Markdown 표 행을 보내면 아래 절차를 따른다.
+## 저장소 구조
+
+- `solutions/<분류>/` · `SQL/solves/` — 풀이 글(직접 쓰는 원본)
+- `data/problems.json` · `data/sql.json` — **문제 목록의 원본.** 난이도·출처·날짜·메모·다시 풀기 표시가 여기에 있다.
+- `scripts/add.py` — 풀이를 목록에 등록
+- `scripts/build.py` — 목록 검사, `README.md` · `LIST.md` · `SQL/README.md` 생성, 찾아보기 페이지(`_site/`) 생성
+- `site/template.html` — 찾아보기 페이지 화면
+- `README.md` · `LIST.md` · `SQL/README.md` — **자동 생성 결과물. 직접 고치지 않는다.**
+
+찾아보기 페이지: https://woochan0408.github.io/algorithm-solutions/
+
+`main`에 올리면 GitHub Actions(`.github/workflows/deploy.yml`)가 목록을 검사하고 README를 다시 만들어 커밋한 뒤 페이지를 배포한다. 검사에서 오류가 나면 배포하지 않는다.
+
+## 사용자가 문제 풀이용 Markdown 표 행을 보내면
 
 예시:
 
@@ -8,9 +21,9 @@
 | 구현 | Lv.1 | <a href="https://school.programmers.co.kr/learn/courses/30/lessons/468371?language=python3" target="_blank">🚦 노란불 신호등</a> | Prog | <a href="./solutions/Implementation/노란불신호등_468371.md">풀&#8288;이</a> | 2026&#8209;07&#8209;23 |  |  |
 ```
 
-## 필수 작업 순서
+### 필수 작업 순서
 
-1. 다른 파일을 확인하거나 수정하기 전에 저장소 루트에서 `git pull --rebase origin main`을 먼저 실행한다.
+1. 다른 파일을 확인하거나 수정하기 전에 저장소 루트에서 `git pull --rebase origin main`을 먼저 실행한다. (Actions가 README를 커밋하므로 원격이 앞서 있는 경우가 많다.)
 2. 표 행의 풀이 링크에서 저장 경로와 파일명을 추출한다.
    - 저장소 루트: `/Users/woochan0408/Desktop/algorithm-solutions`
    - 다운로드 폴더: `/Users/woochan0408/Downloads`
@@ -18,25 +31,43 @@
 4. 대상 디렉터리가 없으면 생성하고, 다운로드한 파일을 표에 적힌 저장소 경로로 이동한다.
    - 기존 대상 파일을 확인 없이 덮어쓰지 않는다.
    - 정확히 일치하는 파일이 없거나 후보가 여러 개라 판단하기 어려우면 임의 선택하지 않고 사용자에게 알린다.
-5. 사용자가 보낸 표 행을 `README.md`의 `## 📝 문제 풀이 목록` 표에서 헤더와 정렬 행 바로 다음, 즉 데이터 행의 맨 위에 삽입한다.
-   - 행의 링크, 이모지, 날짜, HTML 엔티티를 임의로 바꾸지 않는다.
-   - 같은 문제 행이 이미 있으면 중복 추가하지 않는다.
-6. 다음 항목을 검증한다.
-   - 풀이 파일이 표의 링크 경로에 존재한다.
-   - 새 행이 문제 풀이 목록의 첫 번째 데이터 행이다.
+5. 표 행을 그대로 넘겨 목록에 등록한다. **README.md에 행을 직접 넣지 않는다.**
+
+   ```bash
+   python3 scripts/add.py '<사용자가 보낸 표 행 전체>'
+   ```
+
+   - 알고리즘 행(8칸)과 SQL 행(7칸)을 모두 받는다. 분류는 풀이 파일의 폴더에서 읽는다.
+   - "이미 등록된 풀이"라고 나오면 중복 추가하지 않고 사용자에게 알린다.
+6. `python3 scripts/build.py`를 실행해 검사와 README 갱신을 한다.
+7. 다음 항목을 검증한다.
+   - `scripts/build.py`가 "검사 통과"로 끝난다.
+   - 새 문제가 `README.md`의 "최근 푼 문제" 표 맨 위에 있다(날짜가 가장 최근일 때).
    - `git diff --check`가 통과한다.
-   - `git status --short`로 의도한 파일만 변경되었는지 확인한다.
+   - `git status --short`로 의도한 파일만 변경되었는지 확인한다(풀이 파일, `data/*.json`, 생성된 README·LIST).
+
+### 표 행 없이 등록할 때
+
+```bash
+python3 scripts/add.py --file solutions/DP/문제이름_1234.md --title "문제 이름" --emoji 🧩 \
+  --url https://boj.kr/1234 --source 백준 --tier G4 --date 2026-12-02 --comment "메모" [--retry]
+```
+
+난이도는 백준 `G4`(또는 solved.ac 숫자 `12`), 프로그래머스 `Lv.2`, 그 밖은 적은 글자 그대로 저장된다. 메모·다시 풀기 표시를 고칠 때는 `data/*.json`의 해당 항목을 직접 고친 뒤 `scripts/build.py`를 실행한다.
+
+## 새 분류를 추가할 때
+
+`solutions/add_category_guide.md`를 따른다.
 
 ## 작업 완료 후 명령어
 
 - 커밋이나 푸시는 사용자가 명시적으로 요청한 경우에만 직접 실행한다.
 - 직접 실행하지 않은 경우, 답변 마지막에 사용자가 실행할 수 있는 한 줄 명령어를 반드시 제공한다.
 - 모든 저장소 및 파일 위치는 절대경로로 적는다.
-- `git add`에는 `README.md`와 새 풀이 Markdown 파일 두 개를 이어서 명시한다.
 - 형식:
 
 ```bash
-git -C "/Users/woochan0408/Desktop/algorithm-solutions" add "/Users/woochan0408/Desktop/algorithm-solutions/README.md" "/Users/woochan0408/Desktop/algorithm-solutions/<풀이 파일 경로>" && git -C "/Users/woochan0408/Desktop/algorithm-solutions" commit -m "docs: <문제명> 풀이 추가" && git -C "/Users/woochan0408/Desktop/algorithm-solutions" push origin main
+git -C "/Users/woochan0408/Desktop/algorithm-solutions" add -A "/Users/woochan0408/Desktop/algorithm-solutions/data" "/Users/woochan0408/Desktop/algorithm-solutions/README.md" "/Users/woochan0408/Desktop/algorithm-solutions/LIST.md" "/Users/woochan0408/Desktop/algorithm-solutions/SQL/README.md" "/Users/woochan0408/Desktop/algorithm-solutions/<풀이 파일 경로>" && git -C "/Users/woochan0408/Desktop/algorithm-solutions" commit -m "docs: <문제명> 풀이 추가" && git -C "/Users/woochan0408/Desktop/algorithm-solutions" push origin main
 ```
 
 ## 푸시 요청을 받은 경우
@@ -46,3 +77,4 @@ git -C "/Users/woochan0408/Desktop/algorithm-solutions" add "/Users/woochan0408/
 3. 의도한 파일만 스테이징하고 커밋한다.
 4. `git push origin main`을 실행한다.
 5. 마지막으로 로컬 `main`과 `origin/main`이 동기화되었는지 확인한다.
+6. 배포 결과는 `gh run list --workflow deploy.yml --limit 1`로 확인할 수 있다.

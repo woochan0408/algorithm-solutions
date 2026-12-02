@@ -1,0 +1,519 @@
+[
+ {
+  "keywords": [
+   "GROUP BY",
+   "NULL 처리"
+  ],
+  "title": "UFO 목격 신고 집계",
+  "url": "https://velog.io/@tesabel/SQL-자작문제-UFO-목격-신고-집계",
+  "source": "자작",
+  "file": "SQL/solves/자작문제_UFO목격신고집계.md",
+  "date": "2026-03-06",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "keywords": [
+   "CTE",
+   "CASE WHEN",
+   "NULL 처리"
+  ],
+  "title": "배틀 래퍼 디스전 - 관대화 지수",
+  "url": "https://velog.io/@tesabel/SQL-자작문제-배틀-래퍼-디스전",
+  "source": "자작",
+  "file": "SQL/solves/자체제작_배틀래퍼디스전.md",
+  "date": "2026-03-06",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "keywords": [
+   "CASE WHEN",
+   "CTE",
+   "JOIN"
+  ],
+  "title": "아이돌 서바이벌 — 관대화 지수",
+  "url": "https://velog.io/@tesabel/SQL-자작문제-아이돌-서바이벌",
+  "source": "자작",
+  "file": "SQL/solves/자작문제_아이돌서바이벌.md",
+  "date": "2026-03-06",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "keywords": [
+   "윈도우 함수",
+   "CTE",
+   "CASE WHEN"
+  ],
+  "title": "소환사 협곡 KDA 스냅샷 리포트",
+  "url": "https://velog.io/@tesabel/소환사-협곡-KDA-스냅샷-리포트-문제",
+  "source": "자작",
+  "file": "SQL/solves/자작문제_KDA스냅샷리포트.md",
+  "date": "2026-03-05",
+  "comment": "느낀점 적어둔거 계속 인지하면서 풀기.",
+  "retry": true
+ },
+ {
+  "keywords": [
+   "CTE",
+   "윈도우 함수",
+   "CASE WHEN"
+  ],
+  "title": "SQL AI 자작문제 : 와이너리 빈티지 경매 투자 등급 분석",
+  "url": "https://velog.io/@tesabel/SQL-AI-자작문제-와이너리-빈티지-경매-투자-등급-분석-91vbwmw0",
+  "source": "자작",
+  "file": "SQL/solves/Velog_와이너리경매투자등급.md",
+  "date": "2026-03-05",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "keywords": [
+   "GROUP BY",
+   "HAVING"
+  ],
+  "title": "버그 헌터",
+  "url": null,
+  "source": "자작",
+  "file": "SQL/solves/Claude자작_버그헌터.md",
+  "date": "2026-03-05",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "keywords": [
+   "윈도우 함수",
+   "CASE WHEN",
+   "GROUP BY"
+  ],
+  "title": "Occupations",
+  "url": "https://www.hackerrank.com/challenges/occupations/problem",
+  "source": "해커랭크",
+  "file": "SQL/solves/해커랭크_Occupations.md",
+  "date": "2026-03-03",
+  "comment": "정말 중요한 문제",
+  "retry": true
+ },
+ {
+  "keywords": [
+   "JOIN",
+   "날짜",
+   "CTE"
+  ],
+  "title": "취소되지 않은 진료 예약 조회하기",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/132204",
+  "source": "프로그래머스",
+  "file": "SQL/solves/프로그래머스_132204.md",
+  "date": "2026-03-03",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "keywords": [
+   "JOIN",
+   "GROUP BY",
+   "CTE"
+  ],
+  "title": "조건에 맞는 사원 정보 조회하기",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/284527",
+  "source": "프로그래머스",
+  "file": "SQL/solves/프로그래머스_284527.md",
+  "date": "2026-03-02",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "keywords": [
+   "문자열"
+  ],
+  "title": "이름에 el이 들어가는 동물 찾기",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/59047",
+  "source": "프로그래머스",
+  "file": "SQL/solves/프로그래머스_59047.md",
+  "date": "2026-03-02",
+  "comment": "",
+  "retry": true
+ },
+ {
+  "keywords": [
+   "JOIN",
+   "서브쿼리",
+   "CTE"
+  ],
+  "title": "특정 기간동안 대여 가능한 자동차들의 대여비용 구하기",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/157339",
+  "source": "프로그래머스",
+  "file": "SQL/solves/프로그래머스_157339_2.md",
+  "date": "2026-02-27",
+  "comment": "재풀이했는데 또 풀자. 중요문항",
+  "retry": true
+ },
+ {
+  "keywords": [
+   "GROUP BY",
+   "서브쿼리"
+  ],
+  "title": "즐겨찾기가 가장 많은 식당 정보 출력하기",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/131123",
+  "source": "프로그래머스",
+  "file": "SQL/solves/프로그래머스_131123_2.md",
+  "date": "2025-02-25",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "keywords": [
+   "CASE WHEN",
+   "날짜"
+  ],
+  "title": "자동차 대여 기록에서 장기/단기 대여 구분하기",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/151138",
+  "source": "프로그래머스",
+  "file": "SQL/solves/프로그래머스_151138.md",
+  "date": "2026-02-22",
+  "comment": "",
+  "retry": true
+ },
+ {
+  "keywords": [
+   "CTE",
+   "GROUP BY"
+  ],
+  "title": "입양 시각 구하기(2)",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/59413",
+  "source": "프로그래머스",
+  "file": "SQL/solves/프로그래머스_59413.md",
+  "date": "2026-02-20",
+  "comment": "중요문제",
+  "retry": true
+ },
+ {
+  "keywords": [
+   "CASE WHEN"
+  ],
+  "title": "대장균의 크기에 따라 분류하기 1",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/299307",
+  "source": "프로그래머스",
+  "file": "SQL/solves/프로그래머스_299307.md",
+  "date": "2026-02-16",
+  "comment": "CASE 문법 복습",
+  "retry": true
+ },
+ {
+  "keywords": [
+   "GROUP BY",
+   "문자열"
+  ],
+  "title": "노선별 평균 역 사이 거리 조회하기",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/284531",
+  "source": "프로그래머스",
+  "file": "SQL/solves/프로그래머스_284531.md",
+  "date": "2026-02-16",
+  "comment": "실수 포인트 읽어보기",
+  "retry": false
+ },
+ {
+  "keywords": [
+   "JOIN",
+   "GROUP BY"
+  ],
+  "title": "년, 월, 성별 별 상품 구매 회원 수 구하기",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/131532",
+  "source": "프로그래머스",
+  "file": "SQL/solves/프로그래머스_131532.md",
+  "date": "2025-02-15",
+  "comment": "",
+  "retry": true
+ },
+ {
+  "keywords": [
+   "JOIN",
+   "서브쿼리"
+  ],
+  "title": "업그레이드 된 아이템 구하기",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/273711",
+  "source": "프로그래머스",
+  "file": "SQL/solves/프로그래머스_273711.md",
+  "date": "2026-02-15",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "keywords": [
+   "JOIN",
+   "서브쿼리"
+  ],
+  "title": "그룹별 조건에 맞는 식당 목록 출력하기",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/131124",
+  "source": "프로그래머스",
+  "file": "SQL/solves/프로그래머스_131124.md",
+  "date": "2026-02-14",
+  "comment": "",
+  "retry": true
+ },
+ {
+  "keywords": [
+   "JOIN",
+   "GROUP BY",
+   "서브쿼리"
+  ],
+  "title": "상품을 구매한 회원 비율 구하기",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/131534",
+  "source": "프로그래머스",
+  "file": "SQL/solves/프로그래머스_131534.md",
+  "date": "2026-02-13",
+  "comment": "깡으로 어려운 문제 시간남으면 다시풀기",
+  "retry": true
+ },
+ {
+  "keywords": [
+   "서브쿼리",
+   "NULL 처리"
+  ],
+  "title": "업그레이드 할 수 없는 아이템 구하기",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/273712",
+  "source": "프로그래머스",
+  "file": "SQL/solves/프로그래머스_273712.md",
+  "date": "2026-02-13",
+  "comment": "NULL값으로 인한 UNKNOWN",
+  "retry": true
+ },
+ {
+  "keywords": [
+   "서브쿼리"
+  ],
+  "title": "FrontEnd 개발자 찾기",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/276035",
+  "source": "프로그래머스",
+  "file": "SQL/solves/프로그래머스_276035.md",
+  "date": "2026-02-13",
+  "comment": "여러 풀이 확인",
+  "retry": true
+ },
+ {
+  "keywords": [
+   "GROUP BY",
+   "HAVING",
+   "서브쿼리"
+  ],
+  "title": "대여 횟수가 많은 자동차들의 월별 대여 횟수 구하기",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/151139",
+  "source": "프로그래머스",
+  "file": "SQL/solves/프로그래머스_151139.md",
+  "date": "2026-02-13",
+  "comment": "다중 컬럼 GROUP BY",
+  "retry": true
+ },
+ {
+  "keywords": [
+   "GROUP BY",
+   "CTE"
+  ],
+  "title": "즐겨찾기가 가장 많은 식당 정보 출력하기",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/131123",
+  "source": "프로그래머스",
+  "file": "SQL/solves/프로그래머스_131123.md",
+  "date": "2026-02-13",
+  "comment": "다음에 서브쿼리로 풀기",
+  "retry": true
+ },
+ {
+  "keywords": [
+   "CTE",
+   "JOIN",
+   "GROUP BY"
+  ],
+  "title": "조건에 맞는 사용자와 총 거래금액 조회하기",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/164668",
+  "source": "프로그래머스",
+  "file": "SQL/solves/프로그래머스_164668.md",
+  "date": "2026-02-12",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "keywords": [
+   "CTE",
+   "JOIN",
+   "NULL 처리"
+  ],
+  "title": "특정 기간동안 대여 가능한 자동차들의 대여비용 구하기",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/157339",
+  "source": "프로그래머스",
+  "file": "SQL/solves/프로그래머스_157339.md",
+  "date": "2026-02-11",
+  "comment": "중요 문항",
+  "retry": false
+ },
+ {
+  "keywords": [
+   "JOIN"
+  ],
+  "title": "보호소에서 중성화한 동물",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/59045",
+  "source": "프로그래머스",
+  "file": "SQL/solves/프로그래머스_59045.md",
+  "date": "2026-02-11",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "keywords": [
+   "CTE",
+   "GROUP BY",
+   "JOIN"
+  ],
+  "title": "식품분류별 가장 비싼 식품의 정보 조회하기",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/131116",
+  "source": "프로그래머스",
+  "file": "SQL/solves/프로그래머스_131116.md",
+  "date": "2026-02-07",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "keywords": [
+   "JOIN",
+   "GROUP BY"
+  ],
+  "title": "물고기 종류 별 잡은 수 구하기",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/293257",
+  "source": "프로그래머스",
+  "file": "SQL/solves/프로그래머스_293257.md",
+  "date": "2026-02-05",
+  "comment": "비집계 칼럼 조심 (1ㄷ1이더라도)",
+  "retry": false
+ },
+ {
+  "keywords": [
+   "GROUP BY",
+   "HAVING",
+   "NULL 처리"
+  ],
+  "title": "동명 동물 수 찾기",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/59041",
+  "source": "프로그래머스",
+  "file": "SQL/solves/프로그래머스_59041.md",
+  "date": "2026-02-05",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "keywords": [
+   "JOIN",
+   "GROUP BY"
+  ],
+  "title": "저자 별 카테고리 별 매출액 집계하기",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/144856",
+  "source": "프로그래머스",
+  "file": "SQL/solves/프로그래머스_144856.md",
+  "date": "2025-02-05",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "keywords": [
+   "서브쿼리",
+   "JOIN"
+  ],
+  "title": "업그레이드 된 아이템 구하기",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/273711",
+  "source": "프로그래머스",
+  "file": "SQL/solves/프로그래머스_273711.md",
+  "date": "2026-02-03",
+  "comment": "부모-자식 관계의 방향성 주의",
+  "retry": true
+ },
+ {
+  "keywords": [
+   "JOIN",
+   "GROUP BY",
+   "날짜"
+  ],
+  "title": "5월 식품들의 총매출 조회하기",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/131117",
+  "source": "프로그래머스",
+  "file": "SQL/solves/프로그래머스_131117.md",
+  "date": "2026-01-29",
+  "comment": "정리한 내용 참고",
+  "retry": true
+ },
+ {
+  "keywords": [
+   "CTE",
+   "윈도우 함수"
+  ],
+  "title": "연도별 대장균 크기의 편차 구하기",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/299310",
+  "source": "프로그래머스",
+  "file": "SQL/solves/프로그래머스_299310.md",
+  "date": "2026-01-26",
+  "comment": "",
+  "retry": true
+ },
+ {
+  "keywords": [
+   "문자열"
+  ],
+  "title": "잡은 물고기 중 가장 큰 물고기의 길이 구하기",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/298515",
+  "source": "프로그래머스",
+  "file": "SQL/solves/프로그래머스_298515.md",
+  "date": "2026-01-26",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "keywords": [
+   "서브쿼리",
+   "JOIN"
+  ],
+  "title": "물고기 종류 별 대어 찾기",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/293261",
+  "source": "프로그래머스",
+  "file": "SQL/solves/프로그래머스_293261.md",
+  "date": "2026-01-26",
+  "comment": "",
+  "retry": true
+ },
+ {
+  "keywords": [
+   "서브쿼리"
+  ],
+  "title": "상위 n개 레코드",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/59405",
+  "source": "프로그래머스",
+  "file": "SQL/solves/프로그래머스_59405.md",
+  "date": "2026-01-26",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "keywords": [
+   "JOIN",
+   "GROUP BY",
+   "문자열"
+  ],
+  "title": "서울에 위치한 식당 목록 출력하기",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/131118",
+  "source": "프로그래머스",
+  "file": "SQL/solves/프로그래머스_131118.md",
+  "date": "2026-01-22",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "keywords": [
+   "집합 연산",
+   "NULL 처리"
+  ],
+  "title": "오프라인/온라인 판매 데이터 통합하기",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/131537",
+  "source": "프로그래머스",
+  "file": "SQL/solves/프로그래머스_131537.md",
+  "date": "2026-01-18",
+  "comment": "",
+  "retry": true
+ }
+]

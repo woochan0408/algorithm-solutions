@@ -1,0 +1,63 @@
+name: Build and deploy
+
+# main 에 올리면: 목록 검사 → README·LIST 갱신 → 찾아보기 페이지 배포
+# PR 에서는 검사와 빌드만 한다.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: 목록 검사, README 갱신, 페이지 만들기
+        run: python scripts/build.py --site
+
+      - name: 갱신된 README 커밋
+        if: github.event_name != 'pull_request'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add README.md LIST.md SQL/README.md assets/tier
+          if git diff --staged --quiet; then
+            echo "변경 없음"
+          else
+            git commit -m "docs: 목록 자동 갱신"
+            git push
+          fi
+
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
+        with:
+          path: _site
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

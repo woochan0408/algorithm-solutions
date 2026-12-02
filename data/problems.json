@@ -1,0 +1,3002 @@
+[
+ {
+  "category": "DP",
+  "tier": {
+   "kind": "prog",
+   "level": 2
+  },
+  "emoji": "🪨",
+  "title": "징검다리 건너기",
+  "url": "https://velog.io/@tesabel/%EC%9E%90%EC%9E%91-%EB%AC%B8%EC%A0%9C-%EC%A7%95%EA%B2%80%EB%8B%A4%EB%A6%AC-%EA%B1%B4%EB%84%88%EA%B8%B0",
+  "source": "자작",
+  "file": "solutions/DP/징검다리건너기_자작.md",
+  "date": "2026-12-02",
+  "comment": "불가능 상태는 -inf",
+  "retry": false
+ },
+ {
+  "category": "Implementation",
+  "tier": {
+   "kind": "prog",
+   "level": 2
+  },
+  "emoji": "🤖",
+  "title": "눈 치우기 로봇",
+  "url": "https://velog.io/@tesabel/%EC%9E%90%EC%9E%91-%EB%AC%B8%EC%A0%9C-%EB%88%88-%EC%B9%98%EC%9A%B0%EA%B8%B0-%EB%A1%9C%EB%B4%87",
+  "source": "자작",
+  "file": "solutions/Implementation/눈치우기로봇_자작.md",
+  "date": "2026-12-01",
+  "comment": "nonlocal 주의",
+  "retry": false
+ },
+ {
+  "category": "Implementation",
+  "tier": {
+   "kind": "prog",
+   "level": 1
+  },
+  "emoji": "🏕️",
+  "title": "공원",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/340198?language=python3",
+  "source": "프로그래머스",
+  "file": "solutions/Implementation/공원_340198.md",
+  "date": "2026-08-07",
+  "comment": "",
+  "retry": true
+ },
+ {
+  "category": "Stack_Queue",
+  "tier": {
+   "kind": "prog",
+   "level": 1
+  },
+  "emoji": "🧸",
+  "title": "크레인 인형뽑기 게임",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/64061",
+  "source": "프로그래머스",
+  "file": "solutions/Stack_Queue/크레인인형뽑기게임_64061.md",
+  "date": "2026-08-06",
+  "comment": "board[row][column] 순서 주의",
+  "retry": false
+ },
+ {
+  "category": "Implementation",
+  "tier": {
+   "kind": "prog",
+   "level": 1
+  },
+  "emoji": "📦",
+  "title": "택배 상자 꺼내기",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/389478?language=python3",
+  "source": "프로그래머스",
+  "file": "solutions/Implementation/택배상자꺼내기_389478.md",
+  "date": "2026-08-05",
+  "comment": "지그재그 배치를 실제 열 좌표로 변환",
+  "retry": true
+ },
+ {
+  "category": "Implementation",
+  "tier": {
+   "kind": "prog",
+   "level": 1
+  },
+  "emoji": "⏰",
+  "title": "유연근무제",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/388351",
+  "source": "프로그래머스",
+  "file": "solutions/Implementation/유연근무제_388351.md",
+  "date": "2026-07-28",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Implementation",
+  "tier": {
+   "kind": "prog",
+   "level": 1
+  },
+  "emoji": "🚦",
+  "title": "노란불 신호등",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/468371?language=python3",
+  "source": "프로그래머스",
+  "file": "solutions/Implementation/노란불신호등_468371.md",
+  "date": "2026-07-23",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "BFS_DFS",
+  "tier": {
+   "kind": "boj",
+   "level": 11
+  },
+  "emoji": "🍅",
+  "title": "토마토",
+  "url": "https://boj.kr/7569",
+  "source": "백준",
+  "file": "solutions/BFS_DFS/토마토_7569.md",
+  "date": "2026-04-02",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Math",
+  "tier": {
+   "kind": "boj",
+   "level": 8
+  },
+  "emoji": "🔢",
+  "title": "Four Squares",
+  "url": "https://boj.kr/17626",
+  "source": "백준",
+  "file": "solutions/Math/FourSquares_17626.md",
+  "date": "2026-04-01",
+  "comment": "",
+  "retry": true
+ },
+ {
+  "category": "DP",
+  "tier": {
+   "kind": "boj",
+   "level": 8
+  },
+  "emoji": "🧩",
+  "title": "2×n 타일링 2",
+  "url": "https://boj.kr/11727",
+  "source": "백준",
+  "file": "solutions/DP/2×n타일링2_11727.md",
+  "date": "2026-03-28",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Implementation",
+  "tier": {
+   "kind": "boj",
+   "level": 12
+  },
+  "emoji": "🚪",
+  "title": "동방 프로젝트 (Large)",
+  "url": "https://boj.kr/14595",
+  "source": "백준",
+  "file": "solutions/Implementation/동방프로젝트(Large)_14595.md",
+  "date": "2026-03-24",
+  "comment": "좋은 문제",
+  "retry": false
+ },
+ {
+  "category": "Implementation",
+  "tier": {
+   "kind": "boj",
+   "level": 7
+  },
+  "emoji": "🚪",
+  "title": "동방 프로젝트 (Small)",
+  "url": "https://boj.kr/14594",
+  "source": "백준",
+  "file": "solutions/Implementation/동방프로젝트(Small)_14594.md",
+  "date": "2026-03-23",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Implementation",
+  "tier": {
+   "kind": "prog",
+   "level": 3
+  },
+  "emoji": "💿",
+  "title": "디스크 컨트롤러",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/42627",
+  "source": "프로그래머스",
+  "file": "solutions/Implementation/디스크컨트롤러_42627_2.md",
+  "date": "2026-03-07",
+  "comment": "오답노트",
+  "retry": false
+ },
+ {
+  "category": "Shortest_Path",
+  "tier": {
+   "kind": "prog",
+   "level": 3
+  },
+  "emoji": "🏎️",
+  "title": "경주로 건설",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/67259",
+  "source": "프로그래머스",
+  "file": "solutions/Shortest_Path/경주로건설_67259.md",
+  "date": "2026-03-06",
+  "comment": "",
+  "retry": true
+ },
+ {
+  "category": "DP",
+  "tier": {
+   "kind": "etc",
+   "label": "●●○"
+  },
+  "emoji": "💰",
+  "title": "효율적인 화폐 구성",
+  "url": null,
+  "source": "이코테",
+  "file": "solutions/DP/효율적인화폐구성_p226.md",
+  "date": "2026-03-06",
+  "comment": "knapsack 한번 더 정리",
+  "retry": false
+ },
+ {
+  "category": "Implementation",
+  "tier": {
+   "kind": "boj",
+   "level": 12
+  },
+  "emoji": "🌍",
+  "title": "인구 이동",
+  "url": "https://boj.kr/16234",
+  "source": "백준",
+  "file": "solutions/Implementation/인구이동_16234.md",
+  "date": "2026-03-06",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Implementation",
+  "tier": {
+   "kind": "boj",
+   "level": 13
+  },
+  "emoji": "🌳",
+  "title": "나무 재테크",
+  "url": "https://boj.kr/16235",
+  "source": "백준",
+  "file": "solutions/Implementation/나무재테크_16235.md",
+  "date": "2026-03-06",
+  "comment": "",
+  "retry": true
+ },
+ {
+  "category": "Implementation",
+  "tier": {
+   "kind": "boj",
+   "level": 10
+  },
+  "emoji": "🔤",
+  "title": "IOIOI",
+  "url": "https://boj.kr/5525",
+  "source": "백준",
+  "file": "solutions/Implementation/IOIOI_5525.md",
+  "date": "2026-03-05",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Graph",
+  "tier": {
+   "kind": "boj",
+   "level": 12
+  },
+  "emoji": "🌳",
+  "title": "트리의 지름",
+  "url": "https://boj.kr/1967",
+  "source": "백준",
+  "file": "solutions/Graph/트리의지름_1967.md",
+  "date": "2026-03-05",
+  "comment": "트리에서 가장 먼 노드",
+  "retry": false
+ },
+ {
+  "category": "Shortest_Path",
+  "tier": {
+   "kind": "etc",
+   "label": "●●●"
+  },
+  "emoji": "📡",
+  "title": "전보",
+  "url": null,
+  "source": "이코테",
+  "file": "solutions/Shortest_Path/전보_p262.md",
+  "date": "2026-03-05",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "DP",
+  "tier": {
+   "kind": "etc",
+   "label": "●●○"
+  },
+  "emoji": "🐜",
+  "title": "개미 전사",
+  "url": "#",
+  "source": "이코테",
+  "file": "solutions/DP/개미전사_p220.md",
+  "date": "2026-03-05",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "BFS_DFS",
+  "tier": {
+   "kind": "boj",
+   "level": 14
+  },
+  "emoji": "😀",
+  "title": "이모티콘",
+  "url": "https://boj.kr/14226",
+  "source": "백준",
+  "file": "solutions/BFS_DFS/이모티콘_14226.md",
+  "date": "2026-03-05",
+  "comment": "좋은 문제. 알고리즘 판단기준 잘 정리해둠",
+  "retry": false
+ },
+ {
+  "category": "BFS_DFS",
+  "tier": {
+   "kind": "boj",
+   "level": 13
+  },
+  "emoji": "🦈",
+  "title": "아기 상어",
+  "url": "https://boj.kr/16236",
+  "source": "백준",
+  "file": "solutions/BFS_DFS/아기상어_16236_2.md",
+  "date": "2026-03-05",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "DP",
+  "tier": {
+   "kind": "boj",
+   "level": 12
+  },
+  "emoji": "🏨",
+  "title": "호텔",
+  "url": "https://boj.kr/1106",
+  "source": "백준",
+  "file": "solutions/DP/호텔_1106.md",
+  "date": "2026-03-04",
+  "comment": "",
+  "retry": true
+ },
+ {
+  "category": "Backtracking",
+  "tier": {
+   "kind": "boj",
+   "level": 12
+  },
+  "emoji": "👑",
+  "title": "N-Queen",
+  "url": "https://boj.kr/9663",
+  "source": "백준",
+  "file": "solutions/Backtracking/N-Queen_9663.md",
+  "date": "2026-03-04",
+  "comment": "다시풀긴 해야되는데.. 귀찮다.",
+  "retry": false
+ },
+ {
+  "category": "BFS_DFS",
+  "tier": {
+   "kind": "prog",
+   "level": 2
+  },
+  "emoji": "🏝️",
+  "title": "무인도 여행",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/154540",
+  "source": "프로그래머스",
+  "file": "solutions/BFS_DFS/무인도여행_154540.md",
+  "date": "2026-03-04",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Graph",
+  "tier": {
+   "kind": "boj",
+   "level": 12
+  },
+  "emoji": "🌲",
+  "title": "최소 스패닝 트리",
+  "url": "https://boj.kr/1197",
+  "source": "백준",
+  "file": "solutions/Graph/최소스패닝트리_1197.md",
+  "date": "2026-03-04",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "DP",
+  "tier": {
+   "kind": "boj",
+   "level": 10
+  },
+  "emoji": "🌱",
+  "title": "푸앙이와 콩나무",
+  "url": "https://boj.kr/33677",
+  "source": "백준",
+  "file": "solutions/DP/푸앙이와콩나무_33677.md",
+  "date": "2026-03-04",
+  "comment": "3번째 오답노트. 한번더 더 풀어보자",
+  "retry": true
+ },
+ {
+  "category": "Greedy",
+  "tier": {
+   "kind": "boj",
+   "level": 12
+  },
+  "emoji": "🃏",
+  "title": "카드 정렬하기",
+  "url": "https://boj.kr/1715",
+  "source": "백준",
+  "file": "solutions/Greedy/카드정렬하기_1715.md",
+  "date": "2026-03-04",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "DP",
+  "tier": {
+   "kind": "boj",
+   "level": 13
+  },
+  "emoji": "⛰️",
+  "title": "내리막 길",
+  "url": "https://boj.kr/1520",
+  "source": "백준",
+  "file": "solutions/DP/내리막길_1520.md",
+  "date": "2026-03-04",
+  "comment": "DP VS 백트래킹 정리 잘 해둠",
+  "retry": true
+ },
+ {
+  "category": "BFS_DFS",
+  "tier": {
+   "kind": "boj",
+   "level": 11
+  },
+  "emoji": "🎨",
+  "title": "적록색약",
+  "url": "https://boj.kr/10026",
+  "source": "백준",
+  "file": "solutions/BFS_DFS/적록색약_10026.md",
+  "date": "2026-03-03",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Union_Find",
+  "tier": {
+   "kind": "boj",
+   "level": 10
+  },
+  "emoji": "🤝",
+  "title": "튜터-튜티 관계의 수",
+  "url": "https://boj.kr/24542",
+  "source": "백준",
+  "file": "solutions/Union_Find/튜터-튜티관계의수_24542.md",
+  "date": "2026-03-03",
+  "comment": "Union by size 배열 활용, 기초문제",
+  "retry": true
+ },
+ {
+  "category": "Backtracking",
+  "tier": {
+   "kind": "prog",
+   "level": 3
+  },
+  "emoji": "✈️",
+  "title": "여행경로",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/43164",
+  "source": "프로그래머스",
+  "file": "solutions/Backtracking/여행경로_43164.md",
+  "date": "2026-03-03",
+  "comment": "DFS심화 여유되면 오답노트하기",
+  "retry": true
+ },
+ {
+  "category": "Two_Pointer",
+  "tier": {
+   "kind": "prog",
+   "level": 2
+  },
+  "emoji": "🔗",
+  "title": "연속된 부분 수열의 합",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/178870",
+  "source": "프로그래머스",
+  "file": "solutions/Two_Pointer/연속된부분수열의합_178870.md",
+  "date": "2026-03-03",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Backtracking",
+  "tier": {
+   "kind": "prog",
+   "level": 3
+  },
+  "emoji": "🚫",
+  "title": "불량 사용자",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/64064",
+  "source": "프로그래머스",
+  "file": "solutions/Backtracking/불량사용자_64064.md",
+  "date": "2026-03-03",
+  "comment": "FrozenSet",
+  "retry": false
+ },
+ {
+  "category": "DP",
+  "tier": {
+   "kind": "boj",
+   "level": 8
+  },
+  "emoji": "🌊",
+  "title": "파도반 수열",
+  "url": "https://boj.kr/9461",
+  "source": "백준",
+  "file": "solutions/DP/파도반수열_9461.md",
+  "date": "2026-03-02",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Shortest_Path",
+  "tier": {
+   "kind": "boj",
+   "level": 14
+  },
+  "emoji": "💻",
+  "title": "네트워크 복구",
+  "url": "https://boj.kr/2211",
+  "source": "백준",
+  "file": "solutions/Shortest_Path/네트워크복구_2211.md",
+  "date": "2026-03-02",
+  "comment": "트리 개념 노트",
+  "retry": true
+ },
+ {
+  "category": "Brute_Force",
+  "tier": {
+   "kind": "boj",
+   "level": 12
+  },
+  "emoji": "🧩",
+  "title": "테트로미노",
+  "url": "https://boj.kr/14500",
+  "source": "백준",
+  "file": "solutions/Brute_Force/테트로미노_14500.md",
+  "date": "2026-03-02",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "DP",
+  "tier": {
+   "kind": "boj",
+   "level": 9
+  },
+  "emoji": "🔢",
+  "title": "이항 계수 2",
+  "url": "https://boj.kr/11051",
+  "source": "백준",
+  "file": "solutions/DP/이항계수2_11051.md",
+  "date": "2026-03-02",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Implementation",
+  "tier": {
+   "kind": "prog",
+   "level": 3
+  },
+  "emoji": "🔄",
+  "title": "이중우선순위큐",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/42628",
+  "source": "프로그래머스",
+  "file": "solutions/Implementation/이중우선순위큐_42628.md",
+  "date": "2026-03-02",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Binary_Search",
+  "tier": {
+   "kind": "prog",
+   "level": 3
+  },
+  "emoji": "🪨",
+  "title": "징검다리 건너기",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/64062",
+  "source": "프로그래머스",
+  "file": "solutions/Binary_Search/징검다리건너기_64062.md",
+  "date": "2026-03-02",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "DP",
+  "tier": {
+   "kind": "prog",
+   "level": 3
+  },
+  "emoji": "🌧️",
+  "title": "등굣길",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/42898",
+  "source": "프로그래머스",
+  "file": "solutions/DP/등굣길_42898.md",
+  "date": "2026-03-02",
+  "comment": "",
+  "retry": true
+ },
+ {
+  "category": "Backtracking",
+  "tier": {
+   "kind": "boj",
+   "level": 14
+  },
+  "emoji": "🍞",
+  "title": "빵집",
+  "url": "https://boj.kr/3109",
+  "source": "백준",
+  "file": "solutions/Backtracking/빵집_3109.md",
+  "date": "2026-03-01",
+  "comment": "백트래킹 + 그리디",
+  "retry": true
+ },
+ {
+  "category": "Graph",
+  "tier": {
+   "kind": "boj",
+   "level": 12
+  },
+  "emoji": "🏘️",
+  "title": "도시 분할 계획",
+  "url": "https://boj.kr/1647",
+  "source": "백준",
+  "file": "solutions/Graph/도시분할계획_1647.md",
+  "date": "2026-03-01",
+  "comment": "MST 첫 풀이",
+  "retry": true
+ },
+ {
+  "category": "Implementation",
+  "tier": {
+   "kind": "boj",
+   "level": 11
+  },
+  "emoji": "🔍",
+  "title": "감시 피하기",
+  "url": "https://boj.kr/18428",
+  "source": "백준",
+  "file": "solutions/Implementation/감시피하기_18428.md",
+  "date": "2026-03-01",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "DP",
+  "tier": {
+   "kind": "boj",
+   "level": 11
+  },
+  "emoji": "♾️",
+  "title": "무한 수열",
+  "url": "https://boj.kr/1351",
+  "source": "백준",
+  "file": "solutions/DP/무한수열_1351.md",
+  "date": "2026-03-01",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Greedy",
+  "tier": {
+   "kind": "boj",
+   "level": 8
+  },
+  "emoji": "🍔",
+  "title": "햄버거 분배",
+  "url": "https://boj.kr/19941",
+  "source": "백준",
+  "file": "solutions/Greedy/햄버거분배_19941.md",
+  "date": "2026-02-27",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Greedy",
+  "tier": {
+   "kind": "prog",
+   "level": 2
+  },
+  "emoji": "⛏️",
+  "title": "광물 캐기",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/172927",
+  "source": "프로그래머스",
+  "file": "solutions/Greedy/광물캐기_172927.md",
+  "date": "2026-02-27",
+  "comment": "그리디 VS 백트래킹",
+  "retry": true
+ },
+ {
+  "category": "Implementation",
+  "tier": {
+   "kind": "prog",
+   "level": 1
+  },
+  "emoji": "📱",
+  "title": "키패드 누르기",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/67256",
+  "source": "프로그래머스",
+  "file": "solutions/Implementation/키패드누르기_67256.md",
+  "date": "2026-02-27",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Brute_Force",
+  "tier": {
+   "kind": "prog",
+   "level": 2
+  },
+  "emoji": "🍽️",
+  "title": "메뉴 리뉴얼",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/72411",
+  "source": "프로그래머스",
+  "file": "solutions/Brute_Force/메뉴리뉴얼_72411.md",
+  "date": "2026-02-26",
+  "comment": "",
+  "retry": true
+ },
+ {
+  "category": "Greedy",
+  "tier": {
+   "kind": "prog",
+   "level": 2
+  },
+  "emoji": "🎯",
+  "title": "요격 시스템",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/181188",
+  "source": "프로그래머스",
+  "file": "solutions/Greedy/요격시스템_181188.md",
+  "date": "2026-02-26",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Implementation",
+  "tier": {
+   "kind": "prog",
+   "level": 2
+  },
+  "emoji": "🍰",
+  "title": "롤케이크 자르기",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/132265",
+  "source": "프로그래머스",
+  "file": "solutions/Implementation/롤케이크자르기_132265.md",
+  "date": "2026-02-26",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Greedy",
+  "tier": {
+   "kind": "prog",
+   "level": 3
+  },
+  "emoji": "📷",
+  "title": "단속카메라",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/42884",
+  "source": "프로그래머스",
+  "file": "solutions/Greedy/단속카메라_42884.md",
+  "date": "2026-02-26",
+  "comment": "",
+  "retry": true
+ },
+ {
+  "category": "DP",
+  "tier": {
+   "kind": "prog",
+   "level": 2
+  },
+  "emoji": "🏡",
+  "title": "땅따먹기",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/12913",
+  "source": "프로그래머스",
+  "file": "solutions/DP/땅따먹기_12913.md",
+  "date": "2026-02-26",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Implementation",
+  "tier": {
+   "kind": "prog",
+   "level": 2
+  },
+  "emoji": "🔤",
+  "title": "영어 끝말잇기",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/12981",
+  "source": "프로그래머스",
+  "file": "solutions/Implementation/영어끝말잇기_12981.md",
+  "date": "2026-02-26",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Brute_Force",
+  "tier": {
+   "kind": "prog",
+   "level": 2
+  },
+  "emoji": "🟫",
+  "title": "카펫",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/42842",
+  "source": "프로그래머스",
+  "file": "solutions/Brute_Force/카펫_42842.md",
+  "date": "2026-02-26",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Implementation",
+  "tier": {
+   "kind": "prog",
+   "level": 3
+  },
+  "emoji": "💿",
+  "title": "디스크 컨트롤러",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/42627",
+  "source": "프로그래머스",
+  "file": "solutions/Implementation/디스크컨트롤러_42627.md",
+  "date": "2026-02-26",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "BFS_DFS",
+  "tier": {
+   "kind": "boj",
+   "level": 12
+  },
+  "emoji": "📏",
+  "title": "키 순서",
+  "url": "https://boj.kr/2458",
+  "source": "백준",
+  "file": "solutions/BFS_DFS/키순서_2458.md",
+  "date": "2026-02-25",
+  "comment": "",
+  "retry": true
+ },
+ {
+  "category": "Divide_Conquer",
+  "tier": {
+   "kind": "prog",
+   "level": 2
+  },
+  "emoji": "🗼",
+  "title": "하노이의 탑",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/12946",
+  "source": "프로그래머스",
+  "file": "solutions/Divide_Conquer/하노이의탑_12946.md",
+  "date": "2026-02-25",
+  "comment": "",
+  "retry": true
+ },
+ {
+  "category": "Greedy",
+  "tier": {
+   "kind": "prog",
+   "level": 2
+  },
+  "emoji": "🍊",
+  "title": "귤 고르기",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/138476",
+  "source": "프로그래머스",
+  "file": "solutions/Greedy/귤고르기_138476.md",
+  "date": "2026-02-25",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "DP",
+  "tier": {
+   "kind": "prog",
+   "level": 3
+  },
+  "emoji": "📐",
+  "title": "정수 삼각형",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/43105",
+  "source": "프로그래머스",
+  "file": "solutions/DP/정수삼각형_43105.md",
+  "date": "2026-02-25",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Stack_Queue",
+  "tier": {
+   "kind": "prog",
+   "level": 2
+  },
+  "emoji": "📈",
+  "title": "주식가격",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/42584",
+  "source": "프로그래머스",
+  "file": "solutions/Stack_Queue/주식가격_42584.md",
+  "date": "2026-02-25",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Implementation",
+  "tier": {
+   "kind": "prog",
+   "level": 2
+  },
+  "emoji": "💬",
+  "title": "오픈채팅방",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/42888",
+  "source": "프로그래머스",
+  "file": "solutions/Implementation/오픈채팅방_42888.md",
+  "date": "2026-02-25",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Implementation",
+  "tier": {
+   "kind": "prog",
+   "level": 1
+  },
+  "emoji": "📩",
+  "title": "신고 결과 받기",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/92334",
+  "source": "프로그래머스",
+  "file": "solutions/Implementation/신고결과받기_92334.md",
+  "date": "2026-02-25",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Sorting",
+  "tier": {
+   "kind": "prog",
+   "level": 2
+  },
+  "emoji": "🔢",
+  "title": "가장 큰 수",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/42746",
+  "source": "프로그래머스",
+  "file": "solutions/Sorting/가장큰수_42746.md",
+  "date": "2026-02-24",
+  "comment": "",
+  "retry": true
+ },
+ {
+  "category": "Backtracking",
+  "tier": {
+   "kind": "boj",
+   "level": 10
+  },
+  "emoji": "🧮",
+  "title": "연산자 끼워넣기",
+  "url": "https://boj.kr/14888",
+  "source": "백준",
+  "file": "solutions/Backtracking/연산자끼워넣기_14888.md",
+  "date": "2026-02-24",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Brute_Force",
+  "tier": {
+   "kind": "prog",
+   "level": 2
+  },
+  "emoji": "🏰",
+  "title": "피로도",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/87946",
+  "source": "프로그래머스",
+  "file": "solutions/Brute_Force/피로도_87946.md",
+  "date": "2026-02-24",
+  "comment": "꼭 다시풀기",
+  "retry": true
+ },
+ {
+  "category": "Stack_Queue",
+  "tier": {
+   "kind": "boj",
+   "level": 11
+  },
+  "emoji": "🔄",
+  "title": "AC",
+  "url": "https://boj.kr/5430",
+  "source": "백준",
+  "file": "solutions/Stack_Queue/AC_5430_2.md",
+  "date": "2026-02-23",
+  "comment": "오답노트 완료!",
+  "retry": false
+ },
+ {
+  "category": "Greedy",
+  "tier": {
+   "kind": "boj",
+   "level": 9
+  },
+  "emoji": "📈",
+  "title": "주식",
+  "url": "https://boj.kr/11501",
+  "source": "백준",
+  "file": "solutions/Greedy/주식_11501.md",
+  "date": "2026-02-23",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Backtracking",
+  "tier": {
+   "kind": "boj",
+   "level": 10
+  },
+  "emoji": "🍀",
+  "title": "행운의 문자열",
+  "url": "https://boj.kr/1342",
+  "source": "백준",
+  "file": "solutions/Backtracking/행운의문자열_1342.md",
+  "date": "2026-02-23",
+  "comment": "메모이제이션",
+  "retry": true
+ },
+ {
+  "category": "Greedy",
+  "tier": {
+   "kind": "boj",
+   "level": 10
+  },
+  "emoji": "🔗",
+  "title": "체인",
+  "url": "https://boj.kr/2785",
+  "source": "백준",
+  "file": "solutions/Greedy/체인_2785.md",
+  "date": "2026-02-23",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "BFS_DFS",
+  "tier": {
+   "kind": "prog",
+   "level": 3
+  },
+  "emoji": "🔄",
+  "title": "단어 변환",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/43163",
+  "source": "프로그래머스",
+  "file": "solutions/BFS_DFS/단어변환_43163.md",
+  "date": "2026-02-23",
+  "comment": "level 시작 기준",
+  "retry": true
+ },
+ {
+  "category": "Stack_Queue",
+  "tier": {
+   "kind": "boj",
+   "level": 10
+  },
+  "emoji": "🚚",
+  "title": "트럭",
+  "url": "https://boj.kr/13335",
+  "source": "백준",
+  "file": "solutions/Stack_Queue/트럭_13335.md",
+  "date": "2026-02-23",
+  "comment": "시간 너무 오래걸림",
+  "retry": true
+ },
+ {
+  "category": "BFS_DFS",
+  "tier": {
+   "kind": "boj",
+   "level": 10
+  },
+  "emoji": "🎨",
+  "title": "그림",
+  "url": "https://boj.kr/1926",
+  "source": "백준",
+  "file": "solutions/BFS_DFS/그림_1926.md",
+  "date": "2026-02-23",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "DP",
+  "tier": {
+   "kind": "boj",
+   "level": 12
+  },
+  "emoji": "💼",
+  "title": "퇴사 2",
+  "url": "https://boj.kr/15486",
+  "source": "백준",
+  "file": "solutions/DP/퇴사2_15486.md",
+  "date": "2026-02-23",
+  "comment": "DP vs 다익",
+  "retry": true
+ },
+ {
+  "category": "Implementation",
+  "tier": {
+   "kind": "prog",
+   "level": 2
+  },
+  "emoji": "🏗️",
+  "title": "지게차와 크레인",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/388353",
+  "source": "프로그래머스",
+  "file": "solutions/Implementation/지게차와크레인_388353.md",
+  "date": "2026-02-22",
+  "comment": "패딩의 중요성",
+  "retry": true
+ },
+ {
+  "category": "DP",
+  "tier": {
+   "kind": "boj",
+   "level": 12
+  },
+  "emoji": "🪙",
+  "title": "동전 1",
+  "url": "https://boj.kr/2293",
+  "source": "백준",
+  "file": "solutions/DP/동전1_2293.md",
+  "date": "2026-02-22",
+  "comment": "",
+  "retry": true
+ },
+ {
+  "category": "DP",
+  "tier": {
+   "kind": "boj",
+   "level": 10
+  },
+  "emoji": "🛣️",
+  "title": "지름길",
+  "url": "https://boj.kr/1446",
+  "source": "백준",
+  "file": "solutions/DP/지름길_1446.md",
+  "date": "2026-02-22",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Greedy",
+  "tier": {
+   "kind": "boj",
+   "level": 8
+  },
+  "emoji": "⛽",
+  "title": "주유소",
+  "url": "https://boj.kr/13305",
+  "source": "백준",
+  "file": "solutions/Greedy/주유소_13305.md",
+  "date": "2026-02-22",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Stack_Queue",
+  "tier": {
+   "kind": "boj",
+   "level": 13
+  },
+  "emoji": "📏",
+  "title": "크게 만들기",
+  "url": "https://boj.kr/2812",
+  "source": "백준",
+  "file": "solutions/Stack_Queue/크게만들기_2812.md",
+  "date": "2026-02-21",
+  "comment": "",
+  "retry": true
+ },
+ {
+  "category": "Greedy",
+  "tier": {
+   "kind": "boj",
+   "level": 8
+  },
+  "emoji": "🃏",
+  "title": "카드 합체 놀이",
+  "url": "https://boj.kr/15903",
+  "source": "백준",
+  "file": "solutions/Greedy/카드합체놀이_15903.md",
+  "date": "2026-02-21",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Binary_Search",
+  "tier": {
+   "kind": "prog",
+   "level": 3
+  },
+  "emoji": "🛂",
+  "title": "입국심사",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/43238",
+  "source": "프로그래머스",
+  "file": "solutions/Binary_Search/입국심사_43238.md",
+  "date": "2026-02-20",
+  "comment": "",
+  "retry": true
+ },
+ {
+  "category": "Implementation",
+  "tier": {
+   "kind": "boj",
+   "level": 8
+  },
+  "emoji": "🚀",
+  "title": "평행 우주",
+  "url": "https://boj.kr/17451",
+  "source": "백준",
+  "file": "solutions/Implementation/평행우주_17451.md",
+  "date": "2026-02-20",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Greedy",
+  "tier": {
+   "kind": "prog",
+   "level": 2
+  },
+  "emoji": "🚤",
+  "title": "구명보트",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/42885",
+  "source": "프로그래머스",
+  "file": "solutions/Greedy/구명보트_42885.md",
+  "date": "2026-02-20",
+  "comment": "그리디",
+  "retry": true
+ },
+ {
+  "category": "DP",
+  "tier": {
+   "kind": "boj",
+   "level": 11
+  },
+  "emoji": "🔤",
+  "title": "공통 부분 문자열",
+  "url": "https://boj.kr/5582",
+  "source": "백준",
+  "file": "solutions/DP/공통부분문자열_5582.md",
+  "date": "2026-02-20",
+  "comment": "공통부분 찾기",
+  "retry": true
+ },
+ {
+  "category": "Implementation",
+  "tier": {
+   "kind": "boj",
+   "level": 9
+  },
+  "emoji": "⛏️",
+  "title": "마인크래프트",
+  "url": "https://boj.kr/18111",
+  "source": "백준",
+  "file": "solutions/Implementation/마인크래프트_18111.md",
+  "date": "2026-02-20",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Brute_Force",
+  "tier": {
+   "kind": "prog",
+   "level": 1
+  },
+  "emoji": "📝",
+  "title": "모의고사",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/42840",
+  "source": "프로그래머스",
+  "file": "solutions/Brute_Force/모의고사_42840.md",
+  "date": "2026-02-19",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Brute_Force",
+  "tier": {
+   "kind": "prog",
+   "level": 1
+  },
+  "emoji": "📐",
+  "title": "최소직사각형",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/86491",
+  "source": "프로그래머스",
+  "file": "solutions/Brute_Force/최소직사각형_86491.md",
+  "date": "2026-02-19",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Implementation",
+  "tier": {
+   "kind": "boj",
+   "level": 9
+  },
+  "emoji": "🦆",
+  "title": "오리",
+  "url": "https://boj.kr/12933",
+  "source": "백준",
+  "file": "solutions/Implementation/오리_12933.md",
+  "date": "2026-02-19",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Union_Find",
+  "tier": {
+   "kind": "boj",
+   "level": 14
+  },
+  "emoji": "🤝",
+  "title": "친구 네트워크",
+  "url": "https://boj.kr/4195",
+  "source": "백준",
+  "file": "solutions/Union_Find/친구네트워크_4195.md",
+  "date": "2026-02-19",
+  "comment": "",
+  "retry": true
+ },
+ {
+  "category": "Backtracking",
+  "tier": {
+   "kind": "boj",
+   "level": 8
+  },
+  "emoji": "🔢",
+  "title": "N과 M (3)",
+  "url": "https://boj.kr/15651",
+  "source": "백준",
+  "file": "solutions/Backtracking/N과M(3)_15651.md",
+  "date": "2026-02-19",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Backtracking",
+  "tier": {
+   "kind": "boj",
+   "level": 8
+  },
+  "emoji": "🔢",
+  "title": "N과 M (2)",
+  "url": "https://boj.kr/15650",
+  "source": "백준",
+  "file": "solutions/Backtracking/N과M(2)_15650_2.md",
+  "date": "2026-02-19",
+  "comment": "N과M (1) 과 차이는 오름차순",
+  "retry": true
+ },
+ {
+  "category": "Backtracking",
+  "tier": {
+   "kind": "boj",
+   "level": 8
+  },
+  "emoji": "🔢",
+  "title": "N과 M (1)",
+  "url": "https://boj.kr/15649",
+  "source": "백준",
+  "file": null,
+  "date": "2026-02-19",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Greedy",
+  "tier": {
+   "kind": "boj",
+   "level": 12
+  },
+  "emoji": "📚",
+  "title": "도서관",
+  "url": "https://boj.kr/1461",
+  "source": "백준",
+  "file": "solutions/Greedy/도서관_1461.md",
+  "date": "2026-02-18",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "BFS_DFS",
+  "tier": {
+   "kind": "boj",
+   "level": 12
+  },
+  "emoji": "🤥",
+  "title": "거짓말",
+  "url": "https://boj.kr/1043",
+  "source": "백준",
+  "file": "solutions/BFS_DFS/거짓말_1043_2.md",
+  "date": "2026-02-18",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "DP",
+  "tier": {
+   "kind": "prog",
+   "level": 2
+  },
+  "emoji": "🕵️",
+  "title": "완전범죄",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/389480",
+  "source": "프로그래머스",
+  "file": "solutions/DP/완전범죄_389480.md",
+  "date": "2026-02-18",
+  "comment": "메모이제이션",
+  "retry": true
+ },
+ {
+  "category": "Backtracking",
+  "tier": {
+   "kind": "boj",
+   "level": 10
+  },
+  "emoji": "🏠",
+  "title": "컴백홈",
+  "url": "https://boj.kr/1189",
+  "source": "백준",
+  "file": "solutions/Backtracking/컴백홈_1189.md",
+  "date": "2026-02-17",
+  "comment": "",
+  "retry": true
+ },
+ {
+  "category": "Two_Pointer",
+  "tier": {
+   "kind": "boj",
+   "level": 12
+  },
+  "emoji": "👍",
+  "title": "좋다",
+  "url": "https://boj.kr/1253",
+  "source": "백준",
+  "file": "solutions/Two_Pointer/좋다_1253_2.md",
+  "date": "2026-02-17",
+  "comment": "오답노트 완료",
+  "retry": false
+ },
+ {
+  "category": "BFS_DFS",
+  "tier": {
+   "kind": "prog",
+   "level": 3
+  },
+  "emoji": "🔗",
+  "title": "네트워크",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/43162",
+  "source": "프로그래머스",
+  "file": "solutions/BFS_DFS/네트워크_43162.md",
+  "date": "2026-02-17",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Implementation",
+  "tier": {
+   "kind": "boj",
+   "level": 10
+  },
+  "emoji": "✝️",
+  "title": "십자가 찾기",
+  "url": "https://boj.kr/16924",
+  "source": "백준",
+  "file": "solutions/Implementation/십자가찾기_16924.md",
+  "date": "2026-02-17",
+  "comment": "소마기출",
+  "retry": false
+ },
+ {
+  "category": "BFS_DFS",
+  "tier": {
+   "kind": "boj",
+   "level": 12
+  },
+  "emoji": "🎲",
+  "title": "소트 게임",
+  "url": "https://boj.kr/1327",
+  "source": "백준",
+  "file": "solutions/BFS_DFS/소트게임_1327.md",
+  "date": "2026-02-16",
+  "comment": "소마기출",
+  "retry": true
+ },
+ {
+  "category": "Two_Pointer",
+  "tier": {
+   "kind": "boj",
+   "level": 11
+  },
+  "emoji": "🪞",
+  "title": "회문",
+  "url": "https://boj.kr/17609",
+  "source": "백준",
+  "file": "solutions/Two_Pointer/회문_17609.md",
+  "date": "2026-02-16",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Greedy",
+  "tier": {
+   "kind": "prog",
+   "level": 2
+  },
+  "emoji": "🕹️",
+  "title": "조이스틱",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/42860",
+  "source": "프로그래머스",
+  "file": "solutions/Greedy/조이스틱_42860.md",
+  "date": "2026-02-15",
+  "comment": "시간되면 다시..",
+  "retry": true
+ },
+ {
+  "category": "BFS_DFS",
+  "tier": {
+   "kind": "prog",
+   "level": 2
+  },
+  "emoji": "🎮",
+  "title": "게임 맵 최단거리",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/1844",
+  "source": "프로그래머스",
+  "file": "solutions/BFS_DFS/게임맵최단거리_1844.md",
+  "date": "2026-02-15",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Greedy",
+  "tier": {
+   "kind": "boj",
+   "level": 9
+  },
+  "emoji": "🔄",
+  "title": "A → B",
+  "url": "https://boj.kr/16953",
+  "source": "백준",
+  "file": "solutions/Greedy/A→B_16953.md",
+  "date": "2026-02-15",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Implementation",
+  "tier": {
+   "kind": "prog",
+   "level": 1
+  },
+  "emoji": "🐾",
+  "title": "폰켓몬",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/1845",
+  "source": "프로그래머스",
+  "file": "solutions/Implementation/폰켓몬_1845.md",
+  "date": "2026-02-14",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "BFS_DFS",
+  "tier": {
+   "kind": "boj",
+   "level": 10
+  },
+  "emoji": "🏃",
+  "title": "숨바꼭질",
+  "url": "https://boj.kr/1697",
+  "source": "백준",
+  "file": "solutions/BFS_DFS/숨바꼭질_1697.md",
+  "date": "2026-02-14",
+  "comment": "오답노트 완료",
+  "retry": false
+ },
+ {
+  "category": "Greedy",
+  "tier": {
+   "kind": "boj",
+   "level": 9
+  },
+  "emoji": "🧮",
+  "title": "잃어버린 괄호",
+  "url": "https://boj.kr/1541",
+  "source": "백준",
+  "file": "solutions/Greedy/잃어버린괄호_1541.md",
+  "date": "2026-02-14",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Greedy",
+  "tier": {
+   "kind": "prog",
+   "level": 1
+  },
+  "emoji": "👕",
+  "title": "체육복",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/42862",
+  "source": "프로그래머스",
+  "file": "solutions/Greedy/체육복_42862.md",
+  "date": "2026-02-13",
+  "comment": "실수 多",
+  "retry": true
+ },
+ {
+  "category": "Sorting",
+  "tier": {
+   "kind": "boj",
+   "level": 14
+  },
+  "emoji": "📞",
+  "title": "전화번호 목록",
+  "url": "https://boj.kr/5052",
+  "source": "백준",
+  "file": "solutions/Sorting/전화번호목록_5052.md",
+  "date": "2026-02-13",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Implementation",
+  "tier": {
+   "kind": "boj",
+   "level": 13
+  },
+  "emoji": "🏰",
+  "title": "캐슬 디펜스",
+  "url": "https://boj.kr/17135",
+  "source": "백준",
+  "file": "solutions/Implementation/캐슬디펜스_17135.md",
+  "date": "2026-02-12",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "BFS_DFS",
+  "tier": {
+   "kind": "prog",
+   "level": 2
+  },
+  "emoji": "🎯",
+  "title": "타겟 넘버",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/43165",
+  "source": "프로그래머스",
+  "file": "solutions/BFS_DFS/타겟넘버_43165.md",
+  "date": "2026-02-12",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Binary_Search",
+  "tier": {
+   "kind": "boj",
+   "level": 12
+  },
+  "emoji": "🛣️",
+  "title": "휴게소 세우기",
+  "url": "https://boj.kr/1477",
+  "source": "백준",
+  "file": "solutions/Binary_Search/휴게소세우기_1477.md",
+  "date": "2026-02-12",
+  "comment": "문제변형 아이디어",
+  "retry": true
+ },
+ {
+  "category": "Bitmask",
+  "tier": {
+   "kind": "boj",
+   "level": 11
+  },
+  "emoji": "🧴",
+  "title": "물병",
+  "url": "https://boj.kr/1052",
+  "source": "백준",
+  "file": "solutions/Bitmask/물병_1052.md",
+  "date": "2026-02-12",
+  "comment": "",
+  "retry": true
+ },
+ {
+  "category": "DP",
+  "tier": {
+   "kind": "boj",
+   "level": 10
+  },
+  "emoji": "🦁",
+  "title": "동물원",
+  "url": "https://boj.kr/1309",
+  "source": "백준",
+  "file": "solutions/DP/동물원_1309.md",
+  "date": "2026-02-11",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "BFS_DFS",
+  "tier": {
+   "kind": "boj",
+   "level": 12
+  },
+  "emoji": "🪙",
+  "title": "간단한 동전 문제 (Hard)",
+  "url": "https://boj.kr/33943",
+  "source": "백준",
+  "file": "solutions/BFS_DFS/간단한동전문제Hard_33943.md",
+  "date": "2026-02-11",
+  "comment": "배운개념 읽어보기",
+  "retry": false
+ },
+ {
+  "category": "Two_Pointer",
+  "tier": {
+   "kind": "boj",
+   "level": 11
+  },
+  "emoji": "🧪",
+  "title": "두 용액",
+  "url": "https://boj.kr/2470",
+  "source": "백준",
+  "file": "solutions/Two_Pointer/두용액_2470.md",
+  "date": "2026-02-11",
+  "comment": "오답노트 완료",
+  "retry": false
+ },
+ {
+  "category": "BFS_DFS",
+  "tier": {
+   "kind": "prog",
+   "level": 2
+  },
+  "emoji": "⚡",
+  "title": "전력망을 둘로 나누기",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/86971",
+  "source": "프로그래머스",
+  "file": "solutions/BFS_DFS/전력망을둘로나누기_86971.md",
+  "date": "2026-02-11",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Two_Pointer",
+  "tier": {
+   "kind": "boj",
+   "level": 12
+  },
+  "emoji": "👍",
+  "title": "좋다",
+  "url": "https://boj.kr/1253",
+  "source": "백준",
+  "file": "solutions/Two_Pointer/좋다_1253.md",
+  "date": "2026-02-10",
+  "comment": "투포인트 개념 참고",
+  "retry": false
+ },
+ {
+  "category": "Binary_Search",
+  "tier": {
+   "kind": "boj",
+   "level": 9
+  },
+  "emoji": "💰",
+  "title": "예산",
+  "url": "https://boj.kr/2512",
+  "source": "백준",
+  "file": "solutions/Binary_Search/예산_2512.md",
+  "date": "2026-02-10",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "DP",
+  "tier": {
+   "kind": "boj",
+   "level": 8
+  },
+  "emoji": "🧩",
+  "title": "01타일",
+  "url": "https://boj.kr/1904",
+  "source": "백준",
+  "file": "solutions/DP/01타일_1904.md",
+  "date": "2026-02-10",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Brute_Force",
+  "tier": {
+   "kind": "prog",
+   "level": 2
+  },
+  "emoji": "🔍",
+  "title": "소수 찾기",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/42839",
+  "source": "프로그래머스",
+  "file": "solutions/Brute_Force/소수찾기_42839.md",
+  "date": "2026-02-10",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Greedy",
+  "tier": {
+   "kind": "boj",
+   "level": 11
+  },
+  "emoji": "🧬",
+  "title": "족보",
+  "url": "https://boj.kr/3621",
+  "source": "백준",
+  "file": "solutions/Greedy/족보_3621.md",
+  "date": "2026-02-08",
+  "comment": "",
+  "retry": true
+ },
+ {
+  "category": "Greedy",
+  "tier": {
+   "kind": "boj",
+   "level": 10
+  },
+  "emoji": "🔴",
+  "title": "볼 모으기",
+  "url": "https://boj.kr/17615",
+  "source": "백준",
+  "file": "solutions/Greedy/볼모으기_17615.md",
+  "date": "2026-02-08",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Implementation",
+  "tier": {
+   "kind": "boj",
+   "level": 11
+  },
+  "emoji": "💼",
+  "title": "정보 상인 호석",
+  "url": "https://boj.kr/22252",
+  "source": "백준",
+  "file": "solutions/Implementation/정보상인호석_22252.md",
+  "date": "2026-02-08",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Greedy",
+  "tier": {
+   "kind": "boj",
+   "level": 8
+  },
+  "emoji": "📡",
+  "title": "안테나",
+  "url": "https://boj.kr/18310",
+  "source": "백준",
+  "file": "solutions/Greedy/안테나_18310.md",
+  "date": "2026-02-07",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "DP",
+  "tier": {
+   "kind": "boj",
+   "level": 9
+  },
+  "emoji": "📊",
+  "title": "연속합",
+  "url": "https://boj.kr/1912",
+  "source": "백준",
+  "file": "solutions/DP/연속합_1912.md",
+  "date": "2026-02-07",
+  "comment": "dp VS 투포인터",
+  "retry": true
+ },
+ {
+  "category": "Implementation",
+  "tier": {
+   "kind": "boj",
+   "level": 8
+  },
+  "emoji": "📝",
+  "title": "가희와 키워드",
+  "url": "https://boj.kr/22233",
+  "source": "백준",
+  "file": "solutions/Implementation/가희와키워드_22233.md",
+  "date": "2026-02-07",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Implementation",
+  "tier": {
+   "kind": "boj",
+   "level": 9
+  },
+  "emoji": "🏆",
+  "title": "KCPC",
+  "url": "https://boj.kr/3758",
+  "source": "백준",
+  "file": "solutions/Implementation/KCPC_3758.md",
+  "date": "2026-02-06",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Implementation",
+  "tier": {
+   "kind": "boj",
+   "level": 9
+  },
+  "emoji": "🔤",
+  "title": "비슷한 단어",
+  "url": "https://boj.kr/2607",
+  "source": "백준",
+  "file": "solutions/Implementation/비슷한단어_2607.md",
+  "date": "2026-02-05",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Implementation",
+  "tier": {
+   "kind": "boj",
+   "level": 11
+  },
+  "emoji": "🔗",
+  "title": "블록 생성",
+  "url": "https://boj.kr/34936",
+  "source": "백준",
+  "file": "solutions/Implementation/블록생성_34936.md",
+  "date": "2026-02-05",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Binary_Search",
+  "tier": {
+   "kind": "boj",
+   "level": 9
+  },
+  "emoji": "✂️",
+  "title": "랜선 자르기",
+  "url": "https://boj.kr/1654",
+  "source": "백준",
+  "file": "solutions/Binary_Search/랜선자르기_1654.md",
+  "date": "2026-02-04",
+  "comment": "오답노트",
+  "retry": false
+ },
+ {
+  "category": "BFS_DFS",
+  "tier": {
+   "kind": "boj",
+   "level": 11
+  },
+  "emoji": "🎲",
+  "title": "뱀과 사다리 게임",
+  "url": "https://boj.kr/16928",
+  "source": "백준",
+  "file": "solutions/BFS_DFS/뱀과사다리게임_16928.md",
+  "date": "2026-02-04",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Binary_Search",
+  "tier": {
+   "kind": "boj",
+   "level": 15
+  },
+  "emoji": "🔢",
+  "title": "K번째 수",
+  "url": "https://boj.kr/1300",
+  "source": "백준",
+  "file": "solutions/Binary_Search/K번째수_1300.md",
+  "date": "2026-02-04",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Two_Pointer",
+  "tier": {
+   "kind": "boj",
+   "level": 9
+  },
+  "emoji": "🍡",
+  "title": "과일 탕후루",
+  "url": "https://boj.kr/30804",
+  "source": "백준",
+  "file": "solutions/Two_Pointer/과일탕후루_30804.md",
+  "date": "2026-02-03",
+  "comment": "",
+  "retry": true
+ },
+ {
+  "category": "Sorting",
+  "tier": {
+   "kind": "boj",
+   "level": 8
+  },
+  "emoji": "📚",
+  "title": "영단어 암기는 괴로워",
+  "url": "https://boj.kr/20920",
+  "source": "백준",
+  "file": "solutions/Sorting/영단어암기는괴로워_20920.md",
+  "date": "2026-02-03",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Implementation",
+  "tier": {
+   "kind": "boj",
+   "level": 8
+  },
+  "emoji": "🏃‍♂️",
+  "title": "크로스 컨트리",
+  "url": "https://boj.kr/9017",
+  "source": "백준",
+  "file": "solutions/Implementation/크로스컨트리_9017.md",
+  "date": "2026-02-03",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Implementation",
+  "tier": {
+   "kind": "boj",
+   "level": 7
+  },
+  "emoji": "🔘",
+  "title": "스위치 켜고 끄기",
+  "url": "https://boj.kr/1244",
+  "source": "백준",
+  "file": "solutions/Implementation/스위치켜고끄기_1244.md",
+  "date": "2026-02-03",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Implementation",
+  "tier": {
+   "kind": "boj",
+   "level": 9
+  },
+  "emoji": "🏭",
+  "title": "창고 다각형",
+  "url": "https://boj.kr/2304",
+  "source": "백준",
+  "file": "solutions/Implementation/창고다각형_2304.md",
+  "date": "2026-02-03",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Backtracking",
+  "tier": {
+   "kind": "boj",
+   "level": 10
+  },
+  "emoji": "⚽",
+  "title": "스타트와 링크",
+  "url": "https://boj.kr/14889",
+  "source": "백준",
+  "file": "solutions/Backtracking/스타트와링크_14889.md",
+  "date": "2026-02-02",
+  "comment": "",
+  "retry": true
+ },
+ {
+  "category": "Implementation",
+  "tier": {
+   "kind": "boj",
+   "level": 7
+  },
+  "emoji": "🍪",
+  "title": "쿠키의 신체 측정",
+  "url": "https://boj.kr/20125",
+  "source": "백준",
+  "file": "solutions/Implementation/쿠키의신체측정_20125.md",
+  "date": "2026-02-02",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Stack_Queue",
+  "tier": {
+   "kind": "boj",
+   "level": 11
+  },
+  "emoji": "🌧️",
+  "title": "빗물",
+  "url": "https://boj.kr/14719",
+  "source": "백준",
+  "file": "solutions/Stack_Queue/빗물_14719.md",
+  "date": "2026-02-02",
+  "comment": "",
+  "retry": true
+ },
+ {
+  "category": "Implementation",
+  "tier": {
+   "kind": "boj",
+   "level": 6
+  },
+  "emoji": "🧍",
+  "title": "줄세우기",
+  "url": "https://boj.kr/10431",
+  "source": "백준",
+  "file": "solutions/Implementation/줄세우기_10431.md",
+  "date": "2026-02-02",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Implementation",
+  "tier": {
+   "kind": "boj",
+   "level": 12
+  },
+  "emoji": "🐍",
+  "title": "뱀",
+  "url": "https://boj.kr/3190",
+  "source": "백준",
+  "file": "solutions/Implementation/뱀_3190.md",
+  "date": "2026-02-02",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "DP",
+  "tier": {
+   "kind": "boj",
+   "level": 11
+  },
+  "emoji": "🚀",
+  "title": "진우의 달 여행 (Large)",
+  "url": "https://boj.kr/17485",
+  "source": "백준",
+  "file": "solutions/DP/진우의달여행(Large)_17485.md",
+  "date": "2026-01-30",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Implementation",
+  "tier": {
+   "kind": "boj",
+   "level": 8
+  },
+  "emoji": "✍️",
+  "title": "수 이어 쓰기",
+  "url": "https://boj.kr/1515",
+  "source": "백준",
+  "file": "solutions/Implementation/수이어쓰기_1515.md",
+  "date": "2026-01-30",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Implementation",
+  "tier": {
+   "kind": "boj",
+   "level": 8
+  },
+  "emoji": "🔢",
+  "title": "다음 순열",
+  "url": "https://boj.kr/10972",
+  "source": "백준",
+  "file": "solutions/Implementation/다음순열_10972.md",
+  "date": "2026-01-29",
+  "comment": "난이도 있음",
+  "retry": true
+ },
+ {
+  "category": "BFS_DFS",
+  "tier": {
+   "kind": "boj",
+   "level": 11
+  },
+  "emoji": "📏",
+  "title": "노드사이의 거리",
+  "url": "https://boj.kr/1240",
+  "source": "백준",
+  "file": "solutions/BFS_DFS/노드사이의거리_1240.md",
+  "date": "2026-01-29",
+  "comment": "트리도 역방향 조심",
+  "retry": false
+ },
+ {
+  "category": "BFS_DFS",
+  "tier": {
+   "kind": "boj",
+   "level": 14
+  },
+  "emoji": "🪣",
+  "title": "물통",
+  "url": "https://boj.kr/14867",
+  "source": "백준",
+  "file": "solutions/BFS_DFS/물통_14867.md",
+  "date": "2026-01-28",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Two_Pointer",
+  "tier": {
+   "kind": "boj",
+   "level": 11
+  },
+  "emoji": "🧪",
+  "title": "용액",
+  "url": "https://boj.kr/2467",
+  "source": "백준",
+  "file": "solutions/Two_Pointer/용액_2467.md",
+  "date": "2026-01-28",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "BFS_DFS",
+  "tier": {
+   "kind": "prog",
+   "level": 3
+  },
+  "emoji": "🌐",
+  "title": "가장 먼 노드",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/49189",
+  "source": "프로그래머스",
+  "file": "solutions/BFS_DFS/가장먼노드_49189.md",
+  "date": "2026-01-27",
+  "comment": "레벨순회 특징",
+  "retry": false
+ },
+ {
+  "category": "BFS_DFS",
+  "tier": {
+   "kind": "boj",
+   "level": 12
+  },
+  "emoji": "🤥",
+  "title": "거짓말",
+  "url": "https://boj.kr/1043",
+  "source": "백준",
+  "file": "solutions/BFS_DFS/거짓말_1043.md",
+  "date": "2026-01-27",
+  "comment": "첫 골4 원큐성공",
+  "retry": false
+ },
+ {
+  "category": "Implementation",
+  "tier": {
+   "kind": "prog",
+   "level": 1
+  },
+  "emoji": "🏃",
+  "title": "완주하지 못한 선수",
+  "url": "https://school.programmers.co.kr/learn/courses/30/lessons/42576",
+  "source": "프로그래머스",
+  "file": "solutions/Implementation/완주하지못한선수_42576.md",
+  "date": "2026-01-26",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "DP",
+  "tier": {
+   "kind": "boj",
+   "level": 11
+  },
+  "emoji": "🔧",
+  "title": "파이프 옮기기 1",
+  "url": "https://boj.kr/17070",
+  "source": "백준",
+  "file": "solutions/DP/파이프옮기기1_17070.md",
+  "date": "2026-01-26",
+  "comment": "실패",
+  "retry": true
+ },
+ {
+  "category": "Backtracking",
+  "tier": {
+   "kind": "boj",
+   "level": 8
+  },
+  "emoji": "🔢",
+  "title": "N과 M (5)",
+  "url": "https://boj.kr/15654",
+  "source": "백준",
+  "file": "solutions/Backtracking/N과M(5)_15654.md",
+  "date": "2026-01-26",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Greedy",
+  "tier": {
+   "kind": "boj",
+   "level": 11
+  },
+  "emoji": "📅",
+  "title": "회의실 배정",
+  "url": "https://boj.kr/1931",
+  "source": "백준",
+  "file": "solutions/Greedy/회의실배정_1931.md",
+  "date": "2026-01-26",
+  "comment": "약점문제",
+  "retry": true
+ },
+ {
+  "category": "DP",
+  "tier": {
+   "kind": "boj",
+   "level": 8
+  },
+  "emoji": "🏢",
+  "title": "회의실 배정 2",
+  "url": "https://boj.kr/19621",
+  "source": "백준",
+  "file": "solutions/DP/회의실배정2_19621.md",
+  "date": "2026-01-26",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "BFS_DFS",
+  "tier": {
+   "kind": "boj",
+   "level": 9
+  },
+  "emoji": "👋",
+  "title": "헌내기는 친구가 필요해",
+  "url": "https://boj.kr/21736",
+  "source": "백준",
+  "file": "solutions/BFS_DFS/헌내기는친구가필요해_21736.md",
+  "date": "2026-01-26",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "BFS_DFS",
+  "tier": {
+   "kind": "boj",
+   "level": 13
+  },
+  "emoji": "🦈",
+  "title": "아기 상어",
+  "url": "https://boj.kr/16236",
+  "source": "백준",
+  "file": "solutions/BFS_DFS/아기상어_16236.md",
+  "date": "2026-01-26",
+  "comment": "레벨 단위 BFS",
+  "retry": false
+ },
+ {
+  "category": "Implementation",
+  "tier": {
+   "kind": "boj",
+   "level": 11
+  },
+  "emoji": "🍗",
+  "title": "치킨 배달",
+  "url": "https://boj.kr/15686",
+  "source": "백준",
+  "file": "solutions/Implementation/치킨배달_15686.md",
+  "date": "2026-01-25",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "BFS_DFS",
+  "tier": {
+   "kind": "boj",
+   "level": 11
+  },
+  "emoji": "🏃",
+  "title": "숨바꼭질 3",
+  "url": "https://boj.kr/13549",
+  "source": "백준",
+  "file": "solutions/BFS_DFS/숨바꼭질3_13549.md",
+  "date": "2026-01-24",
+  "comment": "실수 多",
+  "retry": true
+ },
+ {
+  "category": "Shortest_Path",
+  "tier": {
+   "kind": "boj",
+   "level": 11
+  },
+  "emoji": "💸",
+  "title": "최소비용 구하기",
+  "url": "https://boj.kr/1916",
+  "source": "백준",
+  "file": "solutions/Shortest_Path/최소비용구하기_1916.md",
+  "date": "2026-01-23",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Tree",
+  "tier": {
+   "kind": "boj",
+   "level": 13
+  },
+  "emoji": "📱",
+  "title": "사회망 서비스(SNS)",
+  "url": "https://boj.kr/2533",
+  "source": "백준",
+  "file": "solutions/Tree/사회망서비스SNS_2533.md",
+  "date": "2026-01-23",
+  "comment": "",
+  "retry": true
+ },
+ {
+  "category": "DP",
+  "tier": {
+   "kind": "boj",
+   "level": 10
+  },
+  "emoji": "🏷️",
+  "title": "스티커",
+  "url": "https://boj.kr/9465",
+  "source": "백준",
+  "file": "solutions/DP/스티커_9465.md",
+  "date": "2026-01-23",
+  "comment": "DP 아이디어 굳",
+  "retry": false
+ },
+ {
+  "category": "BFS_DFS",
+  "tier": {
+   "kind": "boj",
+   "level": 10
+  },
+  "emoji": "🌧️",
+  "title": "안전 영역",
+  "url": "https://boj.kr/2468",
+  "source": "백준",
+  "file": "solutions/BFS_DFS/안전영역_2468.md",
+  "date": "2026-01-23",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Shortest_Path",
+  "tier": {
+   "kind": "boj",
+   "level": 12
+  },
+  "emoji": "🛤️",
+  "title": "최단경로",
+  "url": "https://boj.kr/1753",
+  "source": "백준",
+  "file": "solutions/Shortest_Path/최단경로_1753.md",
+  "date": "2026-01-22",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Divide_Conquer",
+  "tier": {
+   "kind": "boj",
+   "level": 10
+  },
+  "emoji": "✖️",
+  "title": "곱셈",
+  "url": "https://boj.kr/1629",
+  "source": "백준",
+  "file": "solutions/Divide_Conquer/곱셈_1629.md",
+  "date": "2026-01-22",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Stack_Queue",
+  "tier": {
+   "kind": "boj",
+   "level": 12
+  },
+  "emoji": "🏙️",
+  "title": "스카이라인 쉬운거",
+  "url": "https://boj.kr/1863",
+  "source": "백준",
+  "file": "solutions/Stack_Queue/스카이라인쉬운거_1863.md",
+  "date": "2026-01-21",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Stack_Queue",
+  "tier": {
+   "kind": "boj",
+   "level": 11
+  },
+  "emoji": "🔄",
+  "title": "AC",
+  "url": "https://boj.kr/5430",
+  "source": "백준",
+  "file": "solutions/Stack_Queue/AC_5430.md",
+  "date": "2026-01-20",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Backtracking",
+  "tier": {
+   "kind": "boj",
+   "level": 8
+  },
+  "emoji": "🔢",
+  "title": "N과 M (4)",
+  "url": "https://boj.kr/15652",
+  "source": "백준",
+  "file": "solutions/Backtracking/N과M(4)_15652.md",
+  "date": "2026-01-20",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "BFS_DFS",
+  "tier": {
+   "kind": "boj",
+   "level": 11
+  },
+  "emoji": "🍅",
+  "title": "토마토",
+  "url": "https://boj.kr/7576",
+  "source": "백준",
+  "file": "solutions/BFS_DFS/토마토_7576.md",
+  "date": "2026-01-19",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "BFS_DFS",
+  "tier": {
+   "kind": "boj",
+   "level": 12
+  },
+  "emoji": "📷",
+  "title": "DSLR",
+  "url": "https://boj.kr/9019",
+  "source": "백준",
+  "file": "solutions/BFS_DFS/DSLR_9019.md",
+  "date": "2026-01-19",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Prefix_Sum",
+  "tier": {
+   "kind": "boj",
+   "level": 10
+  },
+  "emoji": "📊",
+  "title": "구간 합 구하기 5",
+  "url": "https://boj.kr/11660",
+  "source": "백준",
+  "file": "solutions/Prefix_Sum/구간합구하기5_11660.md",
+  "date": "2026-01-19",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "BFS_DFS",
+  "tier": {
+   "kind": "boj",
+   "level": 13
+  },
+  "emoji": "🧱",
+  "title": "벽 부수고 이동하기",
+  "url": "https://boj.kr/2206",
+  "source": "백준",
+  "file": "solutions/BFS_DFS/벽부수고이동하기_2206.md",
+  "date": "2026-01-18",
+  "comment": "BFS최적화",
+  "retry": false
+ },
+ {
+  "category": "DP",
+  "tier": {
+   "kind": "boj",
+   "level": 10
+  },
+  "emoji": "🎨",
+  "title": "RGB거리",
+  "url": "https://boj.kr/1149",
+  "source": "백준",
+  "file": "solutions/DP/RGB거리_1149.md",
+  "date": "2026-01-18",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "DP",
+  "tier": {
+   "kind": "boj",
+   "level": 11
+  },
+  "emoji": "⬇️",
+  "title": "내려가기",
+  "url": "https://boj.kr/2096",
+  "source": "백준",
+  "file": "solutions/DP/내려가기_2096.md",
+  "date": "2026-01-18",
+  "comment": "메모리관리",
+  "retry": false
+ },
+ {
+  "category": "Backtracking",
+  "tier": {
+   "kind": "boj",
+   "level": 8
+  },
+  "emoji": "🔢",
+  "title": "N과 M (2)",
+  "url": "https://boj.kr/15650",
+  "source": "백준",
+  "file": "solutions/Backtracking/N과M(2)_15650.md",
+  "date": "2026-01-18",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "DP",
+  "tier": {
+   "kind": "boj",
+   "level": 11
+  },
+  "emoji": "🎒",
+  "title": "평범한 배낭",
+  "url": "https://boj.kr/12865",
+  "source": "백준",
+  "file": "solutions/DP/평범한배낭_12865.md",
+  "date": "2026-01-17",
+  "comment": "",
+  "retry": true
+ },
+ {
+  "category": "BFS_DFS",
+  "tier": {
+   "kind": "boj",
+   "level": 10
+  },
+  "emoji": "🗺️",
+  "title": "쉬운 최단거리",
+  "url": "https://boj.kr/14940",
+  "source": "백준",
+  "file": "solutions/BFS_DFS/쉬운최단거리_14940.md",
+  "date": "2026-01-16",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "DP",
+  "tier": {
+   "kind": "boj",
+   "level": 8
+  },
+  "emoji": "🧱",
+  "title": "2×n 타일링",
+  "url": "https://boj.kr/11726",
+  "source": "백준",
+  "file": "solutions/DP/2xn타일링_11726.md",
+  "date": "2026-01-16",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "BFS_DFS",
+  "tier": {
+   "kind": "boj",
+   "level": 9
+  },
+  "emoji": "🔗",
+  "title": "연결 요소의 개수",
+  "url": "https://boj.kr/11724",
+  "source": "백준",
+  "file": "solutions/BFS_DFS/연결요소의개수_11724.md",
+  "date": "2026-01-16",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Prefix_Sum",
+  "tier": {
+   "kind": "boj",
+   "level": 8
+  },
+  "emoji": "➕",
+  "title": "구간 합 구하기 4",
+  "url": "https://boj.kr/11659",
+  "source": "백준",
+  "file": "solutions/Prefix_Sum/구간합구하기4_11659.md",
+  "date": "2026-01-16",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "DP",
+  "tier": {
+   "kind": "boj",
+   "level": 8
+  },
+  "emoji": "🐇",
+  "title": "피보나치 함수",
+  "url": "https://boj.kr/1003",
+  "source": "백준",
+  "file": "solutions/DP/피보나치함수_1003.md",
+  "date": "2026-01-16",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Implementation",
+  "tier": {
+   "kind": "boj",
+   "level": 6
+  },
+  "emoji": "🔐",
+  "title": "비밀번호 발음하기",
+  "url": "https://boj.kr/4659",
+  "source": "백준",
+  "file": "solutions/Implementation/비밀번호발음하기_4659.md",
+  "date": "2026-01-15",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "BFS_DFS",
+  "tier": {
+   "kind": "boj",
+   "level": 10
+  },
+  "emoji": "🏃",
+  "title": "숨바꼭질",
+  "url": "https://boj.kr/1697",
+  "source": "백준",
+  "file": "solutions/BFS_DFS/숨바꼭질_1697.md",
+  "date": "2026-01-15",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Sorting",
+  "tier": {
+   "kind": "boj",
+   "level": 9
+  },
+  "emoji": "📊",
+  "title": "좌표 압축",
+  "url": "https://boj.kr/18870",
+  "source": "백준",
+  "file": "solutions/Sorting/좌표압축_18870.md",
+  "date": "2026-01-15",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Binary_Search",
+  "tier": {
+   "kind": "boj",
+   "level": 9
+  },
+  "emoji": "🌲",
+  "title": "나무 자르기",
+  "url": "https://boj.kr/2805",
+  "source": "백준",
+  "file": "solutions/Binary_Search/나무자르기_2805.md",
+  "date": "2026-01-15",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Divide_Conquer",
+  "tier": {
+   "kind": "boj",
+   "level": 11
+  },
+  "emoji": "⚡",
+  "title": "Z",
+  "url": "https://boj.kr/1074",
+  "source": "백준",
+  "file": "solutions/Divide_Conquer/Z_1074.md",
+  "date": "2026-01-15",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "BFS_DFS",
+  "tier": {
+   "kind": "boj",
+   "level": 10
+  },
+  "emoji": "🌱",
+  "title": "푸앙이와 콩나무",
+  "url": "https://boj.kr/33677",
+  "source": "백준",
+  "file": "solutions/BFS_DFS/푸앙이와콩나무_33677.md",
+  "date": "2026-01-14",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "DP",
+  "tier": {
+   "kind": "boj",
+   "level": 8
+  },
+  "emoji": "🪜",
+  "title": "계단 오르기",
+  "url": "https://boj.kr/2579",
+  "source": "백준",
+  "file": "solutions/DP/계단오르기_2579.md",
+  "date": "2026-01-14",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Binary_Search",
+  "tier": {
+   "kind": "boj",
+   "level": 9
+  },
+  "emoji": "🔌",
+  "title": "랜선 자르기",
+  "url": "https://boj.kr/1654",
+  "source": "백준",
+  "file": "solutions/Binary_Search/랜선자르기_1654.md",
+  "date": "2026-01-14",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "BFS_DFS",
+  "tier": {
+   "kind": "boj",
+   "level": 8
+  },
+  "emoji": "🦠",
+  "title": "바이러스",
+  "url": "https://boj.kr/2606",
+  "source": "백준",
+  "file": "solutions/BFS_DFS/바이러스_2606.md",
+  "date": "2026-01-14",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Divide_Conquer",
+  "tier": {
+   "kind": "boj",
+   "level": 9
+  },
+  "emoji": "🟦",
+  "title": "색종이 만들기",
+  "url": "https://boj.kr/2630",
+  "source": "백준",
+  "file": "solutions/Divide_Conquer/색종이만들기_2630.md",
+  "date": "2026-01-14",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "BFS_DFS",
+  "tier": {
+   "kind": "boj",
+   "level": 10
+  },
+  "emoji": "🌱",
+  "title": "푸앙이와 콩나무",
+  "url": "https://boj.kr/33677",
+  "source": "백준",
+  "file": "solutions/BFS_DFS/푸앙이와콩나무_33677_2.md",
+  "date": "2025-02-25",
+  "comment": "",
+  "retry": true
+ },
+ {
+  "category": "Backtracking",
+  "tier": {
+   "kind": "boj",
+   "level": 8
+  },
+  "emoji": "🔢",
+  "title": "N과 M (5)",
+  "url": "https://boj.kr/15654",
+  "source": "백준",
+  "file": "solutions/Backtracking/N과M(5)_15654_2.md",
+  "date": "2025-02-19",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Backtracking",
+  "tier": {
+   "kind": "boj",
+   "level": 8
+  },
+  "emoji": "🔢",
+  "title": "N과 M (4)",
+  "url": "https://boj.kr/15652",
+  "source": "백준",
+  "file": "solutions/Backtracking/N과M(4)_15652_2.md",
+  "date": "2025-02-19",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Binary_Search",
+  "tier": {
+   "kind": "boj",
+   "level": 7
+  },
+  "emoji": "⚔️",
+  "title": "IF문 좀 대신 써줘",
+  "url": "https://boj.kr/19637",
+  "source": "백준",
+  "file": "solutions/Binary_Search/IF문좀대신써줘_19637.md",
+  "date": "2025-02-03",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Etc",
+  "tier": {
+   "kind": "boj",
+   "level": 10
+  },
+  "emoji": "⚖️",
+  "title": "절댓값 힙",
+  "url": "https://boj.kr/11286",
+  "source": "백준",
+  "file": "solutions/Etc/절댓값힙_11286.md",
+  "date": "2025-01-19",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Etc",
+  "tier": {
+   "kind": "boj",
+   "level": 9
+  },
+  "emoji": "🔝",
+  "title": "최대 힙",
+  "url": "https://boj.kr/11279",
+  "source": "백준",
+  "file": "solutions/Etc/최대힙_11279.md",
+  "date": "2025-01-19",
+  "comment": "",
+  "retry": false
+ },
+ {
+  "category": "Shortest_Path",
+  "tier": {
+   "kind": "boj",
+   "level": 13
+  },
+  "emoji": "🎉",
+  "title": "파티",
+  "url": "https://boj.kr/1238",
+  "source": "백준",
+  "file": "solutions/Shortest_Path/파티_1238.md",
+  "date": "2025-01-19",
+  "comment": "",
+  "retry": false
+ }
+]

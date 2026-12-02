@@ -1,0 +1,353 @@
+#!/usr/bin/env python3
+"""문제 목록(data/*.json)에서 README·목록 문서·찾아보기 페이지를 만든다.
+
+  python scripts/build.py            검사 + README.md, LIST.md, SQL/README.md 갱신
+  python scripts/build.py --site     위에 더해 _site/ (GitHub Pages) 생성
+  python scripts/build.py --check    검사만 하고 파일은 쓰지 않음
+
+문제 정보의 원본은 data/problems.json 과 data/sql.json 이다.
+README.md, LIST.md, SQL/README.md 는 이 스크립트가 만드는 결과물이므로 직접 고치지 않는다.
+"""
+from __future__ import annotations
+
+import hashlib
+import html
+import json
+import re
+import shutil
+import sys
+from collections import Counter
+from pathlib import Path
+from urllib.parse import quote
+
+ROOT = Path(__file__).resolve().parent.parent
+REPO = "woochan0408/algorithm-solutions"
+SITE_URL = "https://woochan0408.github.io/algorithm-solutions/"
+BLOB = f"https://github.com/{REPO}/blob/main/"
+BOJ_HANDLE = "tesabel48"
+
+# (폴더, 표시 이름, 묶음) — 새 분류는 여기에 한 줄 추가하고 solutions/<폴더>/ 를 만든다.
+CATEGORIES = [
+    ("BFS_DFS", "BFS/DFS", "탐색"),
+    ("Binary_Search", "이분탐색", "탐색"),
+    ("Brute_Force", "브루트포스", "탐색"),
+    ("Graph", "그래프", "그래프"),
+    ("Shortest_Path", "최단경로", "그래프"),
+    ("Topological_Sort", "위상정렬", "그래프"),
+    ("Union_Find", "유니온파인드", "그래프"),
+    ("Stack_Queue", "스택/큐", "자료구조"),
+    ("Tree", "트리", "자료구조"),
+    ("Segment_Tree", "세그먼트트리", "자료구조"),
+    ("DP", "DP", "최적화"),
+    ("Greedy", "그리디", "최적화"),
+    ("Divide_Conquer", "분할정복", "최적화"),
+    ("Implementation", "구현", "기법"),
+    ("Backtracking", "백트래킹", "기법"),
+    ("Bitmask", "비트마스킹", "기법"),
+    ("Two_Pointer", "투포인터", "기법"),
+    ("Sliding_Window", "슬라이딩윈도우", "기법"),
+    ("String", "문자열", "기법"),
+    ("Sorting", "정렬", "기법"),
+    ("Math", "수학", "기법"),
+    ("Prefix_Sum", "누적합", "기법"),
+    ("Etc", "기타", "기법"),
+]
+CAT_LABEL = {f: l for f, l, _ in CATEGORIES}
+
+TIER_NAMES = ["Bronze", "Silver", "Gold", "Platinum", "Diamond", "Ruby"]
+TIER_COLORS = ["#ad5600", "#435f7a", "#ec9a00", "#27b88a", "#00a3e6", "#e0004f"]
+DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
+def tier_text(t: dict) -> str:
+    """난이도를 짧은 글자로: 백준 G4, 프로그래머스 Lv.2, 그 밖은 적힌 그대로."""
+    if t["kind"] == "boj":
+        lv = t["level"]
+        return "?" if lv == 0 else TIER_NAMES[(lv - 1) // 5][0] + str(5 - (lv - 1) % 5)
+    if t["kind"] == "prog":
+        return f"Lv.{t['level']}"
+    return t.get("label", "")
+
+
+def tier_group(t: dict) -> str:
+    if t["kind"] == "boj":
+        return "?" if t["level"] == 0 else TIER_NAMES[(t["level"] - 1) // 5]
+    if t["kind"] == "prog":
+        return f"Lv.{t['level']}"
+    return "기타"
+
+
+def load():
+    problems = json.loads((ROOT / "data/problems.json").read_text(encoding="utf-8"))
+    sql = json.loads((ROOT / "data/sql.json").read_text(encoding="utf-8"))
+    return problems, sql
+
+
+def validate(problems, sql):
+    errors, warnings = [], []
+    listed = set()
+    for i, e in enumerate(problems):
+        where = f"problems.json #{i + 1} {e.get('title', '?')}"
+        for k in ("category", "tier", "title", "source", "date", "comment", "retry"):
+            if k not in e:
+                errors.append(f"{where}: '{k}' 항목이 없습니다")
+        if e.get("category") not in CAT_LABEL:
+            errors.append(f"{where}: 모르는 분류 '{e.get('category')}' (scripts/build.py 의 CATEGORIES 에 추가)")
+        if not DATE_RE.fullmatch(e.get("date", "")):
+            errors.append(f"{where}: 날짜 형식은 YYYY-MM-DD ({e.get('date')})")
+        t = e.get("tier", {})
+        if t.get("kind") not in ("boj", "prog", "etc"):
+            errors.append(f"{where}: tier.kind 는 boj/prog/etc")
+        f = e.get("file")
+        if f is None:
+            warnings.append(f"{where}: 풀이 파일이 없습니다 (file: null)")
+        elif not (ROOT / f).is_file():
+            errors.append(f"{where}: 풀이 파일을 찾을 수 없습니다 → {f}")
+        else:
+            listed.add(f)
+            if f.split("/")[1] != e.get("category"):
+                errors.append(f"{where}: 분류({e.get('category')})와 파일 폴더가 다릅니다 → {f}")
+    for i, e in enumerate(sql):
+        where = f"sql.json #{i + 1} {e.get('title', '?')}"
+        if not DATE_RE.fullmatch(e.get("date", "")):
+            errors.append(f"{where}: 날짜 형식은 YYYY-MM-DD ({e.get('date')})")
+        f = e.get("file")
+        if not f or not (ROOT / f).is_file():
+            errors.append(f"{where}: 풀이 파일을 찾을 수 없습니다 → {f}")
+        else:
+            listed.add(f)
+    on_disk = {p.relative_to(ROOT).as_posix() for p in (ROOT / "solutions").glob("*/*.md")}
+    on_disk |= {p.relative_to(ROOT).as_posix() for p in (ROOT / "SQL/solves").glob("*.md")}
+    for f in sorted(on_disk - listed):
+        warnings.append(f"목록에 없는 풀이 파일: {f} (python scripts/add.py 로 등록)")
+    return errors, warnings
+
+
+# ───────────────────────── 난이도 그림 (저장소 안에 둔다) ─────────────────────────
+
+def write_tier_svgs():
+    d = ROOT / "assets/tier"
+    d.mkdir(parents=True, exist_ok=True)
+    for lv in range(1, 31):
+        color = TIER_COLORS[(lv - 1) // 5]
+        text = tier_text({"kind": "boj", "level": lv})
+        svg = (
+            f'<svg xmlns="http://www.w3.org/2000/svg" width="34" height="20" viewBox="0 0 34 20" role="img" aria-label="{text}">'
+            f'<rect width="34" height="20" rx="5" fill="{color}"/>'
+            f'<text x="17" y="14.3" text-anchor="middle" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" '
+            f'font-size="11.5" font-weight="700" fill="#fff">{text}</text></svg>\n'
+        )
+        p = d / f"{lv}.svg"
+        if not p.exists() or p.read_text(encoding="utf-8") != svg:
+            p.write_text(svg, encoding="utf-8")
+
+
+# ───────────────────────── 마크다운 문서 ─────────────────────────
+
+def md_escape(s: str) -> str:
+    return s.replace("|", "\\|")
+
+
+def md_link(text: str, target: str | None) -> str:
+    return f"[{md_escape(text)}]({target})" if target else md_escape(text)
+
+
+def nb(date: str) -> str:
+    """표에서 날짜가 줄바꿈되지 않게 한다."""
+    return date.replace("-", "&#8209;")
+
+
+def file_link(f: str | None, prefix: str = "") -> str:
+    return f"[풀&#8288;이]({prefix}{quote(f)})" if f else "—"
+
+
+def tier_md(t: dict, prefix: str = "") -> str:
+    if t["kind"] == "boj" and t["level"]:
+        return f'<img src="{prefix}assets/tier/{t["level"]}.svg" height="18" alt="{tier_text(t)}">'
+    return tier_text(t)
+
+
+def problem_row(e: dict, prefix: str = "") -> str:
+    name = (e["emoji"] + " " if e.get("emoji") else "") + e["title"]
+    return "| {} | {} | {} | {} | {} | {} | {} | {} |".format(
+        nb(e["date"]), tier_md(e["tier"], prefix), md_link(name, e.get("url")), CAT_LABEL[e["category"]],
+        e["source"], file_link(e.get("file"), prefix), md_escape(e["comment"]), "🔁" if e["retry"] else "",
+    )
+
+
+GENERATED = "<!-- 이 파일은 scripts/build.py 가 data/ 에서 만듭니다. 직접 고치지 마세요. -->\n"
+
+
+def render_readme(problems, sql) -> str:
+    retry = [e for e in problems if e["retry"]]
+    sql_retry = [e for e in sql if e["retry"]]
+    last = max(e["date"] for e in problems + sql)
+    counts = Counter(e["category"] for e in problems)
+    out = [GENERATED, "# Algorithm Solutions\n"]
+    out.append(f"코딩테스트 문제 풀이 기록입니다. 알고리즘 **{len(problems)}**문제, SQL **{len(sql)}**문제 · 마지막 풀이 {last}\n")
+    out.append(f"### [풀이 찾아보기 → woochan0408.github.io/algorithm-solutions]({SITE_URL})\n")
+    out.append("문제 이름·번호·풀이 본문 검색, 분류·난이도·출처로 걸러 보기, 다시 풀 문제 모아 보기를 한 화면에서 합니다.\n")
+    out.append(f"[![solved.ac](http://mazassumnida.wtf/api/mini/generate_badge?boj={BOJ_HANDLE})](https://solved.ac/{BOJ_HANDLE})\n")
+    out.append("## 최근 푼 문제\n")
+    out.append("| 날&#8288;짜 | 난이도 | 문제 | 분류 | 풀&#8288;이 | 메모 |")
+    out.append("|:--:|:--:|:--|:--:|:--:|:--|")
+    for e in problems[:10]:
+        name = (e["emoji"] + " " if e.get("emoji") else "") + e["title"]
+        memo = md_escape(e["comment"]) + (" 🔁" if e["retry"] else "")
+        out.append(f"| {nb(e['date'])} | {tier_md(e['tier'])} | {md_link(name, e.get('url'))} | {CAT_LABEL[e['category']]} | {file_link(e.get('file'))} | {memo.strip()} |")
+    out.append(f"\n전체 {len(problems)}문제는 [찾아보기 페이지]({SITE_URL}) 또는 [LIST.md](LIST.md)에 있습니다.\n")
+    out.append("## 분류\n")
+    out.append("| 묶음 | 분류 (문제 수) |")
+    out.append("|:--:|:--|")
+    for g in dict.fromkeys(g for _, _, g in CATEGORIES):
+        cells = [f"[{l}](solutions/{f}) {counts.get(f, 0)}" for f, l, gg in CATEGORIES if gg == g]
+        out.append(f"| {g} | {' · '.join(cells)} |")
+    out.append("\n## SQL\n")
+    out.append(f"SQL 풀이 {len(sql)}문제 → [SQL 목록](SQL/README.md) · [페이지에서 보기]({SITE_URL}#sql)\n")
+    out.append("## 다시 풀 문제\n")
+    out.append(f"알고리즘 {len(retry)}문제, SQL {len(sql_retry)}문제 → [페이지에서 모아 보기]({SITE_URL}#retry)\n")
+    out.append("<details>\n<summary>알고리즘 다시 풀 문제 목록 펼치기</summary>\n")
+    for e in retry:
+        name = (e["emoji"] + " " if e.get("emoji") else "") + e["title"]
+        out.append(f"- `{e['date']}` {md_link(name, e.get('url'))} · {file_link(e.get('file'))} · {CAT_LABEL[e['category']]}")
+    out.append("\n</details>\n")
+    out.append("## 풀이 추가하기\n")
+    out.append("풀이 파일을 `solutions/<분류>/`에 넣고 `python scripts/add.py`로 목록에 등록합니다. "
+               "`main`에 올리면 GitHub Actions가 목록을 검사하고 이 README와 페이지를 다시 만듭니다. 자세한 절차는 [CLAUDE.md](CLAUDE.md)에 있습니다.\n")
+    return "\n".join(out)
+
+
+def render_list(problems) -> str:
+    out = [GENERATED, f"# 알고리즘 풀이 전체 목록 ({len(problems)}문제)\n",
+           f"검색과 필터는 [찾아보기 페이지]({SITE_URL})가 편합니다.\n",
+           "| 날&#8288;짜 | 난이도 | 문제 | 분류 | 출처 | 풀&#8288;이 | 메모 | 다시 |", "|:--:|:--:|:--|:--:|:--:|:--:|:--|:--:|"]
+    out += [problem_row(e) for e in problems]
+    return "\n".join(out) + "\n"
+
+
+def render_sql_readme(sql) -> str:
+    out = [GENERATED, f"# SQL 문제 풀이 ({len(sql)}문제)\n",
+           f"검색과 키워드 필터는 [찾아보기 페이지]({SITE_URL}#sql)가 편합니다.\n",
+           "| 날&#8288;짜 | 문제 | 키워드 | 출처 | 풀&#8288;이 | 메모 | 다시 |", "|:--:|:--|:--|:--:|:--:|:--|:--:|"]
+    for e in sorted(sql, key=lambda e: e["date"], reverse=True):
+        kws = " ".join(f"`{k}`" for k in e["keywords"])
+        f = quote(e["file"][len("SQL/"):])
+        out.append(f"| {nb(e['date'])} | {md_link(e['title'], e.get('url'))} | {kws} | {e['source']} | [풀&#8288;이]({f}) | {md_escape(e['comment'])} | {'🔁' if e['retry'] else ''} |")
+    return "\n".join(out) + "\n"
+
+
+def write_if_changed(path: Path, text: str) -> bool:
+    if path.exists() and path.read_text(encoding="utf-8") == text:
+        return False
+    path.write_text(text, encoding="utf-8")
+    return True
+
+
+# ───────────────────────── 찾아보기 페이지 ─────────────────────────
+
+def slug(f: str) -> str:
+    return hashlib.sha1(f.encode("utf-8")).hexdigest()[:10]
+
+
+def build_site(problems, sql, out: Path):
+    from markdown_it import MarkdownIt
+    from pygments import highlight
+    from pygments.formatters import HtmlFormatter
+    from pygments.lexers import TextLexer, get_lexer_by_name
+    from pygments.util import ClassNotFound
+
+    fmt = HtmlFormatter(nowrap=True)
+
+    def hl(code, lang, attrs):
+        try:
+            lexer = get_lexer_by_name(lang) if lang else TextLexer()
+        except ClassNotFound:
+            lexer = TextLexer()
+        return highlight(code, lexer, fmt)
+
+    md = MarkdownIt("commonmark", {"html": False, "linkify": True, "highlight": hl}).enable("linkify").enable("table").enable("strikethrough")
+
+    if out.exists():
+        shutil.rmtree(out)
+    (out / "p").mkdir(parents=True)
+    search = {}
+
+    def render(f):
+        s = slug(f)
+        if s in search:
+            return s
+        text = (ROOT / f).read_text(encoding="utf-8")
+        body = re.sub(r"\A\s*# [^\n]*\n", "", text)  # 제목 줄은 화면 머리에 따로 보여 준다
+        (out / "p" / f"{s}.html").write_text(md.render(body), encoding="utf-8")
+        search[s] = re.sub(r"\s+", " ", text).lower()
+        return s
+
+    seen = Counter()
+
+    def pack(e, kind):
+        d = dict(e)
+        d["kind"] = kind
+        d["slug"] = render(e["file"]) if e.get("file") else None
+        base = d["slug"] or slug(e["title"])
+        seen[(base, e["date"])] += 1
+        n = seen[(base, e["date"])]
+        d["id"] = f"{base}-{e['date']}" + (f"-{n}" if n > 1 else "")
+        if kind == "algo":
+            d["cat"] = CAT_LABEL[e["category"]]
+            d["tierText"] = tier_text(e["tier"])
+            d["tierGroup"] = tier_group(e["tier"])
+            m = re.search(r"(\d{3,})", (e.get("url") or "") + " " + (e.get("file") or ""))
+            d["num"] = m.group(1) if m else ""
+        else:
+            m = re.search(r"(\d{3,})", (e.get("url") or "") + " " + e["file"])
+            d["num"] = m.group(1) if m else ""
+        return d
+
+    data = {
+        "algo": [pack(e, "algo") for e in problems],
+        "sql": [pack(e, "sql") for e in sorted(sql, key=lambda e: e["date"], reverse=True)],
+        "categories": [l for _, l, _ in CATEGORIES],
+        "blob": BLOB,
+        "repo": f"https://github.com/{REPO}",
+        "boj": BOJ_HANDLE,
+    }
+    (out / "search.json").write_text(json.dumps(search, ensure_ascii=False), encoding="utf-8")
+    tpl = (ROOT / "site/template.html").read_text(encoding="utf-8")
+    light = HtmlFormatter(style="xcode").get_style_defs(".md pre")
+    dark = HtmlFormatter(style="github-dark").get_style_defs(".md pre")
+    dark = "\n".join(l for l in dark.splitlines() if "background" not in l.split("{")[0] or ".md pre ." in l)
+    page = (tpl.replace("/*__PYGMENTS_LIGHT__*/", light)
+               .replace("/*__PYGMENTS_DARK__*/", dark)
+               .replace("__DATA__", json.dumps(data, ensure_ascii=False).replace("</", "<\\/")))
+    (out / "index.html").write_text(page, encoding="utf-8")
+    (out / ".nojekyll").write_text("", encoding="utf-8")
+    print(f"site: {out} · 풀이 {len(search)}개 · 알고리즘 {len(problems)} · SQL {len(sql)}")
+
+
+def main():
+    args = set(sys.argv[1:])
+    problems, sql = load()
+    errors, warnings = validate(problems, sql)
+    for w in warnings:
+        print(f"::warning::{w}")
+    for e in errors:
+        print(f"::error::{e}")
+    if errors:
+        print(f"검사 실패: 오류 {len(errors)}건")
+        sys.exit(1)
+    print(f"검사 통과: 알고리즘 {len(problems)} · SQL {len(sql)} · 경고 {len(warnings)}건")
+    if "--check" in args:
+        return
+    write_tier_svgs()
+    changed = [name for name, text in (
+        ("README.md", render_readme(problems, sql)),
+        ("LIST.md", render_list(problems)),
+        ("SQL/README.md", render_sql_readme(sql)),
+    ) if write_if_changed(ROOT / name, text)]
+    print("갱신:", ", ".join(changed) if changed else "변경 없음")
+    if "--site" in args:
+        build_site(problems, sql, ROOT / "_site")
+
+
+if __name__ == "__main__":
+    main()

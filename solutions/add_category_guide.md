@@ -1,38 +1,18 @@
-# Add New Category Guide
+# 새 분류 추가하기
 
-When adding a new algorithm category, complete ALL the following steps:
+1. 폴더를 만든다.
 
-## Checklist
+   ```bash
+   mkdir -p solutions/{Category_Name}
+   touch solutions/{Category_Name}/.gitkeep
+   ```
 
-### 1. Create Folder
-```bash
-mkdir -p solutions/{Category_Name}
-touch solutions/{Category_Name}/.gitkeep
-```
+2. `scripts/build.py`의 `CATEGORIES`에 한 줄을 추가한다. 순서대로 폴더 이름, 화면에 보일 이름, 묶음(탐색/그래프/자료구조/최적화/기법)이다.
 
-### 2. Update README.md
-- [ ] Add badge in header section:
-```markdown
-![카테고리명](https://img.shields.io/badge/카테고리명-0-COLOR?style=flat-square)
-```
-- [ ] Add link in category table (choose appropriate column: 탐색/그래프/자료구조/최적화/기법)
+   ```python
+   ("Category_Name", "분류이름", "기법"),
+   ```
 
-### 3. Update `scripts/update_stats.py`
-- [ ] Add to `FOLDER_MAPPING`:
-```python
-"카테고리명": "Category_Name",
-```
-- [ ] Add to `BADGE_COLORS`:
-```python
-"Category_Name": "HEX_COLOR",
-```
+3. `python3 scripts/build.py`를 실행한다. README의 분류 표와 찾아보기 페이지의 필터에 자동으로 나타난다.
 
-## Color Reference
-Common badge colors:
-- `00C853` (green), `7C4DFF` (purple), `FF5252` (red)
-- `00BCD4` (cyan), `FFCA28` (yellow), `FF69B4` (pink)
-- `9E9E9E` (gray - for 0 problems)
-
-## Naming Convention
-- Folder: `Snake_Case` (e.g., `Prefix_Sum`, `Binary_Search`)
-- Badge label: Korean (e.g., `누적합`, `이분탐색`)
+README의 배지나 표를 손으로 고칠 필요는 없다.

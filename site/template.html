@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algorithm Solutions</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23d98c00%27/%3E%3Ctext x=%2716%27 y=%2722%27 text-anchor=%27middle%27 font-family=%27Arial%27 font-weight=%27700%27 font-size=%2715%27 fill=%27white%27%3EG1%3C/text%3E%3C/svg%3E">
+<meta name="description" content="코딩테스트 문제 풀이 기록 — 검색, 분류·난이도 필터, 다시 풀 문제">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --bg:#fff; --panel:#f7f8fa; --ink:#1a1d23; --sub:#5d6573; --faint:#8b93a1; --line:#e4e7ec; --hover:#f3f5f8;
+  --accent:#1f6feb; --accent-soft:#e8f1ff; --mark:#fff3bf; --code:#f6f8fa; --retry:#c2410c; --retry-soft:#fff1e8;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0d1117; --panel:#131920; --ink:#e6edf3; --sub:#9aa5b3; --faint:#6e7886; --line:#262d36; --hover:#161c24;
+  --accent:#4c9aff; --accent-soft:#12233a; --mark:#5c4a00; --code:#161b22; --retry:#ff9f66; --retry-soft:#2b1a10;
+}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Segoe UI",sans-serif;font-size:15px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+button,input,select{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:264px minmax(0,1fr);min-height:100vh}
+aside{border-right:1px solid var(--line);padding:22px 16px 40px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{font-size:17px;font-weight:800;letter-spacing:-.01em;margin:0 6px 2px}
+.brand small{display:block;font-size:12.5px;font-weight:500;color:var(--sub);margin-top:2px}
+.tabs{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px;margin:16px 0 4px}
+.tabs button{flex:1;border:0;background:none;border-radius:7px;padding:7px 0;font-weight:700;font-size:14px;color:var(--sub);cursor:pointer}
+.tabs button.on{background:var(--bg);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.tabs .c{font-weight:500;color:var(--faint);margin-left:4px;font-variant-numeric:tabular-nums}
+.fg{margin-top:20px}
+.fg h4{margin:0 6px 6px;font-size:12px;font-weight:700;color:var(--faint);letter-spacing:.04em;display:flex;justify-content:space-between}
+.fg h4 button{border:0;background:none;color:var(--accent);font-size:12px;cursor:pointer;padding:0;font-weight:500;letter-spacing:0}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;border:0;background:none;text-align:left;padding:5px 8px;border-radius:7px;cursor:pointer;font-size:14px}
+.opt:hover{background:var(--hover)}
+.opt.on{background:var(--accent-soft);color:var(--accent);font-weight:700}
+.opt .n{font-size:12.5px;color:var(--faint);font-variant-numeric:tabular-nums;font-weight:500}
+.opt.zero{opacity:.4}
+.side-links{margin:26px 6px 0;font-size:13px;color:var(--sub);display:grid;gap:6px}
+main{padding:24px 32px 100px;min-width:0}
+.wrap{max-width:980px;margin:0 auto}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.stat{flex:1;min-width:120px;border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.stat b{display:block;font-size:22px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat span{font-size:12.5px;color:var(--sub)}
+.stat.link{cursor:pointer}.stat.link:hover{border-color:var(--accent)}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2;border-bottom:1px solid var(--line)}
+#q{flex:1;min-width:200px;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:0 14px;font-size:15px}
+#q:focus{outline:2px solid var(--accent);outline-offset:-1px;background:var(--bg)}
+.btn{height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 14px;cursor:pointer;font-size:14px;font-weight:600;white-space:nowrap}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.on{background:var(--retry-soft);border-color:var(--retry);color:var(--retry)}
+select.btn{padding-right:8px}
+#mfilter{display:none}
+.meta{display:flex;justify-content:space-between;align-items:center;margin:12px 2px 6px;font-size:13px;color:var(--sub);gap:8px;flex-wrap:wrap}
+.active{display:flex;gap:6px;flex-wrap:wrap}
+.pill{border:1px solid var(--line);border-radius:999px;padding:1px 10px;font-size:12.5px;cursor:pointer;background:var(--bg)}
+.pill:hover{border-color:var(--accent);color:var(--accent)}
+.list{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center;padding:11px 8px;border-bottom:1px solid var(--line);cursor:pointer;color:inherit}
+.row.sql{grid-template-columns:minmax(0,1fr) auto}
+.row:hover,.row.cur{background:var(--hover);text-decoration:none}
+.row.cur{box-shadow:inset 3px 0 0 var(--accent)}
+.t{font-weight:650;letter-spacing:-.005em}
+.t .em{margin-right:6px}
+.t .num{color:var(--faint);font-weight:500;font-size:12.5px;margin-left:6px;font-variant-numeric:tabular-nums}
+.sub{font-size:13px;color:var(--sub);margin-top:1px}
+.r{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--sub);white-space:nowrap}
+.tag{border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:12px;color:var(--sub);background:var(--bg)}
+.tag.re{border-color:var(--retry);color:var(--retry);background:var(--retry-soft);font-weight:700}
+.date{font-variant-numeric:tabular-nums;color:var(--faint);min-width:76px;text-align:right}
+.tier{display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:22px;border-radius:6px;font-size:12px;font-weight:800;color:#fff;padding:0 6px;letter-spacing:0}
+.tier.Bronze{background:#ad5600}.tier.Silver{background:#435f7a}.tier.Gold{background:#d98c00}.tier.Platinum{background:#1fa37a}.tier.Diamond{background:#0093d0}.tier.Ruby{background:#d6004a}
+.tier.lv{background:none;color:var(--ink);border:1px solid var(--faint)}
+.tier.etc{background:none;color:var(--sub);border:1px dashed var(--faint);font-weight:600}
+.kws{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+.empty{padding:60px 0;text-align:center;color:var(--sub)}
+mark{background:var(--mark);color:inherit;border-radius:2px;padding:0 1px}
+.more{display:block;margin:18px auto 0}
+
+/* 풀이 보기 */
+#shade{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .15s;z-index:5}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(820px,100vw);background:var(--bg);border-left:1px solid var(--line);transform:translateX(100%);transition:transform .18s ease;z-index:6;display:flex;flex-direction:column}
+body.open #shade{opacity:1;pointer-events:auto}
+body.open #drawer{transform:none}
+body.open{overflow:hidden}
+.dh{padding:18px 26px 14px;border-bottom:1px solid var(--line)}
+.dtop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.dnav{display:flex;gap:6px}
+.ib{height:32px;min-width:32px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;padding:0 10px;font-size:13px;font-weight:600}
+.ib:hover{border-color:var(--accent);color:var(--accent)}
+.ib:disabled{opacity:.35;cursor:default}
+.dh h2{margin:0 0 8px;font-size:22px;letter-spacing:-.01em;line-height:1.35}
+.dmeta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--sub)}
+.dlinks{display:flex;gap:14px;margin-top:10px;font-size:13.5px;font-weight:600}
+.note{margin-top:10px;font-size:13.5px;background:var(--panel);border-radius:8px;padding:8px 12px;color:var(--sub)}
+.db{padding:8px 26px 80px;overflow-y:auto;flex:1}
+.md{font-size:15px;line-height:1.7}
+.md h2{font-size:17px;margin:28px 0 10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.md h3{font-size:15.5px;margin:22px 0 8px}
+.md p{margin:0 0 12px}
+.md ul,.md ol{margin:0 0 12px;padding-left:1.4em}
+.md li{margin:3px 0}
+.md blockquote{margin:0 0 12px;padding:2px 14px;border-left:3px solid var(--line);color:var(--sub)}
+.md blockquote:empty{display:none}
+.md code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.88em;background:var(--code);border-radius:4px;padding:1px 5px}
+.md pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;font-size:13.5px;line-height:1.6;margin:0 0 14px;tab-size:4}
+.md pre code{background:none;padding:0;font-size:inherit}
+.md table{border-collapse:collapse;margin:0 0 14px;font-size:14px;display:block;overflow-x:auto}
+.md th,.md td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+.md th{background:var(--panel)}
+.md img{max-width:100%}
+.md hr{border:0;border-top:1px solid var(--line);margin:22px 0}
+/*__PYGMENTS_LIGHT__*/
+@media (prefers-color-scheme:dark){
+/*__PYGMENTS_DARK__*/
+}
+
+@media (max-width:900px){
+  .app{display:block}
+  aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:16px 16px 12px}
+  aside .filters{display:none}
+  aside.show .filters{display:block}
+  #mfilter{display:inline-flex;align-items:center}
+  main{padding:14px 14px 80px}
+  .row{grid-template-columns:46px minmax(0,1fr);gap:10px}
+  .row .r{grid-column:2;flex-wrap:wrap}
+  .row.sql{grid-template-columns:minmax(0,1fr)}.row.sql .r{grid-column:1}
+  .date{min-width:0;text-align:left}
+  .stat{min-width:calc(50% - 5px)}
+  .dh{padding:14px 16px 12px}.db{padding:6px 16px 80px}
+  .side-links{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside id="aside">
+  <h1 class="brand">Algorithm Solutions<small>코딩테스트 문제 풀이 기록</small></h1>
+  <div class="tabs" id="tabs"></div>
+  <div class="filters" id="filters"></div>
+  <div class="side-links" id="links"></div>
+</aside>
+<main><div class="wrap">
+  <div class="stats" id="stats"></div>
+  <div class="bar">
+    <input id="q" type="search" placeholder="문제 이름, 번호, 메모, 풀이 본문 검색  ( / )" autocomplete="off">
+    <button class="btn" id="mfilter">필터</button>
+    <button class="btn" id="btn-retry" title="다시 풀 문제만 보기">다시 풀 문제</button>
+    <select class="btn" id="sort" aria-label="정렬">
+      <option value="new">최신순</option><option value="old">오래된순</option><option value="hard">난이도 높은순</option><option value="easy">난이도 낮은순</option>
+    </select>
+    <button class="btn" id="rand" title="지금 목록에서 무작위로 한 문제 열기">무작위</button>
+  </div>
+  <div class="meta"><span id="count"></span><span class="active" id="active"></span></div>
+  <div class="list" id="list"></div>
+  <button class="btn more" id="more" hidden>더 보기</button>
+</div></main>
+</div>
+<div id="shade"></div>
+<section id="drawer" aria-label="풀이">
+  <div class="dh">
+    <div class="dtop">
+      <div class="dnav"><button class="ib" id="prev" title="이전 (←)">←</button><button class="ib" id="next" title="다음 (→)">→</button></div>
+      <button class="ib" id="close" title="닫기 (Esc)">닫기</button>
+    </div>
+    <h2 id="dt"></h2>
+    <div class="dmeta" id="dm"></div>
+    <div class="dlinks" id="dl"></div>
+    <div class="note" id="dn" hidden></div>
+  </div>
+  <div class="db"><div class="md" id="dbody"></div></div>
+</section>
+<script>
+const DATA = __DATA__;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const TIER_ORDER = ['Bronze','Silver','Gold','Platinum','Diamond','Ruby','Lv.1','Lv.2','Lv.3','Lv.4','Lv.5','기타'];
+const TIER_KO = {Bronze:'브론즈',Silver:'실버',Gold:'골드',Platinum:'플래티넘',Diamond:'다이아',Ruby:'루비'};
+const state = {tab:'algo', q:'', retry:false, sort:'new', f:{cat:new Set(), tier:new Set(), source:new Set(), kw:new Set()}, limit:80, cur:null};
+let bodies = null, shown = [];
+
+// 난이도 정렬용 점수: 백준 레벨 그대로, 프로그래머스는 대략 맞춘 값
+function score(e){ const t=e.tier; if(!t) return 0; if(t.kind==='boj') return t.level; if(t.kind==='prog') return [0,5,9,13,17,21][t.level]||0; return 8; }
+function tierChip(e){
+  if(e.kind!=='algo') return '';
+  const g=e.tierGroup, cls = TIER_KO[g] ? g : (g.startsWith('Lv') ? 'lv' : 'etc');
+  return `<span class="tier ${cls}" title="${esc(TIER_KO[g]||g)}">${esc(e.tierText)}</span>`;
+}
+function groups(){
+  return state.tab==='algo'
+    ? [['cat','분류',e=>[e.cat],DATA.categories],['tier','난이도',e=>[e.tierGroup],TIER_ORDER],['source','출처',e=>[e.source],null]]
+    : [['kw','키워드',e=>e.keywords,null],['source','출처',e=>[e.source],null]];
+}
+function match(e, skip){
+  if(state.retry && !e.retry) return false;
+  for(const [key,,get] of groups()){
+    if(key===skip) continue;
+    const sel=state.f[key]; if(!sel.size) continue;
+    const vals=get(e);
+    if(key==='kw'){ for(const v of sel) if(!vals.includes(v)) return false; }   // 키워드는 모두 포함
+    else if(!vals.some(v=>sel.has(v))) return false;
+  }
+  if(state.q){
+    const hay=(e.title+' '+e.comment+' '+e.num+' '+(e.cat||'')+' '+(e.keywords||[]).join(' ')+' '+e.source+' '+e.date).toLowerCase();
+    const body = bodies && e.slug ? bodies[e.slug]||'' : '';
+    for(const term of state.q.toLowerCase().split(/\s+/).filter(Boolean)) if(!hay.includes(term) && !body.includes(term)) return false;
+  }
+  return true;
+}
+function hi(text){
+  const terms=state.q.trim().split(/\s+/).filter(Boolean); let h=esc(text);
+  if(!terms.length) return h;
+  const re=new RegExp('('+terms.map(t=>esc(t).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi');
+  return h.replace(re,'<mark>$1</mark>');
+}
+function render(){
+  const all=DATA[state.tab];
+  // 탭
+  $('tabs').innerHTML=[['algo','알고리즘'],['sql','SQL']].map(([k,l])=>`<button data-tab="${k}" class="${state.tab===k?'on':''}">${l}<span class="c">${DATA[k].length}</span></button>`).join('');
+  // 필터 (다른 필터를 적용한 뒤 남는 수를 보여 준다)
+  $('filters').innerHTML=groups().map(([key,label,get,order])=>{
+    const base=all.filter(e=>match(e,key)); const cnt={};
+    base.forEach(e=>get(e).forEach(v=>cnt[v]=(cnt[v]||0)+1));
+    const total={}; all.forEach(e=>get(e).forEach(v=>total[v]=(total[v]||0)+1));
+    let keys=Object.keys(total);
+    keys = order ? order.filter(k=>total[k]) : keys.sort((a,b)=>total[b]-total[a]);
+    const sel=state.f[key];
+    return `<div class="fg"><h4><span>${label}</span>${sel.size?`<button data-clear="${key}">지우기</button>`:''}</h4>`+
+      keys.map(k=>`<button class="opt ${sel.has(k)?'on':''} ${cnt[k]?'':'zero'}" data-f="${key}" data-v="${esc(k)}"><span>${esc(TIER_KO[k]||k)}</span><span class="n">${cnt[k]||0}</span></button>`).join('')+'</div>';
+  }).join('');
+  // 목록
+  shown=all.filter(e=>match(e));
+  const s=state.sort;
+  shown.sort((a,b)=> s==='new' ? b.date.localeCompare(a.date) : s==='old' ? a.date.localeCompare(b.date) : s==='hard' ? score(b)-score(a)||b.date.localeCompare(a.date) : score(a)-score(b)||b.date.localeCompare(a.date));
+  $('count').textContent=`${shown.length}문제`+(shown.length!==all.length?` / 전체 ${all.length}`:'');
+  const act=[]; if(state.retry) act.push(['retry','','다시 풀 문제']);
+  groups().forEach(([key])=>state.f[key].forEach(v=>act.push([key,v,TIER_KO[v]||v])));
+  if(state.q) act.push(['q','',`"${state.q}"`]);
+  $('active').innerHTML=act.map(([k,v,l])=>`<button class="pill" data-rm="${k}" data-v="${esc(v)}">${esc(l)} ✕</button>`).join('')+(act.length>1?'<button class="pill" data-rm="all">모두 지우기</button>':'');
+  $('btn-retry').classList.toggle('on',state.retry);
+  const rows=shown.slice(0,state.limit).map(e=>{
+    const sub = e.comment ? `<div class="sub">${hi(e.comment)}</div>` : '';
+    const kws = e.kind==='sql' ? `<div class="kws">${e.keywords.map(k=>`<span class="tag">${esc(k)}</span>`).join('')}</div>` : '';
+    const left = e.kind==='algo' ? `<div>${tierChip(e)}</div>` : '';
+    return `<a class="row ${e.kind} ${state.cur===e.id?'cur':''}" href="#${state.tab==='sql'?'s':'a'}/${e.id}" data-id="${e.id}">
+      ${left}
+      <div><div class="t">${e.emoji?`<span class="em">${e.emoji}</span>`:''}${hi(e.title)}${e.num?`<span class="num">${hi(e.num)}</span>`:''}</div>${sub}${kws}</div>
+      <div class="r">${e.retry?'<span class="tag re">다시</span>':''}${e.cat?`<span class="tag">${esc(e.cat)}</span>`:''}<span>${esc(e.source)}</span><span class="date">${e.date}</span></div></a>`;
+  }).join('');
+  $('list').innerHTML=rows||'<div class="empty">조건에 맞는 문제가 없습니다.</div>';
+  $('more').hidden=shown.length<=state.limit;
+  $('more').textContent=`더 보기 (${shown.length-state.limit}문제 남음)`;
+}
+function stats(){
+  const a=DATA.algo, q=DATA.sql, re=a.filter(e=>e.retry).length+q.filter(e=>e.retry).length;
+  const last=[...a,...q].map(e=>e.date).sort().pop();
+  const d30=new Date(Date.now()-30*864e5).toISOString().slice(0,10);
+  const recent=[...a,...q].filter(e=>e.date>=d30).length;
+  $('stats').innerHTML=`<div class="stat"><b>${a.length}</b><span>알고리즘</span></div><div class="stat"><b>${q.length}</b><span>SQL</span></div>
+    <div class="stat link" id="s-retry"><b>${re}</b><span>다시 풀 문제</span></div><div class="stat"><b>${recent}</b><span>최근 30일</span></div><div class="stat"><b style="font-size:17px;line-height:1.95">${last}</b><span>마지막 풀이</span></div>`;
+  $('links').innerHTML=`<a href="${DATA.repo}" target="_blank" rel="noopener">GitHub 저장소 ↗</a><a href="https://solved.ac/${DATA.boj}" target="_blank" rel="noopener">solved.ac ${DATA.boj} ↗</a><span>/ 검색 · ← → 이동 · Esc 닫기</span>`;
+}
+// 풀이 보기
+async function openEntry(id, push){
+  const e=DATA[state.tab].find(x=>x.id===id); if(!e) return;
+  state.cur=id;
+  $('dt').innerHTML=(e.emoji?esc(e.emoji)+' ':'')+esc(e.title);
+  $('dm').innerHTML=(e.kind==='algo'?tierChip(e)+`<span class="tag">${esc(e.cat)}</span>`:e.keywords.map(k=>`<span class="tag">${esc(k)}</span>`).join(''))+`<span>${esc(e.source)}${e.num?' '+esc(e.num):''}</span><span>·</span><span>${e.date}</span>`+(e.retry?'<span class="tag re">다시 풀 문제</span>':'');
+  $('dl').innerHTML=(e.url?`<a href="${esc(e.url)}" target="_blank" rel="noopener">문제 보기 ↗</a>`:'')+(e.file?`<a href="${DATA.blob+encodeURI(e.file)}" target="_blank" rel="noopener">GitHub에서 보기 ↗</a>`:'');
+  $('dn').hidden=!e.comment; $('dn').textContent=e.comment?'메모: '+e.comment:'';
+  const i=shown.findIndex(x=>x.id===id);
+  $('prev').disabled=i<=0; $('next').disabled=i<0||i>=shown.length-1;
+  document.body.classList.add('open');
+  document.querySelectorAll('.row').forEach(r=>r.classList.toggle('cur',r.dataset.id===id));
+  if(push!==false) history.replaceState(null,'','#'+(state.tab==='sql'?'s':'a')+'/'+id);
+  const body=$('dbody'); body.parentElement.scrollTop=0;
+  if(!e.slug){ body.innerHTML='<p class="empty">풀이 파일이 저장소에 없습니다.</p>'; return; }
+  body.innerHTML='<p class="empty">불러오는 중…</p>';
+  try{ const r=await fetch('p/'+e.slug+'.html'); if(!r.ok) throw 0; const h=await r.text(); if(state.cur===id) body.innerHTML=h; }
+  catch(_){ if(state.cur===id) body.innerHTML='<p class="empty">풀이를 불러오지 못했습니다. GitHub에서 보기를 눌러 주세요.</p>'; }
+}
+function closeEntry(){ state.cur=null; document.body.classList.remove('open'); history.replaceState(null,'',location.pathname+location.search+(state.tab==='sql'?'#sql':'')); document.querySelectorAll('.row.cur').forEach(r=>r.classList.remove('cur')); }
+function step(d){ const i=shown.findIndex(x=>x.id===state.cur); const n=shown[i+d]; if(n){ if(i+d>=state.limit){state.limit+=80;render();} openEntry(n.id); const el=document.querySelector(`.row[data-id="${n.id}"]`); if(el) el.scrollIntoView({block:'nearest'}); } }
+function setTab(t){ if(state.tab===t) return; state.tab=t; state.limit=80; Object.values(state.f).forEach(s=>s.clear()); }
+function route(){
+  const h=decodeURIComponent(location.hash.slice(1));
+  if(h==='sql'){ setTab('sql'); render(); return; }
+  if(h==='retry'){ state.retry=true; render(); return; }
+  const m=h.match(/^([as])\/(.+)$/);
+  if(m){ setTab(m[1]==='s'?'sql':'algo'); render(); openEntry(m[2],false); return; }
+  render();
+}
+// 이벤트
+document.addEventListener('click',ev=>{
+  const t=ev.target.closest('[data-tab],[data-f],[data-clear],[data-rm],.row'); if(!t) return;
+  if(t.dataset.tab){ setTab(t.dataset.tab); history.replaceState(null,'',t.dataset.tab==='sql'?'#sql':location.pathname); render(); }
+  else if(t.dataset.f){ const s=state.f[t.dataset.f], v=t.dataset.v; s.has(v)?s.delete(v):s.add(v); state.limit=80; render(); }
+  else if(t.dataset.clear){ state.f[t.dataset.clear].clear(); render(); }
+  else if(t.dataset.rm){ const k=t.dataset.rm;
+    if(k==='all'){ Object.values(state.f).forEach(s=>s.clear()); state.retry=false; state.q=''; $('q').value=''; }
+    else if(k==='retry') state.retry=false; else if(k==='q'){ state.q=''; $('q').value=''; } else state.f[k].delete(t.dataset.v);
+    render(); }
+  else if(t.classList.contains('row')){ if(ev.metaKey||ev.ctrlKey) return; ev.preventDefault(); openEntry(t.dataset.id); }
+});
+$('q').addEventListener('input',e=>{ state.q=e.target.value.trim(); state.limit=80; render(); });
+$('q').addEventListener('focus',loadBodies,{once:true});
+$('btn-retry').onclick=()=>{ state.retry=!state.retry; state.limit=80; render(); };
+$('sort').onchange=e=>{ state.sort=e.target.value; render(); };
+$('rand').onclick=()=>{ if(shown.length){ const e=shown[Math.floor(Math.random()*shown.length)]; const i=shown.indexOf(e); if(i>=state.limit){state.limit=i+1;render();} openEntry(e.id); } };
+$('more').onclick=()=>{ state.limit+=80; render(); };
+$('mfilter').onclick=()=>$('aside').classList.toggle('show');
+$('close').onclick=closeEntry; $('shade').onclick=closeEntry; $('prev').onclick=()=>step(-1); $('next').onclick=()=>step(1);
+document.addEventListener('keydown',ev=>{
+  const typing=ev.target.tagName==='INPUT'||ev.target.tagName==='SELECT';
+  if(ev.key==='Escape'){ if(document.body.classList.contains('open')) closeEntry(); else if(typing) ev.target.blur(); return; }
+  if(typing||ev.metaKey||ev.ctrlKey||ev.altKey) return;
+  if(ev.key==='/'){ ev.preventDefault(); $('q').focus(); }
+  if(document.body.classList.contains('open')){ if(ev.key==='ArrowLeft'||ev.key==='k') step(-1); if(ev.key==='ArrowRight'||ev.key==='j') step(1); }
+});
+window.addEventListener('hashchange',route);
+async function loadBodies(){ if(bodies) return; try{ bodies=await (await fetch('search.json')).json(); if(state.q) render(); }catch(_){ bodies={}; } }
+stats(); route();
+document.addEventListener('click',ev=>{ if(ev.target.closest('#s-retry')){ state.retry=true; render(); window.scrollTo(0,0); } });
+setTimeout(loadBodies,1500);
+</script>
+</body>
+</html>
