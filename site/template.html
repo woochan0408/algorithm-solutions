@@ -285,6 +285,7 @@ pre.out{background:var(--panel);color:var(--ink)}
     <input id="q" type="search" placeholder="문제 이름, 번호, 메모, 풀이 본문 검색  ( / )" autocomplete="off">
     <button class="btn" id="mfilter">필터</button>
     <button class="btn" id="btn-retry" title="다시 풀 문제만 보기">다시 풀 문제</button>
+    <select class="btn" id="lc-win" aria-label="목록 기간" hidden><option value="1">최근 30일</option><option value="3">최근 3개월</option><option value="6">최근 6개월</option></select>
     <select class="btn" id="sort" aria-label="정렬">
       <option value="new">최신순</option><option value="old">오래된순</option><option value="hard">난이도 높은순</option><option value="easy">난이도 낮은순</option>
     </select>
@@ -371,7 +372,7 @@ function render(){
   // 탭
   $('tabs').innerHTML=[['algo','알고리즘'],['sql','SQL']].concat(DATA.lc?[['lc','리트코드']]:[]).map(([k,l])=>`<button data-tab="${k}" class="${state.tab===k?'on':''}">${l}<span class="c">${k==='lc'?(LC?LC.entries.length:''):DATA[k].length}</span></button>`).join('');
   lc ? lcStats() : stats();
-  $('btn-retry').hidden=lc;
+  $('btn-retry').hidden=lc; $('lc-win').hidden=!(lc&&LC&&LC.has6); if(lc&&LC) $('lc-win').value=LC.win;
   const sortSel=$('sort'), wantSort=lc?'lc':'base';
   if(sortSel.dataset.kind!==wantSort){ sortSel.dataset.kind=wantSort;
     sortSel.innerHTML=(lc?[['ov','여러 기업에 나온 순'],['freq','빈도 높은 순'],['easy','난이도 낮은순'],['hard','난이도 높은순'],['num','번호순']]:[['new','최신순'],['old','오래된순'],['hard','난이도 높은순'],['easy','난이도 낮은순']]).map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
@@ -472,6 +473,7 @@ document.addEventListener('click',ev=>{
 $('q').addEventListener('input',e=>{ state.q=e.target.value.trim(); state.limit=80; render(); });
 $('q').addEventListener('focus',loadBodies,{once:true});
 $('btn-retry').onclick=()=>{ state.retry=!state.retry; state.limit=80; render(); };
+$('lc-win').onchange=e=>{ if(!LC) return; LC.win=e.target.value; localStorage.setItem('lc:win',LC.win); lcApply(LC); state.limit=80; render(); };
 $('sort').onchange=e=>{ if(state.tab==='lc') state.lcSort=e.target.value; else state.sort=e.target.value; render(); };
 $('rand').onclick=()=>{ if(state.tab==='lc'){ const pool=shown.filter(e=>e.ready); if(pool.length) location.hash='#solve/'+pool[Math.floor(Math.random()*pool.length)].id; return; } if(shown.length){ const e=shown[Math.floor(Math.random()*shown.length)]; if(e.todo){ location.hash='#solve/'+e.practice; return; } const i=shown.indexOf(e); if(i>=state.limit){state.limit=i+1;render();} openEntry(e.id); } };
 $('more').onclick=()=>{ state.limit+=80; render(); };
@@ -549,12 +551,15 @@ async function lcUnlock(password){
 async function lcLoad(password){ if(LC) return true; if(lcBusy) return false; lcBusy=true;
   try{ if(!lcCrypto&&!(await lcUnlock(password))) return false;
     const d=await lcFetch('index.bin'), names=d.companies;
-    d.entries=d.problems.map(p=>{ const cos=Object.keys(p.rank), ranks=Object.values(p.rank);
+    d.has6=d.problems.some(p=>p.rank6&&Object.keys(p.rank6).length);
+    const w=localStorage.getItem('lc:win'); d.win=d.has6&&(w==='6'||w==='1')?w:'3'; lcApply(d); LC=d; return true; }
+  catch(_){ return false; } finally{ lcBusy=false; } }
+// 목록 기간(최근 3개월·6개월)에 맞춰 빈도 순위와 겹침을 다시 계산한다
+function lcApply(d){ const names=d.companies; d.window={1:'30일',3:'3개월',6:'6개월'}[d.win];
+    d.entries=d.problems.map(p=>({...p, rank:(d.win==='6'?p.rank6:d.win==='1'?p.rank1:p.rank)||{}})).filter(p=>Object.keys(p.rank).length).map(p=>{ const cos=Object.keys(p.rank), ranks=Object.values(p.rank);
       return {...p, id:'lc-'+p.n, kind:'lc', title:(p.ko?p.ko+' ':'')+p.en, num:String(p.n), comment:'', source:'LeetCode', date:'', keywords:p.topics||[],
         cos, coNames:cos.map(c=>names[c]), overlap:cos.length, best:Math.min(...ranks), avg:ranks.reduce((a,b)=>a+b,0)/ranks.length,
-        where:p.ready?'여기서 풀기':(p.other?p.other+' · 리트코드에서':'리트코드에서 (준비 중)')}; });
-    LC=d; return true; }
-  catch(_){ return false; } finally{ lcBusy=false; } }
+        where:p.ready?'여기서 풀기':(p.other?p.other+' · 리트코드에서':'리트코드에서 (준비 중)')}; }); }
 document.addEventListener('submit',async ev=>{ if(ev.target.id!=='lc-lock') return; ev.preventDefault();
   const pw=$('lc-pw').value; if(!pw) return; $('lc-msg').className=''; $('lc-msg').textContent='여는 중…';
   const ok=await lcLoad(pw); render(); if(!ok){ const m=$('lc-msg'); if(m){ m.className='bad'; m.textContent='비밀번호가 맞지 않습니다.'; } } });

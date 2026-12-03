@@ -3,7 +3,8 @@
 
     python3 scripts/lc_build.py            전체
     python3 scripts/lc_build.py 1 15 146   고른 문제만 검증 (목록과 암호화는 항상 전체)
-    python3 scripts/lc_build.py --check 1 15   고른 문제를 검증만 한다. 파일을 쓰지 않아 여러 개를 동시에 돌려도 된다.
+    python3 scripts/lc_build.py --built-only 15   고른 문제와 이미 검증한 문제만. 만드는 중인 파일이 섞여 있을 때 쓴다.
+    python3 scripts/lc_build.py --check 1 15   고른 문제를 검증만 한다. 목록·암호화 파일을 건드리지 않아 여러 개를 동시에 돌려도 된다.
 
 원본은 private/lc/ (공개 저장소에 올리지 않는다).
     lists.json           기업별 목록 (문제 번호·난이도·정답률·기업별 빈도 순위)
@@ -41,11 +42,13 @@ OUT = ROOT / "practice/lc"
 
 # 파이썬으로 채점할 수 없는 문제 (리트코드에서 바로 푼다)
 OTHER = {
-    "SQL": {175, 176, 177, 178, 180, 181, 182, 184, 196, 197, 511, 584, 595, 601, 610, 1068, 1141, 1148, 1158,
-            1164, 1174, 1193, 1204, 1211, 1280, 1321, 1661, 1683, 1757, 1934},
-    "JS": {2619, 2620, 2626, 2667},
+    "SQL": {175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 196, 197, 262, 511, 550, 570, 577, 584, 585, 586,
+            595, 601, 602, 610, 619, 620, 1045, 1068, 1141, 1148, 1158, 1164, 1174, 1193, 1204, 1211, 1251,
+            1280, 1321, 1341, 1378, 1517, 1527, 1581, 1633, 1661, 1683, 1741, 1757, 1789, 1795, 1907, 1934,
+            1978, 2356, 3657},
+    "JS": {2618, 2619, 2620, 2626, 2667},
     "Shell": {193, 195},
-    "Pandas": {2891},
+    "Pandas": {2877, 2880, 2881, 2891},
 }
 SLOW_SEC = 4.0          # 정답 풀이가 이보다 오래 걸리면 경고 (브라우저의 파이썬은 서너 배 느리다)
 BIG_BYTES = 400_000     # 압축한 문제 파일이 이보다 크면 경고
@@ -140,15 +143,16 @@ def build_problem(path: Path, meta: dict, write: bool = True) -> dict:
         warn.append("무식한 풀이 없음")
     print(f"p{pid:04d} {m.TITLE}: 예시 {len(examples)} · 숨은 테스트 {len(hidden)} · 대조 {brute_n} · 오답 {wrong_n} · "
           f"{took:.2f}초 · {size // 1000}KB" + (" · ⚠ " + ", ".join(warn) if warn else ""))
-    if write:
-        (PLAIN / "p").mkdir(parents=True, exist_ok=True)
-        (PLAIN / "p" / f"{pid}.json").write_bytes(raw)
+    dest = (PLAIN if write else SRC / "check") / "p"      # --check 는 따로 둔다 (lc_mutate.py --check 가 읽는다)
+    dest.mkdir(parents=True, exist_ok=True)
+    (dest / f"{pid}.json").write_bytes(raw)
     return {"title": m.TITLE, "topics": m.TOPICS}
 
 
 def main():
     check = "--check" in sys.argv
-    only = {int(x) for x in sys.argv[1:] if x != "--check"}
+    built_only = "--built-only" in sys.argv     # 아직 검증한 적 없는 문제 파일은 건너뛴다 (다른 작업자가 쓰는 중일 수 있다)
+    only = {int(x) for x in sys.argv[1:] if not x.startswith("--")}
     lists = json.loads((SRC / "lists.json").read_text(encoding="utf-8"))
     metas = {p["id"]: p for p in lists["problems"]}
     if check:
@@ -164,6 +168,8 @@ def main():
             fail(pid, "lists.json 에 없는 문제 번호")
         if only and pid not in only and str(pid) in built and (PLAIN / "p" / f"{pid}.json").exists():
             continue
+        if built_only and pid not in only and str(pid) not in built:
+            continue
         built[str(pid)] = build_problem(f, metas[pid])
     have = {int(f.stem[1:]) for f in files}
     built = {k: v for k, v in built.items() if int(k) in have}
@@ -176,7 +182,11 @@ def main():
     index = []
     for p in lists["problems"]:
         b = built.get(str(p["id"]))
-        e = {"n": p["id"], "slug": p["slug"], "en": p["title"], "d": p["diff"], "ac": p["ac"], "rank": p["rank"]}
+        en = p["title"] or p["slug"].replace("-", " ").title()      # 제목을 아직 못 읽은 문제는 주소 이름으로 대신한다
+        e = {"n": p["id"], "slug": p["slug"], "en": en, "d": p["diff"], "ac": p["ac"], "rank": p["rank"]}
+        for k in ("rank6", "rank1"):        # 6개월·30일 목록의 순위
+            if p.get(k):
+                e[k] = p[k]
         if b:
             e["ko"], e["topics"], e["ready"] = b["title"], b["topics"], True
         if p["id"] in other:
