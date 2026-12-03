@@ -75,6 +75,19 @@ def fail(pid, msg):
     raise SystemExit(f"::error::p{pid:04d}: {msg}")
 
 
+def _has_unsafe_int(x):
+    """JS 가 정확히 다루지 못하는 정수(절댓값 2^53 이상)가 들어 있는지."""
+    if isinstance(x, bool):
+        return False
+    if isinstance(x, int):
+        return abs(x) >= 2 ** 53
+    if isinstance(x, dict):
+        return any(_has_unsafe_int(v) for v in x.values())
+    if isinstance(x, list):
+        return any(_has_unsafe_int(v) for v in x)
+    return False
+
+
 def build_problem(path: Path, meta: dict, write: bool = True) -> dict:
     spec = importlib.util.spec_from_file_location(path.stem, path)
     m = importlib.util.module_from_spec(spec)
@@ -102,6 +115,8 @@ def build_problem(path: Path, meta: dict, write: bool = True) -> dict:
         if "error" in r:
             fail(pid, f"정답 풀이가 숨은 테스트에서 에러: {r['error']}\n입력 {json.dumps(a)[:300]}")
     hidden = [{"args": a, "expected": r["got"]} for a, r in zip(args_list, computed)]
+    if _has_unsafe_int(examples) or _has_unsafe_int(hidden):
+        fail(pid, "입력이나 답에 2^53 을 넘는 정수가 있음. 브라우저(JS)에서 값이 깨지므로 테스트를 줄여야 함")
 
     brute_n = 0
     if hasattr(m, "BRUTE"):
