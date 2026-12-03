@@ -149,8 +149,10 @@ body.open{overflow:hidden}
 .theme-btn{flex:none}
 /* 직접 풀기 */
 .status{font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap}
-.hidemenu{position:relative;display:inline-block}.hidemenu summary{list-style:none;cursor:pointer}.hidemenu summary::-webkit-details-marker{display:none}
-.hidemenu.on summary{border-color:var(--ok);color:var(--ok)}
+.hidemenu{position:relative;display:flex}.hidemenu summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;user-select:none}.hidemenu summary::after{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);opacity:.7}.hidemenu[open] summary{border-color:var(--accent)}.hidemenu summary::-webkit-details-marker{display:none}
+.hidemenu.on summary{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.tier.hid{background:var(--panel);color:var(--faint);border:1px solid var(--line);font-weight:700}
+.hm-pop input{width:16px;height:16px;accent-color:var(--accent);cursor:pointer;vertical-align:middle}.hm-pop table{border-collapse:collapse}
 .hm-pop{position:absolute;right:0;top:calc(100% + 6px);z-index:30;background:var(--bg,#fff);border:1px solid var(--line,#ddd);border-radius:10px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.14);white-space:nowrap;font-size:13px}
 .hm-pop th{font-weight:600;padding:2px 10px;color:var(--faint,#888)}.hm-pop td{padding:4px 10px;text-align:center}.hm-pop td:first-child{text-align:left}
 .hm-pop p{margin:8px 0 0;color:var(--faint,#888);font-size:12px;white-space:normal;max-width:220px}
@@ -291,16 +293,16 @@ pre.out{background:var(--panel);color:var(--ink)}
     <button class="btn" id="mfilter">필터</button>
     <button class="btn" id="btn-retry" title="다시 풀 문제만 보기">다시 풀 문제</button>
     <select class="btn" id="lc-win" aria-label="목록 기간" hidden><option value="1">최근 30일</option><option value="3">최근 3개월</option><option value="6">최근 6개월</option></select>
+    <select class="btn" id="sort" aria-label="정렬">
+      <option value="new">최신순</option><option value="old">오래된순</option><option value="hard">난이도 높은순</option><option value="easy">난이도 낮은순</option>
+    </select>
+    <button class="btn" id="rand" title="지금 목록에서 무작위로 한 문제 열기">무작위</button>
     <details class="hidemenu" id="lc-hide" hidden><summary class="btn">숨기기</summary>
       <div class="hm-pop"><table>
         <tr><th></th><th>난이도</th><th>알고리즘</th></tr>
         <tr><td>안 푼 문제</td><td><input type="checkbox" data-hide="nd" aria-label="안 푼 문제의 난이도 숨기기"></td><td><input type="checkbox" data-hide="nt" aria-label="안 푼 문제의 알고리즘 숨기기"></td></tr>
         <tr><td>푼 문제</td><td><input type="checkbox" data-hide="sd" aria-label="푼 문제의 난이도 숨기기"></td><td><input type="checkbox" data-hide="st" aria-label="푼 문제의 알고리즘 숨기기"></td></tr>
       </table><p>난이도를 숨기면 정답률도 함께 가립니다. 이 브라우저에 저장됩니다.</p></div></details>
-    <select class="btn" id="sort" aria-label="정렬">
-      <option value="new">최신순</option><option value="old">오래된순</option><option value="hard">난이도 높은순</option><option value="easy">난이도 낮은순</option>
-    </select>
-    <button class="btn" id="rand" title="지금 목록에서 무작위로 한 문제 열기">무작위</button>
   </div>
   <div class="meta"><span id="count"></span><span class="active" id="active"></span></div>
   <div class="list" id="list"></div>
@@ -336,7 +338,7 @@ let LC = null;   // 리트코드 목록 (비밀번호로 연 뒤에만 채워진
 // 숨기기 설정: n=안 푼 문제, s=푼 문제 / d=난이도, t=알고리즘 (localStorage lc:hide)
 let lcHideSet = (()=>{ try{ return Object.assign({nd:false,nt:false,sd:false,st:false}, JSON.parse(localStorage.getItem('lc:hide')||'{}')); }catch(_){ return {nd:false,nt:false,sd:false,st:false}; } })();
 function lcHide(id){ const k=['solved','helped'].includes(pStatus(id))?'s':'n'; return {d:!!lcHideSet[k+'d'], t:!!lcHideSet[k+'t']}; }
-const lcDiffChip=(d,hide,short)=>hide?'<span class="tier etc" title="난이도 숨김">?</span>':`<span class="tier lc${d}" title="${LC_DIFF[d]}">${short?LC_DIFF[d].slice(0,d==='M'?3:4):LC_DIFF[d]}</span>`;
+const lcDiffChip=(d,hide,short)=>hide?'<span class="tier hid" title="난이도 숨김">?</span>':`<span class="tier lc${d}" title="${LC_DIFF[d]}">${short?LC_DIFF[d].slice(0,d==='M'?3:4):LC_DIFF[d]}</span>`;
 const LC_DIFF = {E:'Easy', M:'Medium', H:'Hard'}, LC_ST = {new:'안 푼 문제', solved:'해결', helped:'도움 받음', tried:'다시 풀기'};
 const items = () => state.tab==='lc' ? (LC ? LC.entries : []) : DATA[state.tab];
 let bodies = null, shown = [];
