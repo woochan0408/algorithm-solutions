@@ -1,13 +1,14 @@
 <!-- 이 파일은 scripts/build.py 가 data/ 에서 만듭니다. 직접 고치지 마세요. -->
 
-# 알고리즘 풀이 전체 목록 (200문제)
+# 알고리즘 풀이 전체 목록 (201문제)
 
 <a href="https://woochan0408.github.io/algorithm-solutions/"><img src="https://img.shields.io/badge/%EA%B2%80%EC%83%89%20%C2%B7%20%ED%95%84%ED%84%B0-%ED%8E%98%EC%9D%B4%EC%A7%80%EC%97%90%EC%84%9C%20%EB%B3%B4%EA%B8%B0-1F6FEB?style=for-the-badge" alt="검색 · 필터 페이지에서 보기"></a> <a href="README.md"><img src="https://img.shields.io/badge/%EC%B2%98%EC%9D%8C%EC%9C%BC%EB%A1%9C-README-24292F?style=for-the-badge" alt="처음으로 README"></a>
 
 | 날&#8288;짜 | 난이도 | 문제 | 분류 | 출처 | 풀&#8288;이 | 메모 | 다시 |
 |:--:|:--:|:--|:--:|:--:|:--:|:--|:--:|
-| 2026&#8209;12&#8209;02 | <img src="assets/tier/lv2.svg" height="18" alt="Lv.2"> | [🪨 징검다리 건너기](https://velog.io/@tesabel/%EC%9E%90%EC%9E%91-%EB%AC%B8%EC%A0%9C-%EC%A7%95%EA%B2%80%EB%8B%A4%EB%A6%AC-%EA%B1%B4%EB%84%88%EA%B8%B0) | DP | 자작 | [풀&#8288;이](solutions/DP/%EC%A7%95%EA%B2%80%EB%8B%A4%EB%A6%AC%EA%B1%B4%EB%84%88%EA%B8%B0_%EC%9E%90%EC%9E%91.md) | 불가능 상태는 -inf |  |
-| 2026&#8209;12&#8209;01 | <img src="assets/tier/lv2.svg" height="18" alt="Lv.2"> | [🤖 눈 치우기 로봇](https://velog.io/@tesabel/%EC%9E%90%EC%9E%91-%EB%AC%B8%EC%A0%9C-%EB%88%88-%EC%B9%98%EC%9A%B0%EA%B8%B0-%EB%A1%9C%EB%B4%87) | 구현 | 자작 | [풀&#8288;이](solutions/Implementation/%EB%88%88%EC%B9%98%EC%9A%B0%EA%B8%B0%EB%A1%9C%EB%B4%87_%EC%9E%90%EC%9E%91.md) | nonlocal 주의 |  |
+| 2026&#8209;12&#8209;03 | <img src="assets/tier/lv3.svg" height="18" alt="Lv.3"> | [🚸 지각 직전의 횡단보도](https://woochan0408.github.io/algorithm-solutions/#solve/crosswalk) | BFS/DFS | 자작 | [풀&#8288;이](solutions/BFS_DFS/%EC%A7%80%EA%B0%81%EC%A7%81%EC%A0%84%EC%9D%98%ED%9A%A1%EB%8B%A8%EB%B3%B4%EB%8F%84_%EC%9E%90%EC%9E%91.md) | C 위에선 대기 불가 |  |
+| 2026&#8209;12&#8209;02 | <img src="assets/tier/lv2.svg" height="18" alt="Lv.2"> | [🪨 징검다리 건너기](https://woochan0408.github.io/algorithm-solutions/#solve/stepping-stones) | DP | 자작 | [풀&#8288;이](solutions/DP/%EC%A7%95%EA%B2%80%EB%8B%A4%EB%A6%AC%EA%B1%B4%EB%84%88%EA%B8%B0_%EC%9E%90%EC%9E%91.md) | 불가능 상태는 -inf |  |
+| 2026&#8209;12&#8209;01 | <img src="assets/tier/lv2.svg" height="18" alt="Lv.2"> | [🤖 눈 치우기 로봇](https://woochan0408.github.io/algorithm-solutions/#solve/snow-robot) | 구현 | 자작 | [풀&#8288;이](solutions/Implementation/%EB%88%88%EC%B9%98%EC%9A%B0%EA%B8%B0%EB%A1%9C%EB%B4%87_%EC%9E%90%EC%9E%91.md) | nonlocal 주의 |  |
 | 2026&#8209;08&#8209;07 | <img src="assets/tier/lv1.svg" height="18" alt="Lv.1"> | [🏕️ 공원](https://school.programmers.co.kr/learn/courses/30/lessons/340198?language=python3) | 구현 | 프로그래머스 | [풀&#8288;이](solutions/Implementation/%EA%B3%B5%EC%9B%90_340198.md) |  | 🔁 |
 | 2026&#8209;08&#8209;06 | <img src="assets/tier/lv1.svg" height="18" alt="Lv.1"> | [🧸 크레인 인형뽑기 게임](https://school.programmers.co.kr/learn/courses/30/lessons/64061) | 스택/큐 | 프로그래머스 | [풀&#8288;이](solutions/Stack_Queue/%ED%81%AC%EB%A0%88%EC%9D%B8%EC%9D%B8%ED%98%95%EB%BD%91%EA%B8%B0%EA%B2%8C%EC%9E%84_64061.md) | board[row][column] 순서 주의 |  |
 | 2026&#8209;08&#8209;05 | <img src="assets/tier/lv1.svg" height="18" alt="Lv.1"> | [📦 택배 상자 꺼내기](https://school.programmers.co.kr/learn/courses/30/lessons/389478?language=python3) | 구현 | 프로그래머스 | [풀&#8288;이](solutions/Implementation/%ED%83%9D%EB%B0%B0%EC%83%81%EC%9E%90%EA%BA%BC%EB%82%B4%EA%B8%B0_389478.md) | 지그재그 배치를 실제 열 좌표로 변환 | 🔁 |

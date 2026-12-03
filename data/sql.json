@@ -5,7 +5,7 @@
    "NULL 처리"
   ],
   "title": "UFO 목격 신고 집계",
-  "url": "https://velog.io/@tesabel/SQL-자작문제-UFO-목격-신고-집계",
+  "url": "https://woochan0408.github.io/algorithm-solutions/#solve/sql-ufo",
   "source": "자작",
   "file": "SQL/solves/자작문제_UFO목격신고집계.md",
   "date": "2026-03-06",
@@ -20,7 +20,7 @@
    "NULL 처리"
   ],
   "title": "배틀 래퍼 디스전 - 관대화 지수",
-  "url": "https://velog.io/@tesabel/SQL-자작문제-배틀-래퍼-디스전",
+  "url": "https://woochan0408.github.io/algorithm-solutions/#solve/sql-battle-rapper",
   "source": "자작",
   "file": "SQL/solves/자체제작_배틀래퍼디스전.md",
   "date": "2026-03-06",
@@ -35,7 +35,7 @@
    "JOIN"
   ],
   "title": "아이돌 서바이벌 — 관대화 지수",
-  "url": "https://velog.io/@tesabel/SQL-자작문제-아이돌-서바이벌",
+  "url": "https://woochan0408.github.io/algorithm-solutions/#solve/sql-idol-survival",
   "source": "자작",
   "file": "SQL/solves/자작문제_아이돌서바이벌.md",
   "date": "2026-03-06",
@@ -50,7 +50,7 @@
    "CASE WHEN"
   ],
   "title": "소환사 협곡 KDA 스냅샷 리포트",
-  "url": "https://velog.io/@tesabel/소환사-협곡-KDA-스냅샷-리포트-문제",
+  "url": "https://woochan0408.github.io/algorithm-solutions/#solve/sql-kda",
   "source": "자작",
   "file": "SQL/solves/자작문제_KDA스냅샷리포트.md",
   "date": "2026-03-05",
@@ -65,7 +65,7 @@
    "CASE WHEN"
   ],
   "title": "SQL AI 자작문제 : 와이너리 빈티지 경매 투자 등급 분석",
-  "url": "https://velog.io/@tesabel/SQL-AI-자작문제-와이너리-빈티지-경매-투자-등급-분석-91vbwmw0",
+  "url": "https://woochan0408.github.io/algorithm-solutions/#solve/sql-winery",
   "source": "자작",
   "file": "SQL/solves/Velog_와이너리경매투자등급.md",
   "date": "2026-03-05",

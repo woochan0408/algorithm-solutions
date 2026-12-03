@@ -1,5 +1,21 @@
 [
  {
+  "category": "BFS_DFS",
+  "tier": {
+   "kind": "prog",
+   "level": 3
+  },
+  "emoji": "🚸",
+  "title": "지각 직전의 횡단보도",
+  "url": "https://woochan0408.github.io/algorithm-solutions/#solve/crosswalk",
+  "source": "자작",
+  "file": "solutions/BFS_DFS/지각직전의횡단보도_자작.md",
+  "date": "2026-12-03",
+  "comment": "C 위에선 대기 불가",
+  "retry": false,
+  "practice": "crosswalk"
+ },
+ {
   "category": "DP",
   "tier": {
    "kind": "prog",
@@ -7,7 +23,7 @@
   },
   "emoji": "🪨",
   "title": "징검다리 건너기",
-  "url": "https://velog.io/@tesabel/%EC%9E%90%EC%9E%91-%EB%AC%B8%EC%A0%9C-%EC%A7%95%EA%B2%80%EB%8B%A4%EB%A6%AC-%EA%B1%B4%EB%84%88%EA%B8%B0",
+  "url": "https://woochan0408.github.io/algorithm-solutions/#solve/stepping-stones",
   "source": "자작",
   "file": "solutions/DP/징검다리건너기_자작.md",
   "date": "2026-12-02",
@@ -23,7 +39,7 @@
   },
   "emoji": "🤖",
   "title": "눈 치우기 로봇",
-  "url": "https://velog.io/@tesabel/%EC%9E%90%EC%9E%91-%EB%AC%B8%EC%A0%9C-%EB%88%88-%EC%B9%98%EC%9A%B0%EA%B8%B0-%EB%A1%9C%EB%B4%87",
+  "url": "https://woochan0408.github.io/algorithm-solutions/#solve/snow-robot",
   "source": "자작",
   "file": "solutions/Implementation/눈치우기로봇_자작.md",
   "date": "2026-12-01",
