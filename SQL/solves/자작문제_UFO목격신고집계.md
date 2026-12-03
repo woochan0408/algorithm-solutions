@@ -4,7 +4,7 @@
 > 각 UFO별로 목격 신고한 시민 수(중복 제거)와 사진 첨부된 신고 건수를 구하는 문제
 
 ### 문제링크
-https://velog.io/@tesabel/SQL-자작문제-UFO-목격-신고-집계
+https://woochan0408.github.io/algorithm-solutions/#solve/sql-ufo
 
 ## 느낀점
 >

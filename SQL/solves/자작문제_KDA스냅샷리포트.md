@@ -4,7 +4,7 @@
 > 소환사별 최근 5경기를 필터링하고, 솔로/듀오 유형별 평균 KDA와 전체 평균 KDA를 구한 뒤 KDA 기준 랭킹을 매기는 문제
 
 #### 문제링크
-https://velog.io/@tesabel/소환사-협곡-KDA-스냅샷-리포트-문제
+https://woochan0408.github.io/algorithm-solutions/#solve/sql-kda
 
 ## 느낀점
 >

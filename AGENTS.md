@@ -64,6 +64,16 @@ python3 scripts/add.py --file solutions/DP/문제이름_1234.md --title "문제 
 - 자작 문제의 풀이 글을 등록할 때는 `--practice <id>`를 붙이거나, 등록 뒤 `data/problems.json`의 해당 항목에 `"practice": "<id>"`를 넣는다. 그래야 풀이와 문제가 한 줄로 묶인다.
 - 풀이 시간·제출 기록은 브라우저(localStorage `cp:v1`)에만 저장된다. 저장소에는 올라가지 않는다.
 
+### 자작 문제를 풀고 정리하는 순서
+
+1. **벨로그에 풀이 글 하나만 발행한다.** 문제 설명 글은 따로 올리지 않는다.
+   - 제목: `자작 문제 <이모지> <문제 이름> 파이썬`
+   - 본문 첫 줄: `> 문제: [자작 문제 <이모지> <문제 이름>](https://woochan0408.github.io/algorithm-solutions/#solve/<id>)` — 문제 링크는 연습 페이지다.
+   - 본문은 `solutions/prompt.md`의 문제 리뷰 포맷(제목 줄 제외). Chrome(`--chrome`)으로 velog.io/write에서 작성·발행한다.
+2. 같은 내용으로 저장소 풀이 md(`solutions/<분류>/<문제이름>_자작.md`)를 만들고 `scripts/add.py ... --source 자작 --practice <id> --url <연습 페이지 링크>`로 등록한 뒤 `scripts/build.py`를 실행한다.
+3. **커밋하지 않고 기다린다.** 사용자가 벨로그에서 느낀점이나 다른 부분을 다듬은 뒤 알려 주면, 벨로그 글을 다시 읽어 저장소 md에 반영한다.
+4. 반영 후 커밋·푸시까지 한다. 문제를 풀 때마다 커밋이 하나씩 남아야 한다(GitHub 잔디).
+
 ### 자작 SQL 문제
 
 - 문제 글(벨로그에 올린 것과 같은 형식의 Markdown)을 `practice/sql/<이름>.md`로 넣고 `practice/sql/index.json`에 `id`(반드시 `sql-`로 시작)·`title`·`emoji`·`src`·`date`·`url`을 한 줄 추가한다.

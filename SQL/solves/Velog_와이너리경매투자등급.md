@@ -3,7 +3,7 @@
 ## 문제 요약
 > 와인별 역대 최고 낙찰가와 최근 낙찰가의 비율로 투자 등급을 분류하고, PRIME 등급 와인을 2개 이상 보유한 와이너리의 모든 와인을 와이너리 내 순위와 함께 출력하라.
 #### 문제링크
-https://velog.io/@tesabel/SQL-AI-자작문제-와이너리-빈티지-경매-투자-등급-분석-91vbwmw0
+https://woochan0408.github.io/algorithm-solutions/#solve/sql-winery
 
 ## 느낀점
 >

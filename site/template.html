@@ -395,7 +395,7 @@ async function openEntry(id, push){
   state.cur=id;
   $('dt').innerHTML=(e.emoji?esc(e.emoji)+' ':'')+esc(e.title);
   $('dm').innerHTML=(e.kind==='algo'?tierChip(e)+`<span class="tag">${esc(e.cat)}</span>`:e.keywords.map(k=>`<span class="tag">${esc(k)}</span>`).join(''))+`<span>${esc(e.source)}${e.num?' '+esc(e.num):''}</span><span>·</span><span>${e.date}</span>`+(e.retry?'<span class="tag re">다시 풀 문제</span>':'');
-  $('dl').innerHTML=(e.practice?`<a class="go" href="#solve/${e.practice}">여기서 풀기</a>`:'')+(e.url?`<a href="${esc(e.url)}" target="_blank" rel="noopener">${e.practice?'문제 글':'문제 풀러 가기'} ↗</a>`:'')+(e.file?`<a href="${DATA.blob+encodeURI(e.file)}" target="_blank" rel="noopener">GitHub에서 보기 ↗</a>`:'');
+  $('dl').innerHTML=(e.practice?`<a class="go" href="#solve/${e.practice}">여기서 풀기</a>`:'')+(e.url&&!e.url.includes('#solve/')?`<a href="${esc(e.url)}" target="_blank" rel="noopener">${e.practice?'문제 글':'문제 풀러 가기'} ↗</a>`:'')+(e.file?`<a href="${DATA.blob+encodeURI(e.file)}" target="_blank" rel="noopener">GitHub에서 보기 ↗</a>`:'');
   $('dn').hidden=!e.comment; $('dn').textContent=e.comment?'메모: '+e.comment:'';
   const i=shown.findIndex(x=>x.id===id);
   $('prev').disabled=i<=0; $('next').disabled=i<0||i>=shown.length-1;
