@@ -5,7 +5,7 @@
 // 결과 파일 = IV(12바이트) + 암호문 + 인증 태그(16바이트). 브라우저의 WebCrypto 로 그대로 푼다.
 // IV 는 내용에서 만들어 내므로(HMAC), 내용이 같으면 결과 파일도 같다. 고치지 않은 문제는 git 에 변경으로 잡히지 않는다.
 import { createCipheriv, createHmac, pbkdf2Sync, randomBytes } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 
@@ -35,13 +35,17 @@ function put(path, buf) {
 }
 
 let changed = 0;
-changed += put(keyPath, Buffer.from(JSON.stringify({ salt: salt.toString("base64"), iter: ITER, check: seal(Buffer.from(CHECK)).toString("base64") }) + "\n"));
+const keyChanged = put(keyPath, Buffer.from(JSON.stringify({ salt: salt.toString("base64"), iter: ITER, check: seal(Buffer.from(CHECK)).toString("base64") }) + "\n"));
+changed += keyChanged;
 changed += put(join(outDir, "index.bin"), seal(gzipSync(readFileSync(join(plainDir, "index.json")), { level: 9 })));
 const want = new Set();
 for (const f of readdirSync(join(plainDir, "p"))) {
   if (!f.endsWith(".json")) continue;
   const name = f.replace(/\.json$/, ".bin");
   want.add(name);
+  // 키가 그대로이고 평문이 결과 파일보다 오래됐으면 그대로다. 큰 문제를 매번 다시 압축하지 않는다 (전체는 수 분이 걸린다).
+  const src = join(plainDir, "p", f), dst = join(outDir, "p", name);
+  if (!keyChanged && existsSync(dst) && statSync(dst).mtimeMs >= statSync(src).mtimeMs) continue;
   changed += put(join(outDir, "p", name), seal(gzipSync(readFileSync(join(plainDir, "p", f)), { level: 9 })));
 }
 for (const f of readdirSync(join(outDir, "p"))) if (!want.has(f)) { rmSync(join(outDir, "p", f)); changed++; }
