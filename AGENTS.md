@@ -8,6 +8,8 @@
 - `scripts/build.py` — 목록 검사, `README.md` · `LIST.md` · `SQL/README.md` 생성, 찾아보기 페이지(`_site/`) 생성
 - `site/template.html` — 찾아보기 페이지 화면
 - `practice/problems/` · `practice/worker.js` — 자작 문제와 브라우저 채점기(예전 `coding-practice` 저장소의 연습장을 합친 것). 문제 파일은 `practice/tools/build_problems.py`가 만든다.
+- `practice/harness.py` — 파이썬 채점 하니스. 브라우저 채점기와 `scripts/lc_build.py`가 같은 파일을 쓴다.
+- `practice/lc/` — 리트코드 연습 문제. **암호화된 파일만 있다.** 원본은 `private/lc/`(gitignore, 저장소에 올리지 않는다).
 - `README.md` · `LIST.md` · `SQL/README.md` — **자동 생성 결과물. 직접 고치지 않는다.**
 
 찾아보기 페이지: https://woochan0408.github.io/algorithm-solutions/
@@ -82,6 +84,36 @@ python3 scripts/add.py --file solutions/DP/문제이름_1234.md --title "문제 
 - 제목이 `## 기대 출력`, `## SQL 작성용 CREATE & INSERT`인 글도 읽는다. 기대 결과는 제목 바로 아래 첫 표만 쓴다.
 - 문제 글의 정렬 규칙이 두 가지로 읽혀 예시 표의 두 행 순서가 바뀌어도 정답이어야 하면 `index.json`에 `"altSwap": [[행, 행]]`(0부터 센 행 번호)을 적는다.
 - 풀이 글을 등록할 때는 `data/sql.json`의 해당 항목에 `"practice": "sql-…"`를 넣는다.
+
+## 리트코드 연습 (페이지의 "리트코드" 탭)
+
+기업별 빈도 목록의 문제를 한국어로 옮겨 페이지에서 풀고 채점한다. 개인 학습용이라 문제 글·테스트·기업 목록은 공개 저장소에 평문으로 올리지 않는다.
+
+- 원본: `private/lc/` — `lists.json`(기업별 목록), `problems/p<번호 4자리>.py`(문제 하나), `password.txt`(페이지 비밀번호). **이 폴더와 그 내용을 커밋하거나 채팅에 옮겨 적지 않는다.**
+- 빌드: `python3 scripts/lc_build.py` → 검증 후 `practice/lc/`에 암호화해 쓴다. 번호를 붙이면 그 문제만 다시 검증한다(`python3 scripts/lc_build.py 15 146`).
+- 페이지에서는 비밀번호를 한 번 입력하면 그 브라우저에 키가 저장된다. 열기 전에는 목록도 보이지 않는다.
+
+### 문제 파일 형식
+
+`ID`, `TITLE`(한국어 제목), `TOPICS`, `PARAMS`, `TEMPLATE`, `DESCRIPTION`, `EDITORIAL`, `SOLUTION`, `EXAMPLES`, `hidden(rng)`가 필수이고, `JUDGE`, `BRUTE`, `small(rng)`는 선택이다. 기존 파일(`p0001.py`, 클래스 설계는 `p0146.py`, 연결 리스트는 `p0002.py`, 제자리 수정은 `p0026.py`, 정답이 여러 개면 `p0005.py`)을 본으로 삼는다.
+
+- `DESCRIPTION`은 프로그래머스 형식(`문제 설명` · `제한사항` · `입출력 예 설명`). 입출력 예 표는 페이지가 `EXAMPLES`로 만든다. 번역은 직역하지 않고 자연스러운 한국어로 쓰되, 제약 조건과 예시는 원문과 같아야 한다.
+- `EXAMPLES`는 리트코드 문제에 적힌 예시와 답 그대로 넣는다. 빌드가 정답 풀이로 이 예시를 다시 풀어 번역·풀이가 원문과 어긋나지 않았는지 확인한다.
+- `BRUTE`(뻔하지만 느린 풀이)와 `small(rng)`(작은 무작위 입력)을 함께 써서 정답 풀이와 대조한다. 특별한 이유가 없으면 항상 넣는다.
+- `hidden(rng)`에는 경계값, 흔한 오답을 잡는 입력, 제한사항의 최대 크기 입력을 넣는다. 느린 풀이가 통과하지 못해야 하는 문제는 최대 크기 입력으로 걸러낸다.
+- `EDITORIAL`은 직접 쓴 한국어 해설(핵심 아이디어 · 풀이 순서 · 복잡도). 리트코드 공식 해설을 옮겨 적지 않는다.
+- 채점 방식(`JUDGE`)은 `practice/harness.py` 머리말에 있다: 순서 무관 비교, 실수 오차, 검사 함수, 제자리 수정, 클래스 설계, `ListNode`·`TreeNode` 변환.
+- 브라우저의 파이썬은 서너 배 느리고 제출 전체 제한이 30초다. 빌드 출력의 걸린 시간이 4초를 넘으면 테스트를 줄인다.
+
+### 문제를 추가하는 순서
+
+1. 사용자가 로그인해 둔 Chrome에서 문제 페이지를 열어 본문을 읽는다(기업별 목록과 일부 문제는 프리미엄 전용이라 로그인이 필요하다). 리트코드 API를 직접 호출하지 않는다.
+2. `private/lc/lists.json`에서 여러 기업에 겹치는 순(4곳 → 3곳 → 2곳 → 1곳), 같은 겹침이면 빈도 순위가 높은 순으로 고른다. SQL·JS·Shell 문제는 `scripts/lc_build.py`의 `OTHER`에 있고 만들지 않는다.
+3. 문제 파일을 쓰고 `python3 scripts/lc_build.py`를 실행한다. 모든 문제가 오류 없이 끝나야 한다.
+4. `python3 scripts/build.py --site` 후 `_site`를 로컬 서버로 띄워 브라우저에서 정답 풀이를 제출해 본다.
+5. 커밋에는 `practice/lc/`와 도구·화면 변경만 들어간다. `git status --short`에 `private/`가 보이면 안 된다.
+
+기업 목록을 갱신할 때는 Chrome에서 목록을 다시 읽어 `lists.json`을 바꾸고 `fetched` 날짜를 고친다. 목록에서 빠진 문제도 이미 만든 것은 지우지 않는다.
 
 ## 새 분류를 추가할 때
 

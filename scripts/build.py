@@ -366,8 +366,12 @@ def build_site(problems, sql, out: Path):
                         "tierGroup": tier_group(tier), "emoji": "", "title": x["title"], "url": None, "source": "자작",
                         "file": None, "date": "", "comment": "", "retry": False, "num": ""})
     shutil.copytree(ROOT / "practice/problems", out / "problems")
-    for f in ("worker.js", "sqlworker.js", "sqlcompat.js"):
+    for f in ("worker.js", "harness.py", "sqlworker.js", "sqlcompat.js"):
         shutil.copy(ROOT / "practice" / f, out / f)
+    # 리트코드 연습: 암호화된 파일만 올라간다 (원본은 private/lc, scripts/lc_build.py 가 만든다)
+    has_lc = (ROOT / "practice/lc/key.json").exists()
+    if has_lc:
+        shutil.copytree(ROOT / "practice/lc", out / "lc")
 
     # 자작 SQL 문제: practice/sql/<이름>.md (벨로그 글과 같은 형식) → 문제 설명·표 만들기 코드·기대 결과
     sidx = json.loads((ROOT / "practice/sql/index.json").read_text(encoding="utf-8"))
@@ -425,6 +429,7 @@ def build_site(problems, sql, out: Path):
         "blob": BLOB,
         "repo": f"https://github.com/{REPO}",
         "boj": BOJ_HANDLE,
+        "lc": has_lc,
     }
     (out / "search.json").write_text(json.dumps(search, ensure_ascii=False), encoding="utf-8")
     tpl = (ROOT / "site/template.html").read_text(encoding="utf-8")

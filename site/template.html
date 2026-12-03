@@ -33,9 +33,9 @@ aside{border-right:1px solid var(--line);padding:22px 16px 40px;position:sticky;
 .brand{font-size:17px;font-weight:800;letter-spacing:-.01em;margin:0 6px 2px}
 .brand small{display:block;font-size:12.5px;font-weight:500;color:var(--sub);margin-top:2px}
 .tabs{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px;margin:16px 0 4px}
-.tabs button{flex:1;border:0;background:none;border-radius:7px;padding:7px 0;font-weight:700;font-size:14px;color:var(--sub);cursor:pointer}
+.tabs button{flex:1;border:0;background:none;border-radius:7px;padding:6px 0 5px;font-weight:700;font-size:13.5px;white-space:nowrap;color:var(--sub);cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.3}
 .tabs button.on{background:var(--bg);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
-.tabs .c{font-weight:500;color:var(--faint);margin-left:4px;font-variant-numeric:tabular-nums}
+.tabs .c{font-weight:500;color:var(--faint);font-size:11.5px;font-variant-numeric:tabular-nums;min-height:15px}
 .fg{margin-top:20px}
 .fg h4{margin:0 6px 6px;font-size:12px;font-weight:700;color:var(--faint);letter-spacing:.04em;display:flex;justify-content:space-between}
 .fg h4 button{border:0;background:none;color:var(--accent);font-size:12px;cursor:pointer;padding:0;font-weight:500;letter-spacing:0}
@@ -88,6 +88,20 @@ select.btn{padding-right:8px}
 .tier.lv{background:#6e7781}
 .tier.lv1{background:#2f8fd8}.tier.lv2{background:#2f9e55}.tier.lv3{background:#e2703a}.tier.lv4{background:#d6423a}.tier.lv5{background:#9b4fd0}
 .tier.etc{background:none;color:var(--sub);border:1px dashed var(--faint);font-weight:600}
+/* 리트코드 */
+.tier.lcE{background:#1f9d8f}.tier.lcM{background:#d98c00}.tier.lcH{background:#d6423a}
+.r .c-co{width:172px;gap:4px;justify-content:flex-start}
+.cs{display:inline-flex;align-items:baseline;justify-content:center;gap:2px;width:40px;height:22px;line-height:20px;border:1px solid var(--line);border-radius:6px;font-size:12px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.cs small{font-weight:500;color:var(--sub);font-size:11px}
+.cs.off{border-color:transparent;color:transparent}
+.r .c-ac{width:64px;justify-content:flex-end;color:var(--faint);font-variant-numeric:tabular-nums}
+.lock{max-width:400px;margin:70px auto;display:grid;gap:10px;text-align:center}
+.lock b{font-size:18px}.lock p{margin:0;color:var(--sub);font-size:13.5px}
+.lock input{height:42px;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:0 14px;text-align:center}
+.lock input:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.lock .btn{background:var(--accent);border-color:var(--accent);color:#fff}
+.lock .bad{color:var(--bad)}
+.desc .en{color:var(--sub);font-size:13.5px;margin-top:-8px}
 .kws{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
 .empty{padding:60px 0;text-align:center;color:var(--sub)}
 mark{background:var(--mark);color:inherit;border-radius:2px;padding:0 1px}
@@ -150,6 +164,7 @@ body.solving{overflow:hidden}
 .stop .grow{flex:1}
 .ib{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:inherit;white-space:nowrap}
 a.ib:hover{text-decoration:none}
+.ib[hidden]{display:none}
 .ib.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 .ib.primary:hover{color:#fff;opacity:.9}
 .ib[aria-pressed=true]{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
@@ -249,7 +264,7 @@ pre.out{background:var(--panel);color:var(--ink)}
   .row .r{grid-column:2;flex-wrap:wrap}
   .row.sql{grid-template-columns:minmax(0,1fr)}.row.sql .r{grid-column:1}
   .date{width:auto;text-align:left}
-  .r .c{width:auto}.r .c:empty{display:none}
+  .r .c{width:auto}.r .c:empty{display:none}.cs.off{display:none}
   .stat{min-width:calc(50% - 5px)}
   .dh{padding:14px 16px 12px}.db{padding:6px 16px 80px}
   .side-links{display:none}
@@ -281,7 +296,7 @@ pre.out{background:var(--panel);color:var(--ink)}
 </div></main>
 </div>
 <section id="solve" aria-label="문제 풀기" hidden>
-  <header class="stop"><a class="ib" href="#">← 목록</a><b id="s-title"></b><span class="py" id="py" data-state="loading"></span><span class="grow"></span><button class="ib" id="s-sol" type="button" hidden>내 풀이 보기</button><button class="ib theme-btn" type="button"></button></header>
+  <header class="stop"><a class="ib" href="#">← 목록</a><b id="s-title"></b><span class="py" id="py" data-state="loading"></span><span class="grow"></span><a class="ib" id="s-ext" target="_blank" rel="noopener" hidden>리트코드에서 열기 ↗</a><button class="ib" id="s-edit" type="button" hidden>해설</button><button class="ib" id="s-sol" type="button" hidden>내 풀이 보기</button><button class="ib theme-btn" type="button"></button></header>
   <div class="sgrid"><article class="desc" id="s-desc"></article><section class="work" id="s-work"></section></div>
 </section>
 <div id="shade"></div>
@@ -304,7 +319,10 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const TIER_ORDER = ['Bronze','Silver','Gold','Platinum','Diamond','Ruby','Lv.1','Lv.2','Lv.3','Lv.4','Lv.5','기타'];
 const TIER_KO = {Bronze:'브론즈',Silver:'실버',Gold:'골드',Platinum:'플래티넘',Diamond:'다이아',Ruby:'루비'};
-const state = {solving:null, tab:'algo', q:'', retry:false, sort:'new', f:{cat:new Set(), tier:new Set(), source:new Set(), kw:new Set()}, limit:80, cur:null};
+const state = {solving:null, tab:'algo', q:'', retry:false, sort:'new', lcSort:'ov', f:{cat:new Set(), tier:new Set(), source:new Set(), kw:new Set(), co:new Set(), ov:new Set(), diff:new Set(), st:new Set(), where:new Set(), topic:new Set()}, limit:80, cur:null};
+let LC = null;   // 리트코드 목록 (비밀번호로 연 뒤에만 채워진다)
+const LC_DIFF = {E:'Easy', M:'Medium', H:'Hard'}, LC_ST = {new:'안 푼 문제', solved:'해결', helped:'도움 받음', tried:'다시 풀기'};
+const items = () => state.tab==='lc' ? (LC ? LC.entries : []) : DATA[state.tab];
 let bodies = null, shown = [];
 
 // 난이도 정렬용 점수: 백준 레벨 그대로, 프로그래머스는 대략 맞춘 값
@@ -315,12 +333,19 @@ function tierChip(e){
   return `<span class="tier ${cls}" title="${esc(TIER_KO[g]||g)}">${esc(e.tierText)}</span>`;
 }
 function groups(){
+  if(state.tab==='lc') return [
+    ['co','기업',e=>e.coNames,LC?Object.values(LC.companies):[]],
+    ['ov','겹침',e=>[e.overlap+'곳'],['4곳','3곳','2곳','1곳']],
+    ['diff','난이도',e=>[LC_DIFF[e.d]],['Easy','Medium','Hard']],
+    ['st','상태',e=>[LC_ST[pStatus(e.id)]],Object.values(LC_ST)],
+    ['where','푸는 곳',e=>[e.where],null],
+    ['topic','주제',e=>e.keywords,null]];
   return state.tab==='algo'
     ? [['cat','분류',e=>[e.cat],DATA.categories],['tier','난이도',e=>[e.tierGroup],TIER_ORDER],['source','출처',e=>[e.source],null]]
     : [['kw','키워드',e=>e.keywords,null],['source','출처',e=>[e.source],null]];
 }
 function match(e, skip){
-  if(state.retry && !e.retry) return false;
+  if(state.retry && state.tab!=='lc' && !e.retry) return false;
   for(const [key,,get] of groups()){
     if(key===skip) continue;
     const sel=state.f[key]; if(!sel.size) continue;
@@ -342,9 +367,17 @@ function hi(text){
   return h.replace(re,'<mark>$1</mark>');
 }
 function render(){
-  const all=DATA[state.tab];
+  const all=items(), lc=state.tab==='lc';
   // 탭
-  $('tabs').innerHTML=[['algo','알고리즘'],['sql','SQL']].map(([k,l])=>`<button data-tab="${k}" class="${state.tab===k?'on':''}">${l}<span class="c">${DATA[k].length}</span></button>`).join('');
+  $('tabs').innerHTML=[['algo','알고리즘'],['sql','SQL']].concat(DATA.lc?[['lc','리트코드']]:[]).map(([k,l])=>`<button data-tab="${k}" class="${state.tab===k?'on':''}">${l}<span class="c">${k==='lc'?(LC?LC.entries.length:''):DATA[k].length}</span></button>`).join('');
+  lc ? lcStats() : stats();
+  $('btn-retry').hidden=lc;
+  const sortSel=$('sort'), wantSort=lc?'lc':'base';
+  if(sortSel.dataset.kind!==wantSort){ sortSel.dataset.kind=wantSort;
+    sortSel.innerHTML=(lc?[['ov','여러 기업에 나온 순'],['freq','빈도 높은 순'],['easy','난이도 낮은순'],['hard','난이도 높은순'],['num','번호순']]:[['new','최신순'],['old','오래된순'],['hard','난이도 높은순'],['easy','난이도 낮은순']]).map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
+    sortSel.value=lc?state.lcSort:state.sort; }
+  if(lc&&!LC){ $('filters').innerHTML=''; $('count').textContent=''; $('active').innerHTML=''; $('more').hidden=true; shown=[];
+    $('list').innerHTML=lcBusy?'<div class="empty">여는 중…</div>':`<form class="lock" id="lc-lock"><b>리트코드 연습</b><p>비밀번호를 한 번 입력하면 이 브라우저에 저장되어, 다음부터는 바로 열립니다.</p><input type="password" id="lc-pw" autocomplete="current-password" placeholder="비밀번호"><button class="btn" type="submit">열기</button><p id="lc-msg"></p></form>`; return; }
   // 필터 (다른 필터를 적용한 뒤 남는 수를 보여 준다)
   $('filters').innerHTML=groups().map(([key,label,get,order])=>{
     const base=all.filter(e=>match(e,key)); const cnt={};
@@ -360,7 +393,7 @@ function render(){
   shown=all.filter(e=>match(e));
   const s=state.sort;
   const dk=e=>e.date||'9999';
-  shown.sort((a,b)=> s==='new' ? dk(b).localeCompare(dk(a)) : s==='old' ? dk(a).localeCompare(dk(b)) : s==='hard' ? score(b)-score(a)||b.date.localeCompare(a.date) : score(a)-score(b)||b.date.localeCompare(a.date));
+  if(lc) shown.sort(lcCmp()); else shown.sort((a,b)=> s==='new' ? dk(b).localeCompare(dk(a)) : s==='old' ? dk(a).localeCompare(dk(b)) : s==='hard' ? score(b)-score(a)||b.date.localeCompare(a.date) : score(a)-score(b)||b.date.localeCompare(a.date));
   $('count').textContent=`${shown.length}문제`+(shown.length!==all.length?` / 전체 ${all.length}`:'');
   const act=[]; if(state.retry) act.push(['retry','','다시 풀 문제']);
   groups().forEach(([key])=>state.f[key].forEach(v=>act.push([key,v,TIER_KO[v]||v])));
@@ -368,6 +401,7 @@ function render(){
   $('active').innerHTML=act.map(([k,v,l])=>`<button class="pill" data-rm="${k}" data-v="${esc(v)}">${esc(l)} ✕</button>`).join('')+(act.length>1?'<button class="pill" data-rm="all">모두 지우기</button>':'');
   $('btn-retry').classList.toggle('on',state.retry);
   const rows=shown.slice(0,state.limit).map(e=>{
+    if(lc) return lcRow(e);
     const sub = e.comment ? `<div class="sub">${hi(e.comment)}</div>` : '';
     const kws = e.kind==='sql' ? `<div class="kws">${e.keywords.map(k=>`<span class="tag">${esc(k)}</span>`).join('')}</div>` : '';
     const left = e.kind==='algo' ? `<div>${tierChip(e)}</div>` : '';
@@ -408,7 +442,7 @@ async function openEntry(id, push){
   try{ const r=await fetch('p/'+e.slug+'.html'); if(!r.ok) throw 0; const h=await r.text(); if(state.cur===id) body.innerHTML=h; }
   catch(_){ if(state.cur===id) body.innerHTML='<p class="empty">풀이를 불러오지 못했습니다. GitHub에서 보기를 눌러 주세요.</p>'; }
 }
-function closeEntry(){ state.cur=null; document.body.classList.remove('open'); if(!state.solving) history.replaceState(null,'',location.pathname+location.search+(state.tab==='sql'?'#sql':'')); document.querySelectorAll('.row.cur').forEach(r=>r.classList.remove('cur')); }
+function closeEntry(){ state.cur=null; document.body.classList.remove('open'); if(!state.solving) history.replaceState(null,'',location.pathname+location.search+(state.tab==='algo'?'':'#'+state.tab)); document.querySelectorAll('.row.cur').forEach(r=>r.classList.remove('cur')); }
 function step(d){ const i=shown.findIndex(x=>x.id===state.cur); const n=shown[i+d]; if(n){ if(i+d>=state.limit){state.limit+=80;render();} openEntry(n.id); const el=document.querySelector(`.row[data-id="${n.id}"]`); if(el) el.scrollIntoView({block:'nearest'}); } }
 function setTab(t){ if(state.tab===t) return; state.tab=t; state.limit=80; Object.values(state.f).forEach(s=>s.clear()); }
 function route(){
@@ -417,6 +451,7 @@ function route(){
   if(sm){ openSolve(sm[1]); return; }
   closeSolve();
   if(h==='sql'){ setTab('sql'); render(); return; }
+  if(h==='lc'&&DATA.lc){ setTab('lc'); const pr=lcLoad(); render(); pr.then(ok=>state.tab==='lc'&&render()); return; }
   if(h==='retry'){ state.retry=true; render(); return; }
   const m=h.match(/^([as])\/(.+)$/);
   if(m){ setTab(m[1]==='s'?'sql':'algo'); render(); openEntry(m[2],false); return; }
@@ -425,20 +460,20 @@ function route(){
 // 이벤트
 document.addEventListener('click',ev=>{
   const t=ev.target.closest('[data-tab],[data-f],[data-clear],[data-rm],.row'); if(!t) return;
-  if(t.dataset.tab){ setTab(t.dataset.tab); history.replaceState(null,'',t.dataset.tab==='sql'?'#sql':location.pathname); render(); }
+  if(t.dataset.tab){ setTab(t.dataset.tab); history.replaceState(null,'',t.dataset.tab==='algo'?location.pathname:'#'+t.dataset.tab); const pr=t.dataset.tab==='lc'?lcLoad():null; render(); if(pr) pr.then(ok=>state.tab==='lc'&&render()); }
   else if(t.dataset.f){ const s=state.f[t.dataset.f], v=t.dataset.v; s.has(v)?s.delete(v):s.add(v); state.limit=80; render(); }
   else if(t.dataset.clear){ state.f[t.dataset.clear].clear(); render(); }
   else if(t.dataset.rm){ const k=t.dataset.rm;
     if(k==='all'){ Object.values(state.f).forEach(s=>s.clear()); state.retry=false; state.q=''; $('q').value=''; }
     else if(k==='retry') state.retry=false; else if(k==='q'){ state.q=''; $('q').value=''; } else state.f[k].delete(t.dataset.v);
     render(); }
-  else if(t.classList.contains('row')){ if(ev.metaKey||ev.ctrlKey||t.getAttribute('href').startsWith('#solve/')) return; ev.preventDefault(); openEntry(t.dataset.id); }
+  else if(t.classList.contains('row')){ if(ev.metaKey||ev.ctrlKey||t.dataset.lc||t.getAttribute('href').startsWith('#solve/')) return; ev.preventDefault(); openEntry(t.dataset.id); }
 });
 $('q').addEventListener('input',e=>{ state.q=e.target.value.trim(); state.limit=80; render(); });
 $('q').addEventListener('focus',loadBodies,{once:true});
 $('btn-retry').onclick=()=>{ state.retry=!state.retry; state.limit=80; render(); };
-$('sort').onchange=e=>{ state.sort=e.target.value; render(); };
-$('rand').onclick=()=>{ if(shown.length){ const e=shown[Math.floor(Math.random()*shown.length)]; if(e.todo){ location.hash='#solve/'+e.practice; return; } const i=shown.indexOf(e); if(i>=state.limit){state.limit=i+1;render();} openEntry(e.id); } };
+$('sort').onchange=e=>{ if(state.tab==='lc') state.lcSort=e.target.value; else state.sort=e.target.value; render(); };
+$('rand').onclick=()=>{ if(state.tab==='lc'){ const pool=shown.filter(e=>e.ready); if(pool.length) location.hash='#solve/'+pool[Math.floor(Math.random()*pool.length)].id; return; } if(shown.length){ const e=shown[Math.floor(Math.random()*shown.length)]; if(e.todo){ location.hash='#solve/'+e.practice; return; } const i=shown.indexOf(e); if(i>=state.limit){state.limit=i+1;render();} openEntry(e.id); } };
 $('more').onclick=()=>{ state.limit+=80; render(); };
 $('mfilter').onclick=()=>$('aside').classList.toggle('show');
 $('close').onclick=closeEntry; $('shade').onclick=closeEntry; $('prev').onclick=()=>step(-1); $('next').onclick=()=>step(1);
@@ -481,16 +516,76 @@ function startWorker(){ workerReady=false; setPy('loading','파이썬 준비 중
     if(msg.type==='ready'){ workerReady=true; if(!pending) setPy('ready','파이썬 준비됨'); }
     if(msg.type==='result'&&pending&&pending.id===msg.id){ clearTimeout(pending.timer); const p=pending; pending=null; setPy('ready','파이썬 준비됨'); p.resolve(msg.data); } };
   worker.onerror=()=>setPy('loading','파이썬을 불러오지 못했습니다. 새로고침해 주세요.'); }
-function runPython(code,cases,ms){ return new Promise(resolve=>{ const id=++seq;
+function runPython(code,cases,ms,judge){ return new Promise(resolve=>{ const id=++seq;
   const timer=setTimeout(()=>{ if(!pending||pending.id!==id) return; pending=null; worker.terminate(); startWorker(); resolve({timeout:true}); }, ms+(workerReady?0:20000));
-  pending={id,resolve,timer}; setPy('running','실행 중…'); worker.postMessage({id,code,cases}); }); }
+  pending={id,resolve,timer}; setPy('running','실행 중…'); worker.postMessage({id,code,cases,judge}); }); }
 const CM='https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/'; let cmReady=null;
 function loadCM(){ if(cmReady) return cmReady;
   const css=document.createElement('link'); css.rel='stylesheet'; css.href=CM+'codemirror.min.css'; document.head.insertBefore(css,document.querySelector('style'));
   const add=src=>new Promise((ok,no)=>{ const s=document.createElement('script'); s.src=CM+src; s.onload=ok; s.onerror=no; document.head.appendChild(s); });
   cmReady=add('codemirror.min.js').then(()=>Promise.all(['mode/python/python.min.js','addon/edit/matchbrackets.min.js','addon/edit/closebrackets.min.js','mode/sql/sql.min.js','addon/selection/active-line.min.js','addon/comment/comment.min.js'].map(add)));
   return cmReady; }
-const pcache={}; async function loadProblem(id){ if(!pcache[id]) pcache[id]=await (await fetch(`${id.startsWith('sql-')?'sqlp':'problems'}/${id}.json`)).json(); return pcache[id]; }
+const pcache={}; async function loadProblem(id){ if(!pcache[id]) pcache[id]=id.startsWith('lc-') ? await lcFetch('p/'+id.slice(3)+'.bin') : await (await fetch(`${id.startsWith('sql-')?'sqlp':'problems'}/${id}.json`)).json(); return pcache[id]; }
+
+// ---------- 리트코드 연습: 문제 글·테스트·기업 목록은 암호화된 파일로 올라가 있고, 비밀번호로 만든 키로 이 브라우저에서 푼다 ----------
+const LC_KEY='lc:key'; let lcCrypto=null, lcBusy=false;
+const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function lcOpen(bytes){ return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},lcCrypto,bytes.slice(12))); }
+async function lcFetch(path){ const r=await fetch('lc/'+path); if(!r.ok) throw new Error(path);
+  const plain=await lcOpen(new Uint8Array(await r.arrayBuffer()));
+  return JSON.parse(await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))).text()); }
+// password 가 있으면 그것으로, 없으면 이 브라우저에 저장해 둔 키로 연다
+async function lcUnlock(password){
+  let saved=null; try{ saved=localStorage.getItem(LC_KEY); }catch(_){}
+  if(password==null&&!saved) return false;
+  const meta=await (await fetch('lc/key.json')).json(); let raw;
+  if(password!=null){ const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(password.trim()),'PBKDF2',false,['deriveBits']);
+    raw=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:b64d(meta.salt),iterations:meta.iter,hash:'SHA-256'},base,256)); }
+  else raw=b64d(saved);
+  const prev=lcCrypto; lcCrypto=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+  try{ await lcOpen(b64d(meta.check)); }catch(_){ lcCrypto=prev; if(password==null){ try{ localStorage.removeItem(LC_KEY); }catch(_){} } return false; }
+  try{ localStorage.setItem(LC_KEY,btoa(String.fromCharCode(...raw))); }catch(_){}
+  return true; }
+async function lcLoad(password){ if(LC) return true; if(lcBusy) return false; lcBusy=true;
+  try{ if(!lcCrypto&&!(await lcUnlock(password))) return false;
+    const d=await lcFetch('index.bin'), names=d.companies;
+    d.entries=d.problems.map(p=>{ const cos=Object.keys(p.rank), ranks=Object.values(p.rank);
+      return {...p, id:'lc-'+p.n, kind:'lc', title:(p.ko?p.ko+' ':'')+p.en, num:String(p.n), comment:'', source:'LeetCode', date:'', keywords:p.topics||[],
+        cos, coNames:cos.map(c=>names[c]), overlap:cos.length, best:Math.min(...ranks), avg:ranks.reduce((a,b)=>a+b,0)/ranks.length,
+        where:p.ready?'여기서 풀기':(p.other?p.other+' · 리트코드에서':'리트코드에서 (준비 중)')}; });
+    LC=d; return true; }
+  catch(_){ return false; } finally{ lcBusy=false; } }
+document.addEventListener('submit',async ev=>{ if(ev.target.id!=='lc-lock') return; ev.preventDefault();
+  const pw=$('lc-pw').value; if(!pw) return; $('lc-msg').className=''; $('lc-msg').textContent='여는 중…';
+  const ok=await lcLoad(pw); render(); if(!ok){ const m=$('lc-msg'); if(m){ m.className='bad'; m.textContent='비밀번호가 맞지 않습니다.'; } } });
+function lcCmp(){ const D={E:0,M:1,H:2}, s=state.lcSort, sel=Object.keys(LC.companies).filter(c=>state.f.co.has(LC.companies[c]));
+  const freq=e=>sel.length?Math.min(...sel.map(c=>e.rank[c]||1e9)):e.best;
+  const tie=(a,b)=>b.overlap-a.overlap||a.avg-b.avg||a.n-b.n;
+  if(s==='freq') return (a,b)=>freq(a)-freq(b)||tie(a,b);
+  if(s==='easy') return (a,b)=>D[a.d]-D[b.d]||tie(a,b);
+  if(s==='hard') return (a,b)=>D[b.d]-D[a.d]||tie(a,b);
+  if(s==='num') return (a,b)=>a.n-b.n;
+  return tie; }
+const lcUrl=e=>`https://leetcode.com/problems/${e.slug}/description/`;
+function lcRow(e){
+  const slots=Object.keys(LC.companies).map(c=>e.rank[c]?`<span class="cs" title="${LC.companies[c]} 최근 ${esc(LC.window)} 빈도 ${e.rank[c]}위">${c}<small>${e.rank[c]}</small></span>`:'<span class="cs off">-</span>').join('');
+  const act=e.ready?pTag(e.id):`<span class="tag">${esc(e.other||'리트코드')} ↗</span>`;
+  return `<a class="row algo lc" href="${e.ready?'#solve/'+e.id:lcUrl(e)}" ${e.ready?'':'target="_blank" rel="noopener"'} data-id="${e.id}" data-lc="1">
+    <div><span class="tier lc${e.d}" title="${LC_DIFF[e.d]}">${LC_DIFF[e.d].slice(0,e.d==='M'?3:4)}</span></div>
+    <div><div class="t">${hi(e.ko||e.en)}<span class="num">${hi(e.num)}</span></div>${e.ko?`<div class="sub">${hi(e.en)}${e.keywords.length?' · '+e.keywords.map(esc).join(', '):''}</div>`:''}</div>
+    <div class="r"><span class="c c-act">${act}</span><span class="c c-co">${slots}</span><span class="c c-ac" title="리트코드 정답률">${e.ac}%</span></div></a>`; }
+function lcStats(){ if(!LC){ $('stats').innerHTML=''; return; }
+  const es=LC.entries, done=e=>['solved','helped'].includes(pStatus(e.id)), ready=es.filter(e=>e.ready), n=k=>es.filter(e=>e.overlap>=k);
+  const box=(b,s)=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`;
+  $('stats').innerHTML=box(es.filter(done).length+`<small style="font-size:14px;color:var(--faint);font-weight:600"> / ${es.length}</small>`,'해결')+box(ready.length,'여기서 풀 수 있는 문제')
+    +box(n(4).filter(done).length+' / '+n(4).length,'4곳 공통')+box(n(2).filter(done).length+' / '+n(2).length,'2곳 이상')+box(`<span style="font-size:17px;line-height:1.95">${esc(LC.fetched)}</span>`,`목록 기준일 · 최근 ${esc(LC.window)}`); }
+function openEditorial(p){ state.cur=null;
+  $('dt').textContent=p.title+' · 해설';
+  $('dm').innerHTML=`<span class="tier lc${p.diff}">${LC_DIFF[p.diff]}</span>`+p.topics.map(k=>`<span class="tag">${esc(k)}</span>`).join('')+`<span>LeetCode ${p.num}</span>`;
+  $('dl').innerHTML=`<a href="https://leetcode.com/problems/${p.slug}/editorial/" target="_blank" rel="noopener">리트코드 공식 해설 ↗</a><a href="https://leetcode.com/problems/${p.slug}/solutions/" target="_blank" rel="noopener">다른 사람 풀이 ↗</a>`;
+  $('dn').hidden=true; $('prev').disabled=$('next').disabled=true;
+  $('dbody').innerHTML=p.editorial+`<h3>모범 답안</h3><pre><code>${esc(p.solution)}</code></pre>`; $('dbody').parentElement.scrollTop=0;
+  document.body.classList.add('open'); }
 // SQL 채점: 브라우저 안의 SQLite 로 실행해 기대 결과와 비교한다
 let sqlWorker=null, sqlPending=null, sqlSeq=0;
 function startSqlWorker(){ sqlWorker=new Worker('sqlworker.js'); setPy('loading','SQL 준비 중…');
@@ -513,21 +608,30 @@ function armTwice(btn,label,confirmLabel,action){ let armed=false,t; btn.addEven
 let solveCleanup=null;
 function closeSolve(){ if(!state.solving) return; if(solveCleanup){ solveCleanup(); solveCleanup=null; } state.solving=null; $('solve').hidden=true; document.body.classList.remove('solving','open'); state.cur=null; document.title='Algorithm Solutions'; }
 async function openSolve(id){
-  const isSql=id.startsWith('sql-');
-  const meta=(isSql?DATA.sqlPractice:DATA.practice).find(p=>p.id===id); if(!meta){ location.hash=''; return; }
+  const isSql=id.startsWith('sql-'), isLc=id.startsWith('lc-');
+  if(isLc&&!LC&&!(await lcLoad())){ location.hash='#lc'; return; }
+  const found=isLc?LC.entries.find(e=>e.id===id&&e.ready):(isSql?DATA.sqlPractice:DATA.practice).find(p=>p.id===id); if(!found){ location.hash=isLc?'#lc':''; return; }
+  const meta=isLc?{id,title:found.ko||found.en}:found;
   if(state.solving===id) return;
-  closeSolve(); state.solving=id; setTab(isSql?'sql':'algo'); render();
+  closeSolve(); state.solving=id; if(!(isLc&&state.tab==='lc')) setTab(isLc?'lc':isSql?'sql':'algo'); render();
   document.body.classList.remove('open'); document.body.classList.add('solving'); $('solve').hidden=false;
   $('s-title').textContent=meta.title; document.title=meta.title+' · Algorithm Solutions';
   $('s-desc').innerHTML='<p class="empty">불러오는 중…</p>'; $('s-work').innerHTML='';
   const entry=(isSql?DATA.sql:DATA.algo).find(e=>e.practice===id&&e.slug); $('s-sol').hidden=!entry; $('s-sol').onclick=()=>entry&&openEntry(entry.id,false);
+  $('s-ext').hidden=!isLc; if(isLc) $('s-ext').href=lcUrl(found);
+  document.querySelector('#solve .stop a.ib').href=isLc?'#lc':isSql?'#sql':'#';
+  const oldEdit=$('s-edit'), editBtn=oldEdit.cloneNode(true); oldEdit.replaceWith(editBtn); editBtn.hidden=true; editBtn.textContent='해설';
   if(isSql){ if(!sqlWorker) startSqlWorker(); else setPy('ready','SQL 준비됨'); } else if(!worker) startWorker(); else setPy(workerReady?'ready':'loading',workerReady?'파이썬 준비됨':'파이썬 준비 중…');
   let p; try{ [p]=await Promise.all([loadProblem(id),loadCM()]); }catch(_){ if(state.solving===id) $('s-desc').innerHTML='<p class="empty">문제를 불러오지 못했습니다. 새로고침해 주세요.</p>'; return; }
   if(state.solving!==id) return;
   const r=rec(id); if(!r.timer) r.timer={elapsed:0,startedAt:0,running:false}; if(!r.submissions) r.submissions=[];
   const ioRows=isSql?'':p.examples.map(ex=>`<tr>${ex.args.map(a=>`<td>${esc(pyRepr(a))}</td>`).join('')}<td>${esc(pyRepr(ex.expected))}</td></tr>`).join('');
   const lv=(meta.level||'').replace(/\s+/g,'');
-  if(isSql) $('s-desc').innerHTML=`<div class="desc-inner sqld"><div class="p-meta"><span class="tier etc">SQL</span><span>자작 문제</span></div><h1>${esc(p.title)}</h1>${p.description}</div>`;
+  const ioTable=isSql?'':`<h3>입출력 예</h3><div style="overflow-x:auto"><table class="io-table"><tr>${p.params.map(x=>`<th>${esc(x)}</th>`).join('')}<th>result</th></tr>${ioRows}</table></div>`;
+  if(isLc){ $('s-desc').innerHTML=`<div class="desc-inner"><div class="p-meta"><span class="tier lc${p.diff}">${LC_DIFF[p.diff]}</span>${p.topics.map(k=>`<span class="tag">${esc(k)}</span>`).join('')}<span>LeetCode ${p.num}</span></div><h1>${esc(p.title)}</h1><p class="en">${esc(p.en)}</p>
+    ${p.description.includes('<h3>입출력 예 설명</h3>')?p.description.replace('<h3>입출력 예 설명</h3>',ioTable+'<h3>입출력 예 설명</h3>'):p.description+ioTable}</div>`;
+    editBtn.hidden=false; armTwice(editBtn,'해설','한 번 더 누르면 해설 열기',()=>openEditorial(p)); }
+  else if(isSql) $('s-desc').innerHTML=`<div class="desc-inner sqld"><div class="p-meta"><span class="tier etc">SQL</span><span>자작 문제</span></div><h1>${esc(p.title)}</h1>${p.description}</div>`;
   else $('s-desc').innerHTML=`<div class="desc-inner"><div class="p-meta"><span class="tier lv lv${lv.replace(/\D/g,'')}">${esc(lv)}</span><span class="tag">${esc(p.type)}</span><span>자작 문제</span></div><h1>${esc(p.title)}</h1>
     ${p.description.replace(/<h3>입출력 예 설명<\/h3>/,`<h3>입출력 예</h3><div style="overflow-x:auto"><table class="io-table"><tr>${p.params.map(x=>`<th>${esc(x)}</th>`).join('')}<th>result</th></tr>${ioRows}</table></div><h3>입출력 예 설명</h3>`)}</div>`;
   $('s-desc').scrollTop=0;
@@ -568,7 +672,7 @@ async function openSolve(id){
   function caseHtml(ex,res,i){ const ok=res.ok, inputs=p.params.map((n,k)=>`${n} = ${pyRepr(ex.args[k])}`).join('\n');
     return `<div class="case ${ok?'ok':'bad'}"><div class="case-head"><span class="${ok?'o':'x'}">${ok?'통과':'실패'} · 예제 ${i+1}</span><span class="ms">${res.ms??'-'}ms</span></div>
       <div class="kv"><span>입력</span><span class="mono">${esc(short(inputs,300))}</span><span>기대값</span><span class="mono">${esc(short(pyRepr(ex.expected)))}</span>
-      ${res.error?'':`<span>내 결과</span><span class="mono">${esc(short(typeof res.got==='string'&&res.got.startsWith('<')?res.got:pyRepr(res.got)))}</span>`}</div>
+      ${res.error?'':`<span>내 결과</span><span class="mono">${esc(short(typeof res.got==='string'&&res.got.startsWith('<')?res.got:pyRepr(res.got)))}</span>`}${res.why?`<span>이유</span><span>${esc(res.why)}</span>`:''}</div>
       ${res.error?`<pre class="err">${esc(res.error)}</pre>`:''}${res.stdout?`<pre class="out">${esc(res.stdout)}</pre>`:''}</div>`; }
   let busy=false; const setButtons=d=>['run','submit'].forEach(i=>$(i).disabled=d);
   const waitMsg=m=>`<p class="hint">${workerReady?m:'파이썬을 불러오는 중입니다. 처음 한 번만 몇 초 걸립니다…'}</p>`;
@@ -586,23 +690,24 @@ async function openSolve(id){
       r.submissions.push({at:Date.now(),code,passed:ok?1:0,total:1,elapsed:Math.round(elapsed())}); saveStore(); tick(); tabHist.textContent=`제출 기록 (${r.submissions.length})`; }
     setResult(body); }
   async function doRun(){ if(isSql) return sqlGo(false); if(busy) return; busy=true; setButtons(true); setResult(waitMsg('실행 중…'));
-    const out=await runPython(cm.getValue(),p.examples,RUN_MS); busy=false; if(state.solving!==id) return; setButtons(false);
+    const out=await runPython(cm.getValue(),p.examples,RUN_MS,p.judge); busy=false; if(state.solving!==id) return; setButtons(false);
     if(out.timeout) return setResult(`<div class="verdict bad">시간 초과</div><p>${RUN_MS/1000}초 안에 끝나지 않았습니다. 무한 루프가 없는지 확인해 보세요.</p>`);
     if(out.error) return setResult(`<div class="verdict bad">실행 에러</div><pre class="err">${esc(out.error)}</pre>${out.stdout?`<pre class="out">${esc(out.stdout)}</pre>`:''}`);
     const passed=out.results.filter(x=>x.ok).length;
     setResult(`<div class="verdict ${passed===out.results.length?'ok':'bad'}">예제 ${passed} / ${out.results.length} 통과</div>`+out.results.map((res,i)=>caseHtml(p.examples[i],res,i)).join('')); }
   async function doSubmit(){ if(isSql) return sqlGo(true); if(busy) return; busy=true; setButtons(true); setResult(waitMsg('채점 중…'));
     const code=cm.getValue(), cases=[...p.examples,...p.hidden];
-    const out=await runPython(code,cases,SUBMIT_MS); busy=false; if(state.solving!==id) return; setButtons(false);
+    const out=await runPython(code,cases,SUBMIT_MS,p.judge); busy=false; if(state.solving!==id) return; setButtons(false);
     const total=cases.length; let passed=0, body='';
     if(out.timeout) body=`<div class="verdict bad">시간 초과</div><p>전체 채점이 ${SUBMIT_MS/1000}초 안에 끝나지 않았습니다. 큰 입력에서 느린 부분이 있는지 확인해 보세요.</p>`;
     else if(out.error) body=`<div class="verdict bad">실행 에러</div><pre class="err">${esc(out.error)}</pre>`;
-    else { passed=out.results.filter(x=>x.ok).length; const exN=p.examples.length, firstBadEx=out.results.slice(0,exN).findIndex(x=>!x.ok), hiddenRes=out.results.slice(exN), firstErr=hiddenRes.find(x=>x.error);
+    else { passed=out.results.filter(x=>x.ok).length; const exN=p.examples.length, firstBadEx=out.results.slice(0,exN).findIndex(x=>!x.ok), hiddenRes=out.results.slice(exN), firstErr=hiddenRes.find(x=>x.error), firstWhy=hiddenRes.find(x=>x.why);
       body=`<div class="verdict ${passed===total?'ok':'bad'}">${passed===total?'정답입니다':'틀렸습니다'} · ${passed} / ${total}</div>`;
       if(passed===total) body+=`<p>풀이 시간 <b>${fmtClock(elapsed())}</b></p>`;
       if(firstBadEx>=0) body+=caseHtml(p.examples[firstBadEx],out.results[firstBadEx],firstBadEx);
       body+=`<div class="hidden-grid">${hiddenRes.map((x,i)=>`<span class="${x.ok?'ok':'bad'}">테스트 ${i+1} 〉 ${x.ok?'통과':(x.error?'에러':'실패')} (${x.ms}ms)</span>`).join('')}</div>`;
-      if(firstErr) body+=`<p class="hint" style="margin-top:8px">숨은 테스트 에러 메시지</p><pre class="err">${esc(firstErr.error)}</pre>`; }
+      if(firstErr) body+=`<p class="hint" style="margin-top:8px">숨은 테스트 에러 메시지</p><pre class="err">${esc(firstErr.error)}</pre>`;
+      else if(firstWhy) body+=`<p class="hint" style="margin-top:8px">숨은 테스트에서 틀린 이유: ${esc(firstWhy.why)}</p>`; }
     if(passed===total&&r.timer.running){ r.timer.elapsed=elapsed(); r.timer.running=false; }
     r.submissions.push({at:Date.now(),code,passed,total,elapsed:Math.round(elapsed())}); saveStore(); tick();
     tabHist.textContent=`제출 기록 (${r.submissions.length})`; setResult(body); }
@@ -610,7 +715,7 @@ async function openSolve(id){
   solveCleanup=()=>clearInterval(iv);
 }
 
-stats(); route();
+route();
 document.addEventListener('click',ev=>{ if(ev.target.closest('#s-retry')){ state.retry=true; render(); window.scrollTo(0,0); } });
 setTimeout(loadBodies,1500);
 </script>
