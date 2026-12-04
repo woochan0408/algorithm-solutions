@@ -156,6 +156,7 @@ body.open{overflow:hidden}
 .hm-pop{position:absolute;right:0;top:calc(100% + 6px);z-index:30;background:var(--bg,#fff);border:1px solid var(--line,#ddd);border-radius:10px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.14);white-space:nowrap;font-size:13px}
 .hm-pop th{font-weight:600;padding:2px 10px;color:var(--faint,#888)}.hm-pop td{padding:4px 10px;text-align:center}.hm-pop td:first-child{text-align:left}
 .hm-pop p{margin:8px 0 0;color:var(--faint,#888);font-size:12px;white-space:normal;max-width:220px}
+[hidden]{display:none!important}
 a.btn{display:inline-flex;align-items:center;color:inherit}a.btn:hover{text-decoration:none}
 body.examview .bar,body.examview .meta{display:none}
 .ex-head{display:flex;align-items:center;gap:10px;margin-bottom:16px}.ex-head h2{margin:0;font-size:20px}.ex-head .grow{flex:1}
@@ -172,6 +173,7 @@ select.ib{font:inherit;font-size:13px;font-weight:600;color:inherit}
 .ex-item .sub .tier{height:18px;min-width:0;font-size:11px;vertical-align:1px}
 .ex-banner{display:block;border:1px solid var(--warn);background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-weight:700;font-size:13.5px}
 .exam-chip{border-color:var(--accent);color:var(--accent);font-variant-numeric:tabular-nums}.exam-chip.late{border-color:var(--bad);color:var(--bad)}
+.sec-h{font-size:13px;font-weight:700;color:var(--sub);padding:18px 8px 8px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:baseline}.sec-h span{color:var(--faint);font-weight:600;font-variant-numeric:tabular-nums}
 .status.solved{color:var(--ok);background:var(--ok-soft)}
 .status.tried{color:var(--bad);background:var(--bad-soft)}
 .status.helped{color:var(--warn);background:var(--warn-soft)}
@@ -305,7 +307,7 @@ pre.out{background:var(--panel);color:var(--ink)}
 <main><div class="wrap">
   <div class="stats" id="stats"></div>
   <div class="bar">
-    <input id="q" type="search" placeholder="문제 이름, 번호, 메모, 풀이 본문 검색  ( / )" autocomplete="off">
+    <input id="q" type="search" placeholder="전체 검색: 문제 이름, 번호, 메모, 풀이 본문  ( / )" autocomplete="off">
     <button class="btn" id="mfilter">필터</button>
     <button class="btn" id="btn-retry" title="다시 풀 문제만 보기">다시 풀 문제</button>
     <select class="btn" id="lc-win" aria-label="목록 기간" hidden><option value="1">최근 30일</option><option value="3">최근 3개월</option><option value="6">최근 6개월</option></select>
@@ -389,6 +391,9 @@ function match(e, skip){
     if(key==='kw'){ for(const v of sel) if(!vals.includes(v)) return false; }   // 키워드는 모두 포함
     else if(!vals.some(v=>sel.has(v))) return false;
   }
+  return matchText(e);
+}
+function matchText(e){
   if(state.q){
     const hay=(e.title+' '+e.comment+' '+e.num+' '+(e.cat||'')+' '+(e.keywords||[]).join(' ')+' '+e.source+' '+e.date).toLowerCase();
     const body = bodies && e.slug ? bodies[e.slug]||'' : '';
@@ -405,7 +410,7 @@ function hi(text){
 function render(){
   const all=items(), lc=state.tab==='lc';
   // 탭
-  $('tabs').innerHTML=[['algo','알고리즘'],['sql','SQL']].concat(DATA.lc?[['lc','리트코드']]:[]).map(([k,l])=>`<button data-tab="${k}" class="${state.tab===k?'on':''}">${l}<span class="c">${k==='lc'?(LC?LC.entries.length:''):DATA[k].length}</span></button>`).join('');
+  $('tabs').innerHTML=[['algo','알고리즘'],['sql','SQL']].concat(DATA.lc?[['lc','프리미엄']]:[]).map(([k,l])=>`<button data-tab="${k}" class="${state.tab===k?'on':''}">${l}<span class="c">${k==='lc'?(LC?LC.entries.length:''):DATA[k].length}</span></button>`).join('');
   lc ? lcStats() : stats();
   document.body.classList.toggle('examview',lc&&!!state.exam&&!!LC); $('lc-exam').hidden=!(lc&&LC);
   $('btn-retry').hidden=lc; { const hm=$('lc-hide'); hm.hidden=!(lc&&LC); hm.classList.toggle('on',Object.values(lcHideSet).some(Boolean)); hm.querySelectorAll('input').forEach(i=>i.checked=!!lcHideSet[i.dataset.hide]); }
@@ -414,11 +419,12 @@ function render(){
   if(sortSel.dataset.kind!==wantSort){ sortSel.dataset.kind=wantSort;
     sortSel.innerHTML=(lc?[['ov','여러 기업에 나온 순'],['imp','중요도 높은 순'],['freq','빈도 높은 순'],['easy','난이도 낮은순'],['hard','난이도 높은순'],['num','번호순']]:[['new','최신순'],['old','오래된순'],['hard','난이도 높은순'],['easy','난이도 낮은순']]).map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
     sortSel.value=lc?state.lcSort:state.sort; }
-  if(lc&&!LC){ $('filters').innerHTML=''; $('count').textContent=''; $('active').innerHTML=''; $('more').hidden=true; shown=[];
+  const searching=!!state.q;
+  if(lc&&!LC&&!searching){ $('filters').innerHTML=''; $('count').textContent=''; $('active').innerHTML=''; $('more').hidden=true; shown=[];
     $('list').innerHTML=lcBusy?'<div class="empty">여는 중…</div>':`<form class="lock" id="lc-lock"><b>리트코드 연습</b><p>비밀번호를 한 번 입력하면 이 브라우저에 저장되어, 다음부터는 바로 열립니다.</p><input type="password" id="lc-pw" autocomplete="current-password" placeholder="비밀번호"><button class="btn" type="submit">열기</button><p id="lc-msg"></p></form>`; return; }
-  if(lc&&state.exam){ $('count').textContent=''; $('active').innerHTML=''; $('more').hidden=true; renderExam(); return; }
+  if(lc&&state.exam&&LC){ $('count').textContent=''; $('active').innerHTML=''; $('more').hidden=true; renderExam(); return; }
   // 필터 (다른 필터를 적용한 뒤 남는 수를 보여 준다)
-  $('filters').innerHTML=groups().map(([key,label,get,order])=>{
+  $('filters').innerHTML=lc&&!LC?'':groups().map(([key,label,get,order])=>{
     const base=all.filter(e=>match(e,key)); const cnt={};
     base.forEach(e=>get(e).forEach(v=>cnt[v]=(cnt[v]||0)+1));
     const total={}; all.forEach(e=>get(e).forEach(v=>total[v]=(total[v]||0)+1));
@@ -429,26 +435,38 @@ function render(){
       keys.map(k=>`<button class="opt ${sel.has(k)?'on':''} ${cnt[k]?'':'zero'}" data-f="${key}" data-v="${esc(k)}"><span>${esc(TIER_KO[k]||k)}</span><span class="n">${cnt[k]||0}</span></button>`).join('')+'</div>';
   }).join('');
   // 목록
-  shown=all.filter(e=>match(e));
+  shown=(searching&&lc&&LC?LC.all:all).filter(e=>match(e));      // 검색할 때는 기간과 상관없이 전체에서 찾는다
   const s=state.sort;
   const dk=e=>e.date||'9999';
-  if(lc) shown.sort(lcCmp()); else shown.sort((a,b)=> s==='new' ? dk(b).localeCompare(dk(a)) : s==='old' ? dk(a).localeCompare(dk(b)) : s==='hard' ? score(b)-score(a)||b.date.localeCompare(a.date) : score(a)-score(b)||b.date.localeCompare(a.date));
+  if(lc){ if(LC) shown.sort(lcCmp()); } else shown.sort((a,b)=> s==='new' ? dk(b).localeCompare(dk(a)) : s==='old' ? dk(a).localeCompare(dk(b)) : s==='hard' ? score(b)-score(a)||b.date.localeCompare(a.date) : score(a)-score(b)||b.date.localeCompare(a.date));
   $('count').textContent=`${shown.length}문제`+(shown.length!==all.length?` / 전체 ${all.length}`:'');
   const act=[]; if(state.retry) act.push(['retry','','다시 풀 문제']);
   groups().forEach(([key])=>state.f[key].forEach(v=>act.push([key,v,TIER_KO[v]||v])));
   if(state.q) act.push(['q','',`"${state.q}"`]);
   $('active').innerHTML=act.map(([k,v,l])=>`<button class="pill" data-rm="${k}" data-v="${esc(v)}">${esc(l)} ✕</button>`).join('')+(act.length>1?'<button class="pill" data-rm="all">모두 지우기</button>':'');
   $('btn-retry').classList.toggle('on',state.retry);
-  const rows=shown.slice(0,state.limit).map(e=>{
-    if(lc) return lcRow(e);
+  const rowHtml=e=>{
+    if(e.kind==='lc') return lcRow(e);
     const sub = e.comment ? `<div class="sub">${hi(e.comment)}</div>` : '';
     const kws = e.kind==='sql' ? `<div class="kws">${e.keywords.map(k=>`<span class="tag">${esc(k)}</span>`).join('')}</div>` : '';
     const left = e.kind==='algo' ? `<div>${tierChip(e)}</div>` : '';
-    return `<a class="row ${e.kind} ${state.cur===e.id?'cur':''}" href="#${e.todo?'solve/'+e.practice:(state.tab==='sql'?'s':'a')+'/'+e.id}" data-id="${e.id}">
+    return `<a class="row ${e.kind} ${state.cur===e.id?'cur':''}" href="#${e.todo?'solve/'+e.practice:(e.kind==='sql'?'s':'a')+'/'+e.id}" data-id="${e.id}" data-kind="${e.kind}">
       ${left}
       <div><div class="t">${e.emoji?`<span class="em">${e.emoji}</span>`:''}${hi(e.title)}${e.num?`<span class="num">${hi(e.num)}</span>`:''}</div>${sub}${kws}</div>
       <div class="r"><span class="c c-act">${e.practice?pTag(e.practice):''}</span><span class="c c-re">${e.retry?'<span class="tag re">다시</span>':''}</span>${e.kind==='algo'?`<span class="c c-cat"><span class="tag">${esc(e.cat)}</span></span>`:''}<span class="c c-src">${esc(e.source)}</span><span class="date">${e.date||'풀이 글 없음'}</span></div></a>`;
-  }).join('');
+  };
+  if(searching){   // 전체 검색: 알고리즘 · SQL · 프리미엄(비밀번호로 연 브라우저만)을 한 번에 보여 준다. 필터는 지금 탭에만 적용된다
+    let saved=null; try{ saved=localStorage.getItem(LC_KEY); }catch(_){}
+    if(DATA.lc&&!LC&&!lcBusy&&saved) lcLoad().then(ok=>ok&&state.q&&render());
+    const other=k=>k==='lc'?(()=>{ const cs=Object.keys(LC.companies), m=new Map(); return LC.all.filter(matchText).sort((a,b)=>(m.get(b)??m.set(b,lcImportance(b,cs)).get(b))-(m.get(a)??m.set(a,lcImportance(a,cs)).get(a))); })():DATA[k].filter(matchText).sort((a,b)=>dk(b).localeCompare(dk(a)));
+    const secs=[['algo','알고리즘'],['sql','SQL']].concat(LC?[['lc','프리미엄']]:[]).map(([k,l])=>[k,l,k===state.tab?shown:other(k)]).filter(x=>x[2].length);
+    secs.sort((a,b)=>(b[0]===state.tab)-(a[0]===state.tab));
+    const total=secs.reduce((a,x)=>a+x[2].length,0);
+    $('count').textContent=total?`${total}건 · `+secs.map(x=>`${x[1]} ${x[2].length}`).join(' · '):'0건';
+    $('list').innerHTML=secs.map(([k,l,list])=>`<div class="sec-h">${l}<span>${list.length}</span></div>`+list.slice(0,state.limit).map(rowHtml).join('')).join('')||'<div class="empty">어느 탭에도 맞는 문제가 없습니다.</div>';
+    const rest=secs.reduce((a,x)=>a+Math.max(0,x[2].length-state.limit),0);
+    $('more').hidden=!rest; $('more').textContent=`더 보기 (${rest}문제 남음)`; return; }
+  const rows=shown.slice(0,state.limit).map(rowHtml).join('');
   $('list').innerHTML=rows||'<div class="empty">조건에 맞는 문제가 없습니다.</div>';
   $('more').hidden=shown.length<=state.limit;
   $('more').textContent=`더 보기 (${shown.length-state.limit}문제 남음)`;
@@ -508,7 +526,7 @@ document.addEventListener('click',ev=>{
     if(k==='all'){ Object.values(state.f).forEach(s=>s.clear()); state.retry=false; state.q=''; $('q').value=''; }
     else if(k==='retry') state.retry=false; else if(k==='q'){ state.q=''; $('q').value=''; } else state.f[k].delete(t.dataset.v);
     render(); }
-  else if(t.classList.contains('row')){ if(ev.metaKey||ev.ctrlKey||t.dataset.lc||t.getAttribute('href').startsWith('#solve/')) return; ev.preventDefault(); openEntry(t.dataset.id); }
+  else if(t.classList.contains('row')){ if(ev.metaKey||ev.ctrlKey||t.dataset.lc||t.getAttribute('href').startsWith('#solve/')||(t.dataset.kind&&t.dataset.kind!==state.tab)) return; ev.preventDefault(); openEntry(t.dataset.id); }
 });
 $('q').addEventListener('input',e=>{ state.q=e.target.value.trim(); state.limit=80; render(); });
 $('q').addEventListener('focus',loadBodies,{once:true});
@@ -598,10 +616,13 @@ async function lcLoad(password){ if(LC) return true; if(lcBusy) return false; lc
   catch(_){ return false; } finally{ lcBusy=false; } }
 // 목록 기간(최근 3개월·6개월)에 맞춰 빈도 순위와 겹침을 다시 계산한다
 function lcApply(d){ const names=d.companies; d.window={1:'30일',3:'3개월',6:'6개월'}[d.win];
-    d.entries=d.problems.map(p=>({...p, rank:(d.win==='6'?p.rank6:d.win==='1'?p.rank1:p.rank)||{}})).filter(p=>Object.keys(p.rank).length).map(p=>{ const cos=Object.keys(p.rank), ranks=Object.values(p.rank);
-      return {...p, id:'lc-'+p.n, kind:'lc', title:(p.ko?p.ko+' ':'')+p.en, num:String(p.n), comment:'', source:'LeetCode', date:'', keywords:p.topics||[],
+    const mk=(p,rank)=>{ const cos=Object.keys(rank), ranks=Object.values(rank);
+      return {...p, rank, id:'lc-'+p.n, kind:'lc', title:(p.ko?p.ko+' ':'')+p.en, num:String(p.n), comment:'', source:'LeetCode', date:'', keywords:p.topics||[],
         cos, coNames:cos.map(c=>names[c]), overlap:cos.length, best:Math.min(...ranks), avg:ranks.reduce((a,b)=>a+b,0)/ranks.length,
-        where:p.ready?'여기서 풀기':(p.other?p.other+' · 리트코드에서':'리트코드에서 (준비 중)')}; }); }
+        where:p.ready?'여기서 풀기':(p.other?p.other+' · 리트코드에서':'리트코드에서 (준비 중)')}; };
+    const cur=p=>(d.win==='6'?p.rank6:d.win==='1'?p.rank1:p.rank)||{}, has=r=>r&&Object.keys(r).length;
+    d.entries=d.problems.filter(p=>has(cur(p))).map(p=>mk(p,cur(p)));
+    d.all=d.problems.map(p=>mk(p,has(cur(p))?cur(p):has(p.rank6)?p.rank6:p.rank||{})); }   // 검색용: 기간과 상관없이 전부
 document.addEventListener('submit',async ev=>{ if(ev.target.id!=='lc-lock') return; ev.preventDefault();
   const pw=$('lc-pw').value; if(!pw) return; $('lc-msg').className=''; $('lc-msg').textContent='여는 중…';
   const ok=await lcLoad(pw); render(); if(!ok){ const m=$('lc-msg'); if(m){ m.className='bad'; m.textContent='비밀번호가 맞지 않습니다.'; } } });
