@@ -7,7 +7,7 @@
     python3 scripts/lc_build.py --check 1 15   고른 문제를 검증만 한다. 목록·암호화 파일을 건드리지 않아 여러 개를 동시에 돌려도 된다.
 
 원본은 private/lc/ (공개 저장소에 올리지 않는다).
-    lists.json           기업별 목록 (문제 번호·난이도·정답률·기업별 빈도 순위)
+    lists.json           기업별 목록 (문제 번호·난이도·정답률·기업별 빈도). 빈도·기업 태그는 scripts/lc_meta.py 가 채운다
     problems/p0001.py    문제 하나: 번역문, 정답 풀이, 무식한 풀이, 테스트 생성기
     password.txt         페이지에서 입력하는 비밀번호
 결과는 practice/lc/ 에 암호화된 파일로 쓴다. 이것만 저장소에 올라간다.
@@ -206,6 +206,14 @@ def main():
             e["ko"], e["topics"], e["ready"] = b["title"], b["topics"], True
         if p["id"] in other:
             e["other"] = other[p["id"]]
+        if p.get("freq"):       # 기간별·기업별 [빈도, 순위 변화, 급상승, 새로 들어옴] (scripts/lc_meta.py)
+            e["fq"] = p["freq"]
+        if p.get("paid"):
+            e["paid"] = 1
+        if p.get("tags"):       # 문제를 낸 기업 수 [최근 3개월, 3~6개월, 그 이전]
+            e["co"] = p["tags"]
+        if p.get("sim"):        # 비슷한 문제 번호
+            e["sim"] = p["sim"]
         index.append(e)
     (PLAIN / "index.json").write_text(json.dumps({
         "fetched": lists["fetched"], "window": lists["window"], "companies": lists["companies"], "problems": index,

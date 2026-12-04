@@ -156,6 +156,22 @@ body.open{overflow:hidden}
 .hm-pop{position:absolute;right:0;top:calc(100% + 6px);z-index:30;background:var(--bg,#fff);border:1px solid var(--line,#ddd);border-radius:10px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.14);white-space:nowrap;font-size:13px}
 .hm-pop th{font-weight:600;padding:2px 10px;color:var(--faint,#888)}.hm-pop td{padding:4px 10px;text-align:center}.hm-pop td:first-child{text-align:left}
 .hm-pop p{margin:8px 0 0;color:var(--faint,#888);font-size:12px;white-space:normal;max-width:220px}
+a.btn{display:inline-flex;align-items:center;color:inherit}a.btn:hover{text-decoration:none}
+body.examview .bar,body.examview .meta{display:none}
+.ex-head{display:flex;align-items:center;gap:10px;margin-bottom:16px}.ex-head h2{margin:0;font-size:20px}.ex-head .grow{flex:1}
+.ex-new{border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:12px;justify-items:start}
+.ex-f{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.ex-f>label{width:56px;font-size:13px;color:var(--sub);font-weight:600}
+.ex-chips{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13.5px}.ex-chips .ib.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.ex-chips input[type=number]{width:72px;height:32px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:inherit;padding:0 8px;font:inherit;text-align:right;margin-left:6px}
+.ex-co{display:inline-flex;align-items:center;gap:5px;margin-right:10px;cursor:pointer}.ex-co input{accent-color:var(--accent);width:15px;height:15px}
+select.ib{font:inherit;font-size:13px;font-weight:600;color:inherit}
+.ex-msg{color:var(--bad);font-size:13px}.ex-note{color:var(--sub);font-size:13px;margin:12px 2px 0;line-height:1.7}.ex-note b{color:var(--ink)}
+.ex-h{font-size:14px;margin:26px 0 6px;color:var(--sub)}
+.row.ex-row{grid-template-columns:minmax(0,1fr) auto}.row.ex-item{grid-template-columns:32px minmax(0,1fr) auto}
+.ex-n{width:26px;height:26px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;color:var(--sub)}
+.ex-item .sub .tier{height:18px;min-width:0;font-size:11px;vertical-align:1px}
+.ex-banner{display:block;border:1px solid var(--warn);background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-weight:700;font-size:13.5px}
+.exam-chip{border-color:var(--accent);color:var(--accent);font-variant-numeric:tabular-nums}.exam-chip.late{border-color:var(--bad);color:var(--bad)}
 .status.solved{color:var(--ok);background:var(--ok-soft)}
 .status.tried{color:var(--bad);background:var(--bad-soft)}
 .status.helped{color:var(--warn);background:var(--warn-soft)}
@@ -293,6 +309,7 @@ pre.out{background:var(--panel);color:var(--ink)}
     <button class="btn" id="mfilter">필터</button>
     <button class="btn" id="btn-retry" title="다시 풀 문제만 보기">다시 풀 문제</button>
     <select class="btn" id="lc-win" aria-label="목록 기간" hidden><option value="1">최근 30일</option><option value="3">최근 3개월</option><option value="6">최근 6개월</option></select>
+    <a class="btn" id="lc-exam" href="#exam" hidden title="시간을 정하면 빈출·최근 동향·내 약점으로 문제 묶음을 뽑습니다">모의고사</a>
     <select class="btn" id="sort" aria-label="정렬">
       <option value="new">최신순</option><option value="old">오래된순</option><option value="hard">난이도 높은순</option><option value="easy">난이도 낮은순</option>
     </select>
@@ -310,7 +327,7 @@ pre.out{background:var(--panel);color:var(--ink)}
 </div></main>
 </div>
 <section id="solve" aria-label="문제 풀기" hidden>
-  <header class="stop"><a class="ib" href="#">← 목록</a><b id="s-title"></b><span class="py" id="py" data-state="loading"></span><span class="grow"></span><a class="ib" id="s-ext" target="_blank" rel="noopener" hidden>리트코드에서 열기 ↗</a><button class="ib" id="s-edit" type="button" hidden>해설</button><button class="ib" id="s-sol" type="button" hidden>내 풀이 보기</button><button class="ib theme-btn" type="button"></button></header>
+  <header class="stop"><a class="ib" href="#">← 목록</a><b id="s-title"></b><span class="py" id="py" data-state="loading"></span><a class="ib exam-chip" id="s-exam" hidden></a><span class="grow"></span><a class="ib" id="s-ext" target="_blank" rel="noopener" hidden>리트코드에서 열기 ↗</a><button class="ib" id="s-edit" type="button" hidden>해설</button><button class="ib" id="s-sol" type="button" hidden>내 풀이 보기</button><button class="ib theme-btn" type="button"></button></header>
   <div class="sgrid"><article class="desc" id="s-desc"></article><section class="work" id="s-work"></section></div>
 </section>
 <div id="shade"></div>
@@ -333,11 +350,11 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const TIER_ORDER = ['Bronze','Silver','Gold','Platinum','Diamond','Ruby','Lv.1','Lv.2','Lv.3','Lv.4','Lv.5','기타'];
 const TIER_KO = {Bronze:'브론즈',Silver:'실버',Gold:'골드',Platinum:'플래티넘',Diamond:'다이아',Ruby:'루비'};
-const state = {solving:null, tab:'algo', q:'', retry:false, sort:'new', lcSort:'ov', f:{cat:new Set(), tier:new Set(), source:new Set(), kw:new Set(), co:new Set(), ov:new Set(), diff:new Set(), st:new Set(), where:new Set(), topic:new Set()}, limit:80, cur:null};
+const state = {solving:null, tab:'algo', q:'', retry:false, sort:'new', lcSort:'ov', f:{cat:new Set(), tier:new Set(), source:new Set(), kw:new Set(), co:new Set(), ov:new Set(), diff:new Set(), st:new Set(), where:new Set(), topic:new Set()}, limit:80, cur:null, exam:null};
 let LC = null;   // 리트코드 목록 (비밀번호로 연 뒤에만 채워진다)
 // 숨기기 설정: n=안 푼 문제, s=푼 문제 / d=난이도, t=알고리즘 (localStorage lc:hide)
 let lcHideSet = (()=>{ try{ return Object.assign({nd:false,nt:false,sd:false,st:false}, JSON.parse(localStorage.getItem('lc:hide')||'{}')); }catch(_){ return {nd:false,nt:false,sd:false,st:false}; } })();
-function lcHide(id){ const k=['solved','helped'].includes(pStatus(id))?'s':'n'; return {d:!!lcHideSet[k+'d'], t:!!lcHideSet[k+'t']}; }
+function lcHide(id){ if(exHas(id)) return {d:true,t:true}; const k=['solved','helped'].includes(pStatus(id))?'s':'n'; return {d:!!lcHideSet[k+'d'], t:!!lcHideSet[k+'t']}; }
 const lcDiffChip=(d,hide,short)=>hide?'<span class="tier hid" title="난이도 숨김">?</span>':`<span class="tier lc${d}" title="${LC_DIFF[d]}">${short?LC_DIFF[d].slice(0,d==='M'?3:4):LC_DIFF[d]}</span>`;
 const LC_DIFF = {E:'Easy', M:'Medium', H:'Hard'}, LC_ST = {new:'안 푼 문제', solved:'해결', helped:'도움 받음', tried:'다시 풀기'};
 const items = () => state.tab==='lc' ? (LC ? LC.entries : []) : DATA[state.tab];
@@ -389,14 +406,16 @@ function render(){
   // 탭
   $('tabs').innerHTML=[['algo','알고리즘'],['sql','SQL']].concat(DATA.lc?[['lc','리트코드']]:[]).map(([k,l])=>`<button data-tab="${k}" class="${state.tab===k?'on':''}">${l}<span class="c">${k==='lc'?(LC?LC.entries.length:''):DATA[k].length}</span></button>`).join('');
   lc ? lcStats() : stats();
+  document.body.classList.toggle('examview',lc&&!!state.exam&&!!LC); $('lc-exam').hidden=!(lc&&LC);
   $('btn-retry').hidden=lc; { const hm=$('lc-hide'); hm.hidden=!(lc&&LC); hm.classList.toggle('on',Object.values(lcHideSet).some(Boolean)); hm.querySelectorAll('input').forEach(i=>i.checked=!!lcHideSet[i.dataset.hide]); }
   $('lc-win').hidden=!(lc&&LC&&LC.has6); if(lc&&LC) $('lc-win').value=LC.win;
   const sortSel=$('sort'), wantSort=lc?'lc':'base';
   if(sortSel.dataset.kind!==wantSort){ sortSel.dataset.kind=wantSort;
-    sortSel.innerHTML=(lc?[['ov','여러 기업에 나온 순'],['freq','빈도 높은 순'],['easy','난이도 낮은순'],['hard','난이도 높은순'],['num','번호순']]:[['new','최신순'],['old','오래된순'],['hard','난이도 높은순'],['easy','난이도 낮은순']]).map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
+    sortSel.innerHTML=(lc?[['ov','여러 기업에 나온 순'],['imp','중요도 높은 순'],['freq','빈도 높은 순'],['easy','난이도 낮은순'],['hard','난이도 높은순'],['num','번호순']]:[['new','최신순'],['old','오래된순'],['hard','난이도 높은순'],['easy','난이도 낮은순']]).map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
     sortSel.value=lc?state.lcSort:state.sort; }
   if(lc&&!LC){ $('filters').innerHTML=''; $('count').textContent=''; $('active').innerHTML=''; $('more').hidden=true; shown=[];
     $('list').innerHTML=lcBusy?'<div class="empty">여는 중…</div>':`<form class="lock" id="lc-lock"><b>리트코드 연습</b><p>비밀번호를 한 번 입력하면 이 브라우저에 저장되어, 다음부터는 바로 열립니다.</p><input type="password" id="lc-pw" autocomplete="current-password" placeholder="비밀번호"><button class="btn" type="submit">열기</button><p id="lc-msg"></p></form>`; return; }
+  if(lc&&state.exam){ $('count').textContent=''; $('active').innerHTML=''; $('more').hidden=true; renderExam(); return; }
   // 필터 (다른 필터를 적용한 뒤 남는 수를 보여 준다)
   $('filters').innerHTML=groups().map(([key,label,get,order])=>{
     const base=all.filter(e=>match(e,key)); const cnt={};
@@ -468,7 +487,9 @@ function route(){
   const h=decodeURIComponent(location.hash.slice(1));
   const sm=h.match(/^solve\/([\w-]+)$/);
   if(sm){ openSolve(sm[1]); return; }
-  closeSolve();
+  closeSolve(); state.exam=null;
+  const em=h.match(/^exam(?:\/(\w+))?$/);
+  if(em&&DATA.lc){ setTab('lc'); state.exam=em[1]||'list'; const pr=lcLoad(); render(); pr.then(ok=>state.tab==='lc'&&render()); window.scrollTo(0,0); return; }
   if(h==='sql'){ setTab('sql'); render(); return; }
   if(h==='lc'&&DATA.lc){ setTab('lc'); const pr=lcLoad(); render(); pr.then(ok=>state.tab==='lc'&&render()); return; }
   if(h==='retry'){ state.retry=true; render(); return; }
@@ -479,7 +500,7 @@ function route(){
 // 이벤트
 document.addEventListener('click',ev=>{
   const t=ev.target.closest('[data-tab],[data-f],[data-clear],[data-rm],.row'); if(!t) return;
-  if(t.dataset.tab){ setTab(t.dataset.tab); history.replaceState(null,'',t.dataset.tab==='algo'?location.pathname:'#'+t.dataset.tab); const pr=t.dataset.tab==='lc'?lcLoad():null; render(); if(pr) pr.then(ok=>state.tab==='lc'&&render()); }
+  if(t.dataset.tab){ state.exam=null; setTab(t.dataset.tab); history.replaceState(null,'',t.dataset.tab==='algo'?location.pathname:'#'+t.dataset.tab); const pr=t.dataset.tab==='lc'?lcLoad():null; render(); if(pr) pr.then(ok=>state.tab==='lc'&&render()); }
   else if(t.dataset.f){ const s=state.f[t.dataset.f], v=t.dataset.v; s.has(v)?s.delete(v):s.add(v); state.limit=80; render(); }
   else if(t.dataset.clear){ state.f[t.dataset.clear].clear(); render(); }
   else if(t.dataset.rm){ const k=t.dataset.rm;
@@ -586,6 +607,7 @@ document.addEventListener('submit',async ev=>{ if(ev.target.id!=='lc-lock') retu
 function lcCmp(){ const D={E:0,M:1,H:2}, s=state.lcSort, sel=Object.keys(LC.companies).filter(c=>state.f.co.has(LC.companies[c]));
   const freq=e=>sel.length?Math.min(...sel.map(c=>e.rank[c]||1e9)):e.best;
   const tie=(a,b)=>b.overlap-a.overlap||a.avg-b.avg||a.n-b.n;
+  if(s==='imp'){ const cs=sel.length?sel:Object.keys(LC.companies), m=new Map(LC.entries.map(e=>[e,lcImportance(e,cs)])); return (a,b)=>m.get(b)-m.get(a)||tie(a,b); }
   if(s==='freq') return (a,b)=>freq(a)-freq(b)||tie(a,b);
   if(s==='easy') return (a,b)=>D[a.d]-D[b.d]||tie(a,b);
   if(s==='hard') return (a,b)=>D[b.d]-D[a.d]||tie(a,b);
@@ -593,7 +615,7 @@ function lcCmp(){ const D={E:0,M:1,H:2}, s=state.lcSort, sel=Object.keys(LC.comp
   return tie; }
 const lcUrl=e=>`https://leetcode.com/problems/${e.slug}/description/`;
 function lcRow(e){ const hd=lcHide(e.id);
-  const slots=Object.keys(LC.companies).map(c=>e.rank[c]?`<span class="cs" title="${LC.companies[c]} 최근 ${esc(LC.window)} 빈도 ${e.rank[c]}위">${c}<small>${e.rank[c]}</small></span>`:'<span class="cs off">-</span>').join('');
+  const slots=Object.keys(LC.companies).map(c=>e.rank[c]?`<span class="cs" title="${LC.companies[c]} 최근 ${esc(LC.window)} 빈도 ${e.rank[c]}위${e.fq&&e.fq[LC.win]&&e.fq[LC.win][c]?' · 빈도 값 '+e.fq[LC.win][c][0]+(e.fq[LC.win][c][2]?' · 급상승':''):''}">${c}<small>${e.rank[c]}</small></span>`:'<span class="cs off">-</span>').join('');
   const act=e.ready?pTag(e.id):`<span class="tag">${esc(e.other||'리트코드')} ↗</span>`;
   return `<a class="row algo lc" href="${e.ready?'#solve/'+e.id:lcUrl(e)}" ${e.ready?'':'target="_blank" rel="noopener"'} data-id="${e.id}" data-lc="1">
     <div>${lcDiffChip(e.d,hd.d,true)}</div>
@@ -643,8 +665,9 @@ async function openSolve(id){
   $('s-title').textContent=meta.title; document.title=meta.title+' · Algorithm Solutions';
   $('s-desc').innerHTML='<p class="empty">불러오는 중…</p>'; $('s-work').innerHTML='';
   const entry=(isSql?DATA.sql:DATA.algo).find(e=>e.practice===id&&e.slug); $('s-sol').hidden=!entry; $('s-sol').onclick=()=>entry&&openEntry(entry.id,false);
-  $('s-ext').hidden=!isLc; if(isLc) $('s-ext').href=lcUrl(found);
-  document.querySelector('#solve .stop a.ib').href=isLc?'#lc':isSql?'#sql':'#';
+  const inExam=exHas(id);
+  $('s-ext').hidden=!isLc||!!inExam; if(isLc) $('s-ext').href=lcUrl(found);
+  document.querySelector('#solve .stop a.ib').href=inExam?'#exam/'+inExam.id:isLc?'#lc':isSql?'#sql':'#';
   const oldEdit=$('s-edit'), editBtn=oldEdit.cloneNode(true); oldEdit.replaceWith(editBtn); editBtn.hidden=true; editBtn.textContent='해설';
   if(isSql){ if(!sqlWorker) startSqlWorker(); else setPy('ready','SQL 준비됨'); } else if(!worker) startWorker(); else setPy(workerReady?'ready':'loading',workerReady?'파이썬 준비됨':'파이썬 준비 중…');
   let p; try{ [p]=await Promise.all([loadProblem(id),loadCM()]); }catch(_){ if(state.solving===id) $('s-desc').innerHTML='<p class="empty">문제를 불러오지 못했습니다. 새로고침해 주세요.</p>'; return; }
@@ -655,7 +678,7 @@ async function openSolve(id){
   const ioTable=isSql?'':`<h3>입출력 예</h3><div style="overflow-x:auto"><table class="io-table"><tr>${p.params.map(x=>`<th>${esc(x)}</th>`).join('')}<th>result</th></tr>${ioRows}</table></div>`;
   if(isLc){ const hd=lcHide(id); $('s-desc').innerHTML=`<div class="desc-inner"><div class="p-meta">${lcDiffChip(p.diff,hd.d)}${hd.t?'':p.topics.map(k=>`<span class="tag">${esc(k)}</span>`).join('')}<span>LeetCode ${p.num}</span></div><h1>${esc(p.title)}</h1><p class="en">${esc(p.en)}</p>
     ${p.description.includes('<h3>입출력 예 설명</h3>')?p.description.replace('<h3>입출력 예 설명</h3>',ioTable+'<h3>입출력 예 설명</h3>'):p.description+ioTable}</div>`;
-    editBtn.hidden=false; armTwice(editBtn,'해설','한 번 더 누르면 해설 열기',()=>openEditorial(p)); }
+    editBtn.hidden=!!inExam; armTwice(editBtn,'해설','한 번 더 누르면 해설 열기',()=>openEditorial(p)); }
   else if(isSql) $('s-desc').innerHTML=`<div class="desc-inner sqld"><div class="p-meta"><span class="tier etc">SQL</span><span>자작 문제</span></div><h1>${esc(p.title)}</h1>${p.description}</div>`;
   else $('s-desc').innerHTML=`<div class="desc-inner"><div class="p-meta"><span class="tier lv lv${lv.replace(/\D/g,'')}">${esc(lv)}</span><span class="tag">${esc(p.type)}</span><span>자작 문제</span></div><h1>${esc(p.title)}</h1>
     ${p.description.replace(/<h3>입출력 예 설명<\/h3>/,`<h3>입출력 예</h3><div style="overflow-x:auto"><table class="io-table"><tr>${p.params.map(x=>`<th>${esc(x)}</th>`).join('')}<th>result</th></tr>${ioRows}</table></div><h3>입출력 예 설명</h3>`)}</div>`;
@@ -680,6 +703,9 @@ async function openSolve(id){
   swBtn.addEventListener('click',toggleTimer);
   armTwice($('sw-reset'),'리셋','한 번 더',()=>{ r.timer={elapsed:0,startedAt:0,running:false}; saveStore(); tick(); });
   const iv=setInterval(tick,250); tick();
+  // 모의고사 중: 다른 문제의 타이머는 멈추고, 이 문제는 여는 순간부터 잰다
+  if(inExam){ inExam.items.forEach(it=>{ const o=it.id!==id&&store.problems[it.id]; if(o&&o.timer&&o.timer.running){ o.timer.elapsed+=(Date.now()-o.timer.startedAt)/1000; o.timer.running=false; } });
+    if(!r.timer.running&&!(inExam.res[id]&&inExam.res[id].at)) toggleTimer(); }
   const helpedBtn=$('helped'); helpedBtn.addEventListener('click',()=>{ r.helped=!r.helped; helpedBtn.setAttribute('aria-pressed',r.helped?'true':'false'); saveStore(); });
   armTwice($('reset-code'),'초기화','한 번 더 누르면 초기화',()=>{ cm.setValue(p.template); r.draft=null; saveStore(); });
   const panel=$('panel'), tabRes=$('tab-result'), tabHist=$('tab-history');
@@ -734,11 +760,134 @@ async function openSolve(id){
       if(firstErr) body+=`<p class="hint" style="margin-top:8px">숨은 테스트 에러 메시지</p><pre class="err">${esc(firstErr.error)}</pre>`;
       else if(firstWhy) body+=`<p class="hint" style="margin-top:8px">숨은 테스트에서 틀린 이유: ${esc(firstWhy.why)}</p>`; }
     if(passed===total&&r.timer.running){ r.timer.elapsed=elapsed(); r.timer.running=false; }
-    r.submissions.push({at:Date.now(),code,passed,total,elapsed:Math.round(elapsed())}); saveStore(); tick();
+    r.submissions.push({at:Date.now(),code,passed,total,elapsed:Math.round(elapsed())}); saveStore(); tick(); exRecord(id,passed,total,Math.round(elapsed()));
     tabHist.textContent=`제출 기록 (${r.submissions.length})`; setResult(body); }
   $('run').addEventListener('click',doRun); $('submit').addEventListener('click',doSubmit);
-  solveCleanup=()=>clearInterval(iv);
+  solveCleanup=()=>{ clearInterval(iv); if(exHas(id)&&r.timer.running) toggleTimer(); };
 }
+
+// ---------- 모의고사: 시간을 정하면 빈출·최근 동향·내 약점으로 문제 묶음을 뽑는다. 기록은 이 브라우저(cp:v1 의 exams)에 남는다 ----------
+if(!store.exams) store.exams=[];
+const EX_BASE={E:15,M:30,H:50}, EX_PT={E:1,M:2,H:3}, clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const exGet=id=>store.exams.find(x=>x.id===id);
+const exEnd=x=>x.startedAt+x.minutes*60000;
+function exState(x){ if(!x.startedAt) return 'ready'; if(x.endedAt) return 'done';
+  if(Date.now()>=exEnd(x)){ x.endedAt=exEnd(x); x.timeout=true; exStop(x); return 'done'; } return 'run'; }
+function exStop(x){ x.items.forEach(it=>{ const r=store.problems[it.id]; if(r&&r.timer&&r.timer.running){ r.timer.elapsed+=(Math.min(Date.now(),x.endedAt)-r.timer.startedAt)/1000; r.timer.running=false; } });
+  if(store.examActive===x.id) delete store.examActive; saveStore(); }
+function exActive(){ const x=store.examActive&&exGet(store.examActive); return x&&exState(x)==='run'?x:null; }
+const exHas=id=>{ const x=exActive(); return x&&x.items.some(it=>it.id===id)?x:null; };
+function exScore(x){ let got=0,all=0; x.items.forEach(it=>{ const w=EX_PT[it.d], r=(x.res||{})[it.id]; all+=w; if(r) got+=w*(r.at?1:0.5*r.passed/r.total); }); return Math.round(100*got/all); }
+function exRecord(id,passed,total,elapsed){ const x=exHas(id); if(!x) return; if(!x.res) x.res={};
+  const r=x.res[id]||(x.res[id]={passed:0,total,tries:0}); r.tries++; r.total=total; if(passed>r.passed) r.passed=passed;
+  if(passed===total&&!r.at){ r.at=Date.now(); r.elapsed=elapsed; }
+  if(x.items.every(it=>x.res[it.id]&&x.res[it.id].at)){ x.endedAt=Date.now(); exStop(x); } saveStore(); }
+// 중요도 0~1: 최근 3개월 빈도 40% · 최근 30일 20% · 6개월 15% · 문제를 낸 기업 수 20% · 급상승/새로 들어옴 5%
+function lcImportance(p,cos){ const fq=p.fq||{}, av=w=>cos.reduce((a,c)=>a+(((fq[w]||{})[c]||[0])[0]),0)/cos.length/100;
+  const hot=['1','3'].some(w=>cos.some(c=>{ const v=(fq[w]||{})[c]; return v&&(v[2]||v[3]); }));
+  const br=p.co?Math.min(1,(p.co[0]+0.5*p.co[1])/12):Object.keys(fq['6']||{}).length/4*0.5;
+  return 0.4*av('3')+0.2*av('1')+0.15*av('6')+0.2*br+(hot?0.05:0); }
+// 내 기록에서 읽는 것: 주제별 실패율, 풀이 속도(예상 시간 대비)
+function exProfile(){ const ps=LC.problems.filter(p=>p.ready), med={};
+  for(const d of 'EMH'){ const a=ps.filter(p=>p.d===d).map(p=>p.ac).sort((x,y)=>x-y); med[d]=a.length?a[a.length>>1]:50; }
+  const base=p=>EX_BASE[p.d]*clamp(1+(med[p.d]-p.ac)/100*1.2,0.7,1.5);
+  const topic={}, ratios=[]; let n=0;
+  for(const p of ps){ const r=store.problems['lc-'+p.n]; if(!r||!r.submissions||!r.submissions.length) continue; n++;
+    const ok=r.submissions.find(s=>s.passed===s.total), clean=ok&&!r.helped;
+    for(const t of p.topics||[]){ const o=topic[t]||(topic[t]={n:0,fail:0}); o.n++; if(!clean) o.fail++; }
+    if(clean&&ok.elapsed>60) ratios.push(ok.elapsed/60/base(p)); }
+  ratios.sort((a,b)=>a-b); const speed=ratios.length>=3?clamp(ratios[ratios.length>>1],0.5,2):1;
+  const weakOf=t=>{ const o=topic[t]; return o?(o.fail+1)/(o.n+3):1/3; };
+  const weak=Object.keys(topic).filter(t=>topic[t].n>=2&&topic[t].fail/topic[t].n>=0.5).sort((a,b)=>weakOf(b)-weakOf(a)).slice(0,5);
+  return {est:p=>Math.round(base(p)*speed), speed, samples:ratios.length, attempted:n, weakOf, weak, topic}; }
+// opt: {minutes, pool:'new'|'tried'|'all', cos:[기업 코드]}
+function exPick(opt){ const prof=exProfile(), T=opt.minutes, cos=opt.cos.length?opt.cos:Object.keys(LC.companies);
+  const cand=LC.problems.filter(p=>{ if(!p.ready) return false; const st=pStatus('lc-'+p.n);
+    if(opt.pool==='new'&&st!=='new') return false; if(opt.pool==='tried'&&(st==='solved'||st==='helped')) return false;
+    return cos.some(c=>Object.values(p.fq||{}).some(f=>f[c])); }).map(p=>{ const imp=lcImportance(p,cos), tp=p.topics||[];
+      const wk=tp.length?tp.reduce((a,t)=>a+prof.weakOf(t),0)/tp.length:1/3, tried=pStatus('lc-'+p.n)==='tried';
+      return {p, imp, wk, s:0.6*imp+0.3*wk+(tried?0.1:0), est:prof.est(p)}; });
+  if(!cand.length) return null;
+  const maxH=T<75?0:T<150?1:2, minEst=Math.min(...cand.map(c=>c.est)); let best=null;
+  for(let iter=0;iter<500;iter++){ const order=cand.map(c=>[Math.pow(Math.random(),1/(Math.pow(c.s,3)+1e-4)),c]).sort((a,b)=>b[0]-a[0]);
+    const set=[]; let left=T*1.05, h=0; const main=new Set(), nums=new Set(), sims=new Set();
+    for(const [,c] of order){ if(left<minEst) break; if(c.est>left) continue; const tp=c.p.topics||[];
+      if(c.p.d==='H'&&h>=maxH) continue; if(tp.length&&main.has(tp[0])) continue; if(sims.has(c.p.n)||(c.p.sim||[]).some(n=>nums.has(n))) continue;
+      if(set.some(o=>(o.p.topics||[]).filter(t=>tp.includes(t)).length>=2)) continue;
+      set.push(c); left-=c.est; if(c.p.d==='H') h++; if(tp.length) main.add(tp[0]); nums.add(c.p.n); (c.p.sim||[]).forEach(n=>sims.add(n)); }
+    if(!set.length) continue; const tot=set.reduce((a,c)=>a+c.est,0), kinds=new Set(set.map(c=>c.p.d)).size;
+    const val=set.reduce((a,c)=>a+c.s,0)/set.length+0.8*(1-Math.abs(T-tot)/T)-(set.length>=3&&kinds===1?0.15:0)+(T>=100&&h>=1?0.08:0)-(set.length>=3&&set.filter(c=>c.p.d==='E').length*3>set.length?0.08:0);   // 긴 시험에는 Hard 하나, Easy 는 셋 중 하나까지
+    if(!best||val>best.val) best={val,set}; }
+  if(!best) return null; const D={E:0,M:1,H:2};
+  const items=best.set.sort((a,b)=>D[a.p.d]-D[b.p.d]||a.est-b.est).map(c=>{ const p=c.p, why=[], f3=(p.fq||{})['3']||{}, f1=(p.fq||{})['1']||{};
+    const top=cos.filter(c2=>f3[c2]).sort((a,b)=>f3[b][0]-f3[a][0])[0]; if(top) why.push(`${LC.companies[top]} 3개월 빈도 ${f3[top][0]}`);
+    if(cos.some(c2=>f1[c2])) why.push('최근 30일에도 출제'); if(['1','3'].some(w=>cos.some(c2=>{ const v=((p.fq||{})[w]||{})[c2]; return v&&v[2]; }))) why.push('순위 급상승');
+    if(p.co&&p.co[0]>=6) why.push(`최근 3개월 ${p.co[0]}개 기업`);
+    const wt=(p.topics||[]).filter(t=>prof.weak.includes(t)); if(wt.length) why.push('약한 주제: '+wt.join(', ')); if(pStatus('lc-'+p.n)==='tried') why.push('전에 틀린 문제');
+    return {id:'lc-'+p.n, d:p.d, est:c.est, imp:Math.round(c.imp*100), why}; });
+  return {id:'e'+Date.now().toString(36), at:Date.now(), minutes:T, opt:{pool:opt.pool,cos}, items, startedAt:0, endedAt:0, res:{}}; }
+const exTitle=id=>{ const p=LC.problems.find(p=>'lc-'+p.n===id); return p?(p.ko||p.en):id; };
+const fmtDay=t=>{ const d=new Date(t); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; };
+const exOpt=()=>{ try{ return Object.assign({minutes:90,pool:'new',cos:[]},JSON.parse(localStorage.getItem('lc:exam')||'{}')); }catch(_){ return {minutes:90,pool:'new',cos:[]}; } };
+function renderExam(){ const el=$('list'); $('filters').innerHTML=''; $('stats').innerHTML=''; shown=[];
+  const x=state.exam!=='list'&&exGet(state.exam);
+  if(!x){ const o=exOpt(), prof=exProfile(), act=exActive();
+    const rows=store.exams.slice().reverse().map(x=>{ const st=exState(x), solved=x.items.filter(it=>(x.res||{})[it.id]&&x.res[it.id].at).length;
+      return `<a class="row ex-row" href="#exam/${x.id}"><div><div class="t">${fmtDay(x.at)}<span class="num">${x.minutes}분 · ${x.items.length}문제</span></div></div>
+        <div class="r">${st==='done'?`<span class="c">${solved} / ${x.items.length} 해결</span><span class="status ${exScore(x)>=70?'solved':exScore(x)>=40?'helped':'tried'}">${exScore(x)}점</span>`:st==='run'?'<span class="status helped">진행 중</span>':'<span class="tag">시작 전</span>'}</div></a>`; }).join('');
+    el.innerHTML=`<div class="ex"><div class="ex-head"><a class="ib" href="#lc">← 목록</a><h2>모의고사</h2><span class="grow"></span><button class="ib" id="ex-export" type="button" title="모의고사와 풀이 기록을 글로 복사합니다. Claude 에게 붙여 주면 분석해 줍니다.">기록 내보내기</button></div>
+      ${act?`<a class="ex-banner" href="#exam/${act.id}">진행 중인 모의고사가 있습니다 →</a>`:''}
+      <form class="ex-new" id="ex-new">
+        <div class="ex-f"><label>풀 시간</label><div class="ex-chips">${[40,60,90,120,150].map(m=>`<button type="button" class="ib ${o.minutes===m?'on':''}" data-min="${m}">${m}분</button>`).join('')}<input type="number" id="ex-min" min="15" max="300" step="5" value="${o.minutes}" aria-label="풀 시간(분)"><span>분</span></div></div>
+        <div class="ex-f"><label>대상</label><select class="ib" id="ex-pool"><option value="new">안 푼 문제만</option><option value="tried">틀렸던 문제 포함</option><option value="all">푼 문제도 포함 (복습)</option></select></div>
+        <div class="ex-f"><label>기업</label><div class="ex-chips">${Object.entries(LC.companies).map(([c,n])=>`<label class="ex-co"><input type="checkbox" value="${c}" ${!o.cos.length||o.cos.includes(c)?'checked':''}>${esc(n)}</label>`).join('')}</div></div>
+        <button class="ib primary" type="submit">문제 뽑기</button><span class="ex-msg" id="ex-msg"></span>
+      </form>
+      <p class="ex-note">시간에 맞춰 문제 수와 난이도를 정합니다. 최근 3개월·30일 빈도, 문제를 낸 기업 수, 순위 급상승, 내가 자주 틀린 주제를 반영하고 한 묶음 안에서 주제가 겹치지 않게 고릅니다.<br>
+        내 속도 보정 <b>×${prof.speed.toFixed(2)}</b> ${prof.samples>=3?`(혼자 푼 ${prof.samples}문제 기준)`:'(혼자 푼 문제가 3개 쌓이면 내 속도에 맞춥니다)'}${prof.weak.length?` · 약한 주제 <b>${prof.weak.map(esc).join(', ')}</b>`:''}</p>
+      <h3 class="ex-h">지난 모의고사</h3>${rows||'<div class="empty" style="padding:30px 0">아직 없습니다.</div>'}</div>`;
+    $('ex-pool').value=o.pool; return; }
+  const st=exState(x), done=st==='done', res=x.res||{}, total=x.items.reduce((a,it)=>a+it.est,0);
+  const rows=x.items.map((it,i)=>{ const r=res[it.id], p=LC.problems.find(p=>'lc-'+p.n===it.id)||{};
+    const stat=r?(r.at?`<span class="status solved">정답 ${fmtClock(r.elapsed)}</span>`:`<span class="status tried">오답 ${r.passed}/${r.total}</span>`):'<span class="tag">미제출</span>';
+    if(st==='ready') return `<div class="row ex-item"><div class="ex-n">${i+1}</div><div><div class="t">문제 ${i+1}</div><div class="sub">시작하면 보입니다</div></div><div class="r"></div></div>`;
+    return `<a class="row ex-item" href="#solve/${it.id}"><div class="ex-n">${i+1}</div><div><div class="t">${esc(exTitle(it.id))}${done?`<span class="num">${it.id.slice(3)}</span>`:''}</div>
+      ${done?`<div class="sub">${lcDiffChip(it.d,false,true)} ${(p.topics||[]).map(esc).join(', ')} · 예상 ${it.est}분 · 중요도 ${it.imp}</div><div class="sub">뽑은 이유: ${esc(it.why.join(' · ')||'빈도')}</div>`:''}</div>
+      <div class="r">${r&&r.tries?`<span class="c">제출 ${r.tries}회</span>`:''}${stat}</div></a>`; }).join('');
+  const used=x.startedAt?Math.round(((x.endedAt||Date.now())-x.startedAt)/60000):0;
+  el.innerHTML=`<div class="ex"><div class="ex-head"><a class="ib" href="#exam">← 모의고사</a><h2>${fmtDay(x.at)}</h2><span class="grow"></span>
+      ${st==='ready'?'<button class="ib" id="ex-again" type="button">다시 뽑기</button><button class="ib primary" id="ex-start" type="button">시작</button>':''}${st==='run'?'<button class="ib" id="ex-finish" type="button">끝내기</button>':''}<button class="ib" id="ex-del" type="button">삭제</button></div>
+    <div class="stats">${done?`<div class="stat"><b>${exScore(x)}점</b><span>점수 (Easy 1 · Medium 2 · Hard 3, 오답은 통과 비율의 절반)</span></div>`:''}
+      <div class="stat"><b>${x.items.filter(it=>res[it.id]&&res[it.id].at).length} / ${x.items.length}</b><span>해결</span></div>
+      <div class="stat"><b id="ex-clock">${st==='run'?fmtClock((exEnd(x)-Date.now())/1000):done?used+'분':x.minutes+'분'}</b><span>${st==='run'?'남은 시간':done?`쓴 시간 / 제한 ${x.minutes}분${x.timeout?' (시간 종료)':''}`:'제한 시간'}</span></div>
+      <div class="stat"><b>${total}분</b><span>예상 풀이 시간</span></div></div>
+    ${x.startedAt?`<p class="ex-note" style="margin:0 2px 10px">시작 <b>${fmtDay(x.startedAt)}</b>${x.endedAt?` · 종료 <b>${fmtDay(x.endedAt)}</b>${x.timeout?' (시간 종료)':''}`:''} · 대상 ${({new:'안 푼 문제',tried:'틀렸던 문제 포함',all:'푼 문제 포함'})[x.opt.pool]} · ${x.opt.cos.map(c=>esc(LC.companies[c]||c)).join(', ')}</p>`:''}
+    ${st==='ready'?'<p class="ex-note">시작을 누르면 제한 시간이 흐르기 시작합니다. 시험 중에는 난이도·알고리즘·해설이 가려지고, 시간이 끝난 뒤의 제출은 점수에 들어가지 않습니다.</p>':''}
+    ${rows}</div>`; }
+document.addEventListener('click',ev=>{ const t=ev.target.closest('#ex-start,#ex-again,#ex-export,[data-min]'); if(!t) return;
+  if(t.dataset.min){ $('ex-min').value=t.dataset.min; t.parentElement.querySelectorAll('[data-min]').forEach(b=>b.classList.toggle('on',b===t)); return; }
+  if(t.id==='ex-export'){ const out={exported:new Date().toISOString(), exams:store.exams.map(x=>({at:fmtDay(x.at),minutes:x.minutes,state:exState(x),score:exState(x)==='done'?exScore(x):null,items:x.items.map(it=>({n:+it.id.slice(3),title:exTitle(it.id),d:it.d,est:it.est,why:it.why,res:(x.res||{})[it.id]||null}))})),
+      problems:LC.problems.filter(p=>store.problems['lc-'+p.n]&&(store.problems['lc-'+p.n].submissions||[]).length).map(p=>{ const r=store.problems['lc-'+p.n]; return {n:p.n,title:p.ko||p.en,d:p.d,topics:p.topics,status:pStatus('lc-'+p.n),subs:r.submissions.map(s=>({at:fmtDay(s.at),passed:s.passed,total:s.total,sec:s.elapsed}))}; })};
+    navigator.clipboard.writeText(JSON.stringify(out)).then(()=>{ t.textContent='복사했습니다'; },()=>{ t.textContent='복사하지 못했습니다'; }); return; }
+  const x=exGet(state.exam); if(!x) return;
+  if(t.id==='ex-start'){ const a=exActive(); if(a&&a.id!==x.id){ a.endedAt=Date.now(); exStop(a); } x.startedAt=Date.now(); store.examActive=x.id; saveStore(); render(); }
+  if(t.id==='ex-again'){ const n=exPick({minutes:x.minutes,pool:x.opt.pool,cos:x.opt.cos}); if(n){ x.items=n.items; saveStore(); render(); } } });
+document.addEventListener('click',ev=>{ const t=ev.target.closest('#ex-finish,#ex-del'); if(!t) return; const x=exGet(state.exam); if(!x) return;
+  if(!t.dataset.armed){ t.dataset.armed='1'; const old=t.textContent; t.textContent='한 번 더 누르면 '+old; setTimeout(()=>{ if(t.isConnected){ delete t.dataset.armed; t.textContent=old; } },2500); return; }
+  if(t.id==='ex-finish'){ x.endedAt=Date.now(); exStop(x); render(); }
+  else { if(exState(x)==='run'){ x.endedAt=Date.now(); exStop(x); } store.exams=store.exams.filter(e=>e!==x); saveStore(); location.hash='#exam'; } });
+document.addEventListener('submit',ev=>{ if(ev.target.id!=='ex-new') return; ev.preventDefault();
+  const minutes=clamp(Math.round(+$('ex-min').value||90),15,300), pool=$('ex-pool').value, cos=[...ev.target.querySelectorAll('.ex-co input:checked')].map(i=>i.value);
+  if(!cos.length){ $('ex-msg').textContent='기업을 하나 이상 고르세요.'; return; }
+  localStorage.setItem('lc:exam',JSON.stringify({minutes,pool,cos:cos.length===Object.keys(LC.companies).length?[]:cos}));
+  const x=exPick({minutes,pool,cos}); if(!x){ $('ex-msg').textContent='조건에 맞는 문제가 없습니다.'; return; }
+  store.exams.push(x); saveStore(); location.hash='#exam/'+x.id; });
+// 1초마다: 남은 시간 표시, 시간이 끝나면 마감
+setInterval(()=>{ const id=store.examActive; if(!id) { const c=$('s-exam'); if(c&&!c.hidden) c.hidden=true; return; } const x=exGet(id), chip=$('s-exam');
+  if(!x||exState(x)!=='run'){ chip.hidden=true; if(state.tab==='lc'&&state.exam&&!state.solving) render(); else if(state.solving&&x&&x.items.some(it=>it.id===state.solving)) location.hash='#exam/'+x.id; return; }
+  const left=fmtClock((exEnd(x)-Date.now())/1000), solved=x.items.filter(it=>(x.res||{})[it.id]&&x.res[it.id].at).length;
+  chip.hidden=!state.solving; chip.href='#exam/'+x.id; chip.textContent=`모의고사 ${left} · ${solved}/${x.items.length}`; chip.classList.toggle('late',exEnd(x)-Date.now()<300000);
+  const c=$('ex-clock'); if(c&&state.exam===x.id) c.textContent=left; },1000);
 
 route();
 document.addEventListener('click',ev=>{ if(ev.target.closest('#s-retry')){ state.retry=true; render(); window.scrollTo(0,0); } });
