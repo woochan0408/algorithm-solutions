@@ -27,7 +27,7 @@
     return out;
   }
   function prepare(sql) {
-    return split(sql).map(p => {
+    return parenUnion(split(sql).map(p => {
       if (p.lit) return p.t[0] === "'" || p.t[0] === '"' ? p.t.replace(/\\'/g, "''") : p.t;
       return p.t
         .replace(/\//g, "*1.0/")
@@ -37,9 +37,40 @@
         .replace(/\bLEFT\s*\(/gi, "MY_LEFT(")
         .replace(/\bRIGHT\s*\(/gi, "MY_RIGHT(")
         .replace(/\bIF\s*\(/gi, "IIF(")
+        .replace(/\bGREATEST\s*\(/gi, "MAX(")     // SQLite 의 MAX(a, b, …)·MIN(a, b, …) 이 같은 일을 한다 (NULL 이 있으면 NULL)
+        .replace(/\bLEAST\s*\(/gi, "MIN(")
         .replace(/\bCURDATE\s*\(\s*\)|\bCURRENT_DATE\s*\(\s*\)/gi, "DATE('now','localtime')")
         .replace(/\bNOW\s*\(\s*\)/gi, "DATETIME('now','localtime')");
-    }).join("").replace(/;\s*$/, "");
+    }).join("").replace(/;\s*$/, "").replace(/^(\s*)DELETE\s+(\w+)\s+FROM\s+([^;]+)/i, multiDelete));
+  }
+  // MySQL 의 "(SELECT … LIMIT 1) UNION ALL (SELECT … LIMIT 1)" → SQLite 는 괄호로 시작하는 SELECT 를 받지 않으므로 서브쿼리로 감싼다
+  function parenUnion(q) {
+    if (!/^\s*\(\s*SELECT\b/i.test(q)) return q;
+    let out = "", i = 0, n = 0;
+    while (i < q.length) {
+      const m = /^\s*/.exec(q.slice(i)); out += m[0]; i += m[0].length;
+      if (q[i] !== "(") break;
+      let d = 0, j = i, quote = "";
+      for (; j < q.length; j++) {
+        const c = q[j];
+        if (quote) { if (c === quote) quote = ""; continue; }
+        if (c === "'" || c === '"' || c === "`") quote = c;
+        else if (c === "(") d++;
+        else if (c === ")" && --d === 0) break;
+      }
+      if (j >= q.length) return q;
+      out += `SELECT * FROM ${q.slice(i, j + 1)} AS _u${n++}`; i = j + 1;
+      const u = /^\s*UNION(\s+ALL|\s+DISTINCT)?\b/i.exec(q.slice(i));
+      if (!u) break;
+      out += u[0].replace(/\s+DISTINCT/i, ""); i += u[0].length;
+    }
+    return out + q.slice(i);
+  }
+  // MySQL 의 "DELETE p1 FROM Person p1 JOIN Person p2 ON …" (또는 "FROM Person p1, Person p2 WHERE …") 를 SQLite 문법으로 바꾼다
+  function multiDelete(all, lead, alias, rest) {
+    const m = new RegExp("(?:\\bFROM\\s+|\\bJOIN\\s+|,\\s*|^\\s*)(\\w+)\\s+(?:AS\\s+)?" + alias + "\\b", "i").exec(rest);
+    const table = m ? m[1] : alias;
+    return `${lead}DELETE FROM ${table} WHERE rowid IN (SELECT ${alias}.rowid FROM ${rest})`;
   }
   // 맨 바깥 ORDER BY 를 떼어 "SELECT * FROM (본문) ORDER BY …" 로 감싼다
   function wrapOrder(q) {
@@ -100,7 +131,9 @@
     MOD: (a, b) => (a === null || b === null || Number(b) === 0 ? null : Number(a) % Number(b)),
     POW: (a, b) => (a === null || b === null ? null : Math.pow(a, b)), POWER: (a, b) => (a === null || b === null ? null : Math.pow(a, b)),
     SQRT: a => (a === null ? null : Math.sqrt(a)), FLOOR: a => (a === null ? null : Math.floor(a)), CEIL: a => (a === null ? null : Math.ceil(a)), CEILING: a => (a === null ? null : Math.ceil(a)),
-    REGEXP: (pat, s) => (pat === null || s === null ? null : new RegExp(String(pat), "i").test(String(s)) ? 1 : 0),
+    // MySQL 문자열의 '\\\\.' 은 정규식 \\. 이다. 이 엔진은 문자열의 역슬래시를 풀지 않으므로 여기서 푼다.
+    REGEXP: (pat, s) => (pat === null || s === null ? null : new RegExp(String(pat).replace(/\\\\/g, "\\"), "i").test(String(s)) ? 1 : 0),
+    REGEXP_LIKE: (s, pat, flags) => (pat === null || s === null ? null : new RegExp(String(pat).replace(/\\\\/g, "\\"), /c/.test(String(flags || "")) ? "" : "i").test(String(s)) ? 1 : 0),
     BIN: n => (n === null ? null : Number(n).toString(2)), CONV: (n, f, t) => (n === null ? null : parseInt(String(n), f).toString(t).toUpperCase()),
   };
   function register(db) { for (const [name, fn] of Object.entries(FUNCS)) db.create_function(name, fn); }
