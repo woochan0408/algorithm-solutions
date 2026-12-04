@@ -350,7 +350,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const TIER_ORDER = ['Bronze','Silver','Gold','Platinum','Diamond','Ruby','Lv.1','Lv.2','Lv.3','Lv.4','Lv.5','기타'];
 const TIER_KO = {Bronze:'브론즈',Silver:'실버',Gold:'골드',Platinum:'플래티넘',Diamond:'다이아',Ruby:'루비'};
-const state = {solving:null, tab:'algo', q:'', retry:false, sort:'new', lcSort:'ov', f:{cat:new Set(), tier:new Set(), source:new Set(), kw:new Set(), co:new Set(), ov:new Set(), diff:new Set(), st:new Set(), where:new Set(), topic:new Set()}, limit:80, cur:null, exam:null};
+const state = {solving:null, tab:'algo', q:'', retry:false, sort:'new', lcSort:'ov', f:{cat:new Set(), tier:new Set(), source:new Set(), kw:new Set(), co:new Set(), ov:new Set(), diff:new Set(), st:new Set(), where:new Set(), topic:new Set(), plan:new Set()}, limit:80, cur:null, exam:null};
 let LC = null;   // 리트코드 목록 (비밀번호로 연 뒤에만 채워진다)
 // 숨기기 설정: n=안 푼 문제, s=푼 문제 / d=난이도, t=알고리즘 (localStorage lc:hide)
 let lcHideSet = (()=>{ try{ return Object.assign({nd:false,nt:false,sd:false,st:false}, JSON.parse(localStorage.getItem('lc:hide')||'{}')); }catch(_){ return {nd:false,nt:false,sd:false,st:false}; } })();
@@ -373,6 +373,7 @@ function groups(){
     ['ov','겹침',e=>[e.overlap+'곳'],['4곳','3곳','2곳','1곳']],
     ['diff','난이도',e=>[LC_DIFF[e.d]],['Easy','Medium','Hard']],
     ['st','상태',e=>[LC_ST[pStatus(e.id)]],Object.values(LC_ST)],
+    ['plan','공식 묶음',e=>(e.plans||[]).map(k=>LC_PLAN[k]||k),Object.values(LC_PLAN)],
     ['where','푸는 곳',e=>[e.where],null],
     ['topic','주제',e=>e.keywords,null]];
   return state.tab==='algo'
@@ -782,15 +783,18 @@ function exRecord(id,passed,total,elapsed){ const x=exHas(id); if(!x) return; if
   const r=x.res[id]||(x.res[id]={passed:0,total,tries:0}); r.tries++; r.total=total; if(passed>r.passed) r.passed=passed;
   if(passed===total&&!r.at){ r.at=Date.now(); r.elapsed=elapsed; }
   if(x.items.every(it=>x.res[it.id]&&x.res[it.id].at)){ x.endedAt=Date.now(); exStop(x); } saveStore(); }
-// 중요도 0~1: 최근 3개월 빈도 40% · 최근 30일 20% · 6개월 15% · 문제를 낸 기업 수 20% · 급상승/새로 들어옴 5%
+// 중요도 0~1: 최근 3개월 빈도 33% · 30일 15% · 6개월 10% · 전체 기업 빈도 15% · 출제 횟수(기업 태그) 17% · 공식 묶음 5% · 급상승/새로 들어옴 5%
+const LC_PLAN={TI150:'Top Interview 150',L100:'Top 100 Liked',LC75:'LeetCode 75',PA100:'Premium Algo 100',BS42:'Binary Search',SQL50:'SQL 50',ASQL50:'Advanced SQL 50'};
 function lcImportance(p,cos){ const fq=p.fq||{}, av=w=>cos.reduce((a,c)=>a+(((fq[w]||{})[c]||[0])[0]),0)/cos.length/100;
   const hot=['1','3'].some(w=>cos.some(c=>{ const v=(fq[w]||{})[c]; return v&&(v[2]||v[3]); }));
-  const br=p.co?Math.min(1,(p.co[0]+0.5*p.co[1])/12):Object.keys(fq['6']||{}).length/4*0.5;
-  return 0.4*av('3')+0.2*av('1')+0.15*av('6')+0.2*br+(hot?0.05:0); }
+  const br=p.tc?Math.min(1,Math.log1p(p.tc[0]+0.5*p.tc[1])/Math.log1p(150)):Object.keys(fq['6']||{}).length/4*0.5;
+  const plan=(p.plans||[]).some(k=>k==='TI150'||k==='L100'||k==='LC75');
+  return 0.33*av('3')+0.15*av('1')+0.10*av('6')+0.15*(p.gf||0)/100+0.17*br+(plan?0.05:0)+(hot?0.05:0); }
 // 내 기록에서 읽는 것: 주제별 실패율, 풀이 속도(예상 시간 대비)
 function exProfile(){ const ps=LC.problems.filter(p=>p.ready), med={};
   for(const d of 'EMH'){ const a=ps.filter(p=>p.d===d).map(p=>p.ac).sort((x,y)=>x-y); med[d]=a.length?a[a.length>>1]:50; }
-  const base=p=>EX_BASE[p.d]*clamp(1+(med[p.d]-p.ac)/100*1.2,0.7,1.5);
+  const LV={Junior:0.85,'Mid Level':0.95,Senior:1.05,Staff:1.12,'Senior Staff':1.2,Principal:1.3};
+  const base=p=>EX_BASE[p.d]*clamp(1+(med[p.d]-p.ac)/100*1.2,0.7,1.5)*(LV[p.lvl]||1);
   const topic={}, ratios=[]; let n=0;
   for(const p of ps){ const r=store.problems['lc-'+p.n]; if(!r||!r.submissions||!r.submissions.length) continue; n++;
     const ok=r.submissions.find(s=>s.passed===s.total), clean=ok&&!r.helped;
@@ -822,7 +826,7 @@ function exPick(opt){ const prof=exProfile(), T=opt.minutes, cos=opt.cos.length?
   const items=best.set.sort((a,b)=>D[a.p.d]-D[b.p.d]||a.est-b.est).map(c=>{ const p=c.p, why=[], f3=(p.fq||{})['3']||{}, f1=(p.fq||{})['1']||{};
     const top=cos.filter(c2=>f3[c2]).sort((a,b)=>f3[b][0]-f3[a][0])[0]; if(top) why.push(`${LC.companies[top]} 3개월 빈도 ${f3[top][0]}`);
     if(cos.some(c2=>f1[c2])) why.push('최근 30일에도 출제'); if(['1','3'].some(w=>cos.some(c2=>{ const v=((p.fq||{})[w]||{})[c2]; return v&&v[2]; }))) why.push('순위 급상승');
-    if(p.co&&p.co[0]>=6) why.push(`최근 3개월 ${p.co[0]}개 기업`);
+    if(p.tc&&p.tc[0]>=20) why.push(`최근 3개월 ${p.co[0]>=10?'10곳 이상':p.co[0]+'곳'}에서 ${p.tc[0]}회`); if((p.plans||[]).length) why.push(p.plans.map(k=>LC_PLAN[k]||k).join(', '));
     const wt=(p.topics||[]).filter(t=>prof.weak.includes(t)); if(wt.length) why.push('약한 주제: '+wt.join(', ')); if(pStatus('lc-'+p.n)==='tried') why.push('전에 틀린 문제');
     return {id:'lc-'+p.n, d:p.d, est:c.est, imp:Math.round(c.imp*100), why}; });
   return {id:'e'+Date.now().toString(36), at:Date.now(), minutes:T, opt:{pool:opt.pool,cos}, items, startedAt:0, endedAt:0, res:{}}; }

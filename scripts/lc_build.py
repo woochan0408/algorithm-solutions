@@ -214,6 +214,9 @@ def main():
             e["co"] = p["tags"]
         if p.get("sim"):        # 비슷한 문제 번호
             e["sim"] = p["sim"]
+        for k in ("tc", "gf", "plans", "lvl"):     # 출제 횟수 합, 전체 기업 기준 빈도, 학습 묶음, 리트코드가 붙인 수준
+            if p.get(k):
+                e[k] = p[k]
         index.append(e)
     (PLAIN / "index.json").write_text(json.dumps({
         "fetched": lists["fetched"], "window": lists["window"], "companies": lists["companies"], "problems": index,
