@@ -217,6 +217,7 @@ a.ib:hover{text-decoration:none}
 .sqld table{border-collapse:collapse;font-size:13px;display:block;overflow-x:auto;max-width:100%}
 .sqld th,.sqld td{border:1px solid var(--line);padding:5px 9px;text-align:left;white-space:nowrap}
 .sqld th{background:var(--panel);font-weight:600}
+.lcsql table{border-collapse:collapse;font-size:13px;display:block;overflow-x:auto;max-width:100%;margin:6px 0 4px}.lcsql th,.lcsql td{border:1px solid var(--line);padding:5px 9px;text-align:left;white-space:nowrap}.lcsql th{background:var(--panel);font-weight:600}.lcsql h4{margin:10px 0 0;font-size:14px}
 .sqld hr{border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}
 .sqld blockquote{margin:0;padding:8px 14px;border-left:3px solid var(--line);color:var(--sub)}
 .verdict:not(.ok):not(.bad){font-size:14px;color:var(--sub)}
@@ -677,9 +678,10 @@ function armTwice(btn,label,confirmLabel,action){ let armed=false,t; btn.addEven
 let solveCleanup=null;
 function closeSolve(){ if(!state.solving) return; if(solveCleanup){ solveCleanup(); solveCleanup=null; } state.solving=null; $('solve').hidden=true; document.body.classList.remove('solving','open'); state.cur=null; document.title='Algorithm Solutions'; }
 async function openSolve(id){
-  const isSql=id.startsWith('sql-'), isLc=id.startsWith('lc-');
+  let isSql=id.startsWith('sql-'); const isLc=id.startsWith('lc-');
   if(isLc&&!LC&&!(await lcLoad())){ location.hash='#lc'; return; }
-  const found=isLc?LC.entries.find(e=>e.id===id&&e.ready):(isSql?DATA.sqlPractice:DATA.practice).find(p=>p.id===id); if(!found){ location.hash=isLc?'#lc':''; return; }
+  const found=isLc?LC.all.find(e=>e.id===id&&e.ready):(isSql?DATA.sqlPractice:DATA.practice).find(p=>p.id===id); if(!found){ location.hash=isLc?'#lc':''; return; }
+  if(isLc&&found.other==='SQL') isSql=true;      // 프리미엄 탭의 SQL 문제
   const meta=isLc?{id,title:found.ko||found.en}:found;
   if(state.solving===id) return;
   closeSolve(); state.solving=id; if(!(isLc&&state.tab==='lc')) setTab(isLc?'lc':isSql?'sql':'algo'); render();
@@ -698,7 +700,7 @@ async function openSolve(id){
   const ioRows=isSql?'':p.examples.map(ex=>`<tr>${ex.args.map(a=>`<td>${esc(pyRepr(a))}</td>`).join('')}<td>${esc(pyRepr(ex.expected))}</td></tr>`).join('');
   const lv=(meta.level||'').replace(/\s+/g,'');
   const ioTable=isSql?'':`<h3>입출력 예</h3><div style="overflow-x:auto"><table class="io-table"><tr>${p.params.map(x=>`<th>${esc(x)}</th>`).join('')}<th>result</th></tr>${ioRows}</table></div>`;
-  if(isLc){ const hd=lcHide(id); $('s-desc').innerHTML=`<div class="desc-inner"><div class="p-meta">${lcDiffChip(p.diff,hd.d)}${hd.t?'':p.topics.map(k=>`<span class="tag">${esc(k)}</span>`).join('')}<span>LeetCode ${p.num}</span></div><h1>${esc(p.title)}</h1><p class="en">${esc(p.en)}</p>
+  if(isLc){ const hd=lcHide(id); $('s-desc').innerHTML=`<div class="desc-inner${isSql?' lcsql':''}"><div class="p-meta">${lcDiffChip(p.diff,hd.d)}${hd.t?'':p.topics.map(k=>`<span class="tag">${esc(k)}</span>`).join('')}<span>LeetCode ${p.num}</span></div><h1>${esc(p.title)}</h1><p class="en">${esc(p.en)}</p>
     ${p.description.includes('<h3>입출력 예 설명</h3>')?p.description.replace('<h3>입출력 예 설명</h3>',ioTable+'<h3>입출력 예 설명</h3>'):p.description+ioTable}</div>`;
     editBtn.hidden=!!inExam; armTwice(editBtn,'해설','한 번 더 누르면 해설 열기',()=>openEditorial(p)); }
   else if(isSql) $('s-desc').innerHTML=`<div class="desc-inner sqld"><div class="p-meta"><span class="tier etc">SQL</span><span>자작 문제</span></div><h1>${esc(p.title)}</h1>${p.description}</div>`;
@@ -749,18 +751,28 @@ async function openSolve(id){
       ${res.error?`<pre class="err">${esc(res.error)}</pre>`:''}${res.stdout?`<pre class="out">${esc(res.stdout)}</pre>`:''}</div>`; }
   let busy=false; const setButtons=d=>['run','submit'].forEach(i=>$(i).disabled=d);
   const waitMsg=m=>`<p class="hint">${workerReady?m:'파이썬을 불러오는 중입니다. 처음 한 번만 몇 초 걸립니다…'}</p>`;
+  // SQL 채점. 자작 문제는 데이터 하나, 프리미엄 문제는 예시 + 숨은 데이터 여러 개(p.tests)
+  const sortRows=rows=>rows.map(r=>r.map(sqlNorm)).sort((a,b)=>a.join('\u0001')<b.join('\u0001')?-1:1);
+  function sqlWhy(t,got){ const exp=t.expected; if(got.empty) return exp.rows.length?'SELECT 문이 결과를 돌려주지 않았습니다.':'';
+    const loose=p.ordered===false, why=sqlDiff(loose?{columns:exp.columns,rows:sortRows(exp.rows)}:exp, loose?{columns:got.columns,rows:sortRows(got.rows)}:got);
+    return !why||(t.alt||[]).some(e=>!sqlDiff(e,got))?'':why; }
   async function sqlGo(submit){ if(busy) return; busy=true; setButtons(true); setResult('<p class="hint">실행 중…</p>');
-    const code=cm.getValue(), out=await runSql(p.setup,code); busy=false; if(state.solving!==id) return; setButtons(false);
-    let ok=false, body;
-    if(out.timeout) body='<div class="verdict bad">시간 초과</div><p>15초 안에 끝나지 않았습니다.</p>';
-    else if(out.error) body=`<div class="verdict bad">실행 에러</div><pre class="err">${esc(out.error)}</pre>`;
-    else if(out.empty) body='<div class="verdict bad">결과 없음</div><p>SELECT 문이 결과를 돌려주지 않았습니다.</p>';
-    else if(!submit) body=`<div class="verdict">${out.rows.length}행</div>`+sqlTable(out.columns,out.rows);
-    else { const why=sqlDiff(p.expected,out); ok=!why||(p.expectedAlt||[]).some(e=>!sqlDiff(e,out));
-      body=ok?`<div class="verdict ok">정답입니다</div><p>풀이 시간 <b>${fmtClock(elapsed())}</b></p>`+sqlTable(out.columns,out.rows)
-        :`<div class="verdict bad">틀렸습니다</div><p>${esc(why)}</p><p class="hint">내 결과</p>${sqlTable(out.columns,out.rows)}<p class="hint">기대 결과</p>${sqlTable(p.expected.columns,p.expected.rows)}`; }
+    const code=cm.getValue(), tests=p.tests||[{setup:p.setup,expected:p.expected,alt:p.expectedAlt}], full=p.after?code.replace(/;\s*$/,'')+';\n'+p.after:code;
+    let ok=false, body='', passed=0, out=null;
+    for(let i=0;i<(submit?tests.length:1);i++){ const t=tests[i]; out=await runSql(t.setup,full); if(state.solving!==id){ busy=false; return; }
+      const head=tests.length>1&&submit?`<div class="verdict bad">틀렸습니다 · ${passed} / ${tests.length}</div>`:'';
+      if(out.timeout){ body=(head||'<div class="verdict bad">시간 초과</div>')+'<p>15초 안에 끝나지 않았습니다.</p>'; break; }
+      if(out.error){ body=(head||'<div class="verdict bad">실행 에러</div>')+(head?`<p>${i?'숨은 데이터 '+i:'예시 데이터'}에서 실행 에러</p>`:'')+`<pre class="err">${esc(out.error)}</pre>`; break; }
+      if(!submit){ body=out.empty?'<div class="verdict bad">결과 없음</div><p>SELECT 문이 결과를 돌려주지 않았습니다.</p>':`<div class="verdict">${out.rows.length}행</div>`+sqlTable(out.columns,out.rows); break; }
+      const why=sqlWhy(t,out);
+      if(why){ body=(head||'<div class="verdict bad">틀렸습니다</div>')+`<p>${tests.length>1?(i?`숨은 데이터 ${i}: `:'예시 데이터: '):''}${esc(why)}</p><p class="hint">내 결과</p>${out.empty?'<p>(행 없음)</p>':sqlTable(out.columns,out.rows)}<p class="hint">기대 결과</p>${t.expected.rows.length?sqlTable(t.expected.columns,t.expected.rows):'<p>(행 없음)</p>'}`
+          +(i?`<details style="margin-top:8px"><summary class="hint" style="cursor:pointer">이 데이터 보기</summary><pre class="out">${esc(t.setup)}</pre></details>`:''); break; }
+      passed++; }
+    busy=false; setButtons(false);
+    if(submit&&passed===tests.length){ ok=true; body=`<div class="verdict ok">정답입니다${tests.length>1?` · ${passed} / ${tests.length}`:''}</div><p>풀이 시간 <b>${fmtClock(elapsed())}</b></p>`+(out.empty?'':sqlTable(out.columns,out.rows)); }
     if(submit){ if(ok&&r.timer.running){ r.timer.elapsed=elapsed(); r.timer.running=false; }
-      r.submissions.push({at:Date.now(),code,passed:ok?1:0,total:1,elapsed:Math.round(elapsed())}); saveStore(); tick(); tabHist.textContent=`제출 기록 (${r.submissions.length})`; }
+      r.submissions.push({at:Date.now(),code,passed:tests.length>1?passed:(ok?1:0),total:tests.length,elapsed:Math.round(elapsed())}); saveStore(); tick(); tabHist.textContent=`제출 기록 (${r.submissions.length})`;
+      exRecord(id,passed,tests.length,Math.round(elapsed())); }
     setResult(body); }
   async function doRun(){ if(isSql) return sqlGo(false); if(busy) return; busy=true; setButtons(true); setResult(waitMsg('실행 중…'));
     const out=await runPython(cm.getValue(),p.examples,RUN_MS,p.judge); busy=false; if(state.solving!==id) return; setButtons(false);
@@ -812,7 +824,7 @@ function lcImportance(p,cos){ const fq=p.fq||{}, av=w=>cos.reduce((a,c)=>a+(((fq
   const plan=(p.plans||[]).some(k=>k==='TI150'||k==='L100'||k==='LC75');
   return 0.33*av('3')+0.15*av('1')+0.10*av('6')+0.15*(p.gf||0)/100+0.17*br+(plan?0.05:0)+(hot?0.05:0); }
 // 내 기록에서 읽는 것: 주제별 실패율, 풀이 속도(예상 시간 대비)
-function exProfile(){ const ps=LC.problems.filter(p=>p.ready), med={};
+function exProfile(){ const ps=LC.problems.filter(p=>p.ready&&!p.other), med={};
   for(const d of 'EMH'){ const a=ps.filter(p=>p.d===d).map(p=>p.ac).sort((x,y)=>x-y); med[d]=a.length?a[a.length>>1]:50; }
   const LV={Junior:0.85,'Mid Level':0.95,Senior:1.05,Staff:1.12,'Senior Staff':1.2,Principal:1.3};
   const base=p=>EX_BASE[p.d]*clamp(1+(med[p.d]-p.ac)/100*1.2,0.7,1.5)*(LV[p.lvl]||1);
@@ -827,7 +839,7 @@ function exProfile(){ const ps=LC.problems.filter(p=>p.ready), med={};
   return {est:p=>Math.round(base(p)*speed), speed, samples:ratios.length, attempted:n, weakOf, weak, topic}; }
 // opt: {minutes, pool:'new'|'tried'|'all', cos:[기업 코드]}
 function exPick(opt){ const prof=exProfile(), T=opt.minutes, cos=opt.cos.length?opt.cos:Object.keys(LC.companies);
-  const cand=LC.problems.filter(p=>{ if(!p.ready) return false; const st=pStatus('lc-'+p.n);
+  const cand=LC.problems.filter(p=>{ if(!p.ready||p.other) return false; const st=pStatus('lc-'+p.n);
     if(opt.pool==='new'&&st!=='new') return false; if(opt.pool==='tried'&&(st==='solved'||st==='helped')) return false;
     return cos.some(c=>Object.values(p.fq||{}).some(f=>f[c])); }).map(p=>{ const imp=lcImportance(p,cos), tp=p.topics||[];
       const wk=tp.length?tp.reduce((a,t)=>a+prof.weakOf(t),0)/tp.length:1/3, tried=pStatus('lc-'+p.n)==='tried';

@@ -40,7 +40,7 @@ SRC = ROOT / "private/lc"
 PLAIN = SRC / "out"
 OUT = ROOT / "practice/lc"
 
-# 파이썬으로 채점할 수 없는 문제 (리트코드에서 바로 푼다)
+# 파이썬 문제가 아닌 것. SQL 은 문제 파일(KIND = "sql")을 만들면 페이지에서 풀 수 있고, 나머지는 리트코드에서 바로 푼다
 OTHER = {
     "SQL": {175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 196, 197, 262, 511, 550, 570, 577, 584, 585, 586,
             595, 601, 602, 610, 619, 620, 1045, 1068, 1141, 1148, 1158, 1164, 1174, 1193, 1204, 1211, 1251,
@@ -88,11 +88,100 @@ def _has_unsafe_int(x):
     return False
 
 
+def sql_run(jobs):
+    r = subprocess.run(["node", str(ROOT / "scripts/lc_sqlrun.mjs")], input=json.dumps(jobs), capture_output=True, text=True)
+    if r.returncode:
+        raise SystemExit("SQL 실행기 오류 (private/lc/sqltool 에 sql.js 가 설치되어 있는지 확인):\n" + r.stderr[-800:])
+    return json.loads(r.stdout)
+
+
+def _sql_norm(v):
+    """페이지의 sqlNorm 과 같은 규칙: NULL, 앞뒤 공백 제거, 숫자는 값으로 비교."""
+    if v is None:
+        return "NULL"
+    t = str(v).strip()
+    try:
+        x = float(t)
+        if x != x or x in (float("inf"), float("-inf")):
+            return t
+        x = round(x, 6)
+        return str(int(x)) if x == int(x) else repr(x)
+    except ValueError:
+        return t
+
+
+def _sql_same(exp, got, ordered):
+    if "error" in got:
+        return False
+    a = [[_sql_norm(v) for v in r] for r in exp["rows"]]
+    b = [[_sql_norm(v) for v in r] for r in got["rows"]]
+    if got.get("empty"):
+        return not a
+    if len(exp["columns"]) != len(got["columns"]):
+        return False
+    return a == b if ordered else sorted(a) == sorted(b)
+
+
+def build_sql(m, path: Path, meta: dict, write: bool) -> dict:
+    """SQL 문제 (KIND = "sql"). 문제 파일이 정의하는 것:
+        SETUP      리트코드 예시의 표를 만드는 코드 (CREATE · INSERT)
+        EXPECTED   (컬럼 이름들, 행들) 리트코드 예시의 답 그대로
+        ORDERED    True 면 행 순서까지 비교 (문제가 정렬을 요구할 때). 기본 False
+        TESTS      [표 만드는 코드, …] 숨은 데이터. 기대 결과는 정답 쿼리로 계산한다
+        SOLUTION   정답 쿼리 (MySQL 문법)
+        WRONG      [(이름, 쿼리), …] 흔한 오답. 데이터가 하나 이상 걸러내야 한다
+        AFTER      (선택) 제출한 문장 뒤에 이어 실행할 SELECT. DELETE·UPDATE 문제에서 결과를 확인할 때 쓴다
+    """
+    pid = m.ID
+    ordered = bool(getattr(m, "ORDERED", False))
+    after = getattr(m, "AFTER", "")
+    full = lambda q: (q.strip().rstrip(";") + ";\n" + after) if after else q
+    setups = [m.SETUP.strip()] + [t.strip() for t in getattr(m, "TESTS", [])]
+    t0 = time.perf_counter()
+    res = sql_run([{"setup": s, "query": full(m.SOLUTION)} for s in setups])
+    took = time.perf_counter() - t0
+    for i, r in enumerate(res):
+        if "error" in r:
+            fail(pid, f"정답 쿼리가 데이터 {i + 1}에서 에러: {r['error']}")
+    example = {"columns": list(m.EXPECTED[0]), "rows": json.loads(json.dumps([list(r) for r in m.EXPECTED[1]]))}
+    if not _sql_same(example, res[0], ordered):
+        fail(pid, f"정답 쿼리가 예시를 틀림: 기대 {example['rows']!r}, 결과 {res[0].get('rows')!r}")
+    if not res[0].get("empty") and [c.lower() for c in res[0]["columns"]] != [c.lower() for c in example["columns"]]:
+        fail(pid, f"정답 쿼리의 컬럼 이름이 예시와 다름: {res[0]['columns']} / {example['columns']}")
+    tests = [{"setup": setups[0], "expected": example}]
+    for s, r in zip(setups[1:], res[1:]):
+        tests.append({"setup": s, "expected": {"columns": example["columns"], "rows": [] if r.get("empty") else r["rows"]}})
+    if len(tests) < 4:
+        fail(pid, "숨은 데이터(TESTS)가 3개 이상 필요함")
+    wrong_n = 0
+    for name, q in getattr(m, "WRONG", []):
+        wrong_n += 1
+        got = sql_run([{"setup": t["setup"], "query": full(q)} for t in tests])
+        if all(_sql_same(t["expected"], g, ordered) for t, g in zip(tests, got)):
+            fail(pid, f"오답 쿼리 '{name}'가 모든 데이터를 통과함. 이 오답을 잡는 데이터를 넣어야 함")
+    if wrong_n < 2:
+        fail(pid, "오답 쿼리(WRONG)가 2개 이상 필요함")
+    data = {
+        "id": f"lc-{pid}", "num": pid, "kind": "sql", "title": m.TITLE, "en": meta["title"], "slug": meta["slug"],
+        "diff": meta["diff"], "topics": m.TOPICS, "template": getattr(m, "TEMPLATE", "-- 코드를 입력하세요\nSELECT \n"),
+        "description": m.DESCRIPTION.strip(), "editorial": m.EDITORIAL.strip(), "solution": m.SOLUTION.strip() + "\n",
+        "ordered": ordered, "after": after, "tests": tests,
+    }
+    raw = json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode()
+    print(f"p{pid:04d} {m.TITLE}: SQL · 데이터 {len(tests)} · 오답 {wrong_n} · {took:.2f}초 · {len(raw) // 1000}KB")
+    dest = (PLAIN if write else SRC / "check") / "p"
+    dest.mkdir(parents=True, exist_ok=True)
+    (dest / f"{pid}.json").write_bytes(raw)
+    return {"title": m.TITLE, "topics": m.TOPICS}
+
+
 def build_problem(path: Path, meta: dict, write: bool = True) -> dict:
     spec = importlib.util.spec_from_file_location(path.stem, path)
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     pid = m.ID
+    if getattr(m, "KIND", "") == "sql":
+        return build_sql(m, path, meta, write)
     judge = getattr(m, "JUDGE", {})
     rng = random.Random(pid)
 

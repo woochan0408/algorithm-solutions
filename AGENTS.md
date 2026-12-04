@@ -114,6 +114,13 @@ python3 scripts/add.py --file solutions/DP/문제이름_1234.md --title "문제 
 - 채점 방식(`JUDGE`)은 `practice/harness.py` 머리말에 있다: 순서 무관 비교, 실수 오차, 검사 함수, 제자리 수정, 클래스 설계, `ListNode`·`TreeNode` 변환.
 - 브라우저의 파이썬은 서너 배 느리고 제출 전체 제한이 30초다. 빌드 출력의 걸린 시간이 4초를 넘으면 테스트를 줄인다.
 
+### SQL 문제 (프리미엄 탭에서 푸는 SQL)
+
+- 문제 파일에 `KIND = "sql"`을 두면 SQL 문제로 빌드한다. 본보기는 `p0175.py`. 항목: `SETUP`(리트코드 예시의 표), `EXPECTED`(예시의 답), `ORDERED`(행 순서 비교 여부), `TESTS`(숨은 데이터 3개 이상), `SOLUTION`(MySQL 쿼리), `WRONG`(오답 쿼리 2개 이상), 선택 `AFTER`(DELETE·UPDATE 문제에서 결과를 확인할 SELECT).
+- 빌드는 `scripts/lc_sqlrun.mjs`로 브라우저와 같은 엔진(sql.js + `practice/sqlcompat.js`)을 돌린다. sql.js는 `private/lc/sqltool`에 설치한다: `(cd private/lc/sqltool && npm install sql.js@1.10.3)`.
+- 원문과 스키마는 `private/lc/raw/sql/p<번호>.txt`. 함수 본문을 채우는 문제(177)처럼 엔진이 지원하지 않는 문제는 만들지 않는다.
+- 모의고사는 SQL 문제를 뽑지 않는다.
+
 ### 문제를 추가하는 순서
 
 1. 사용자가 로그인해 둔 Chrome에서 문제 페이지를 열어 본문을 읽는다(기업별 목록과 일부 문제는 프리미엄 전용이라 로그인이 필요하다). 리트코드 API를 직접 호출하지 않는다.
