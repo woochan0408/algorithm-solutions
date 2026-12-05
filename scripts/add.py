@@ -6,7 +6,7 @@
 
 2) 항목을 직접 지정
      python scripts/add.py --file solutions/DP/징검다리건너기_자작.md --title "징검다리 건너기" --emoji 🪨 \
-         --url https://... --source 자작 --tier Lv.2 --date 2026-12-02 --comment "불가능 상태는 -inf" [--retry]
+         --url https://... --source 자작 --tier Lv.2 --date 2026-12-02 --comment "불가능 상태는 -inf"
      python scripts/add.py --file SQL/solves/프로그래머스_59047.md --title "..." --url https://... \
          --source 프로그래머스 --keywords "JOIN,GROUP BY" --date 2026-03-02
 
@@ -71,15 +71,15 @@ def norm_date(s: str) -> str:
 
 def from_row(row: str):
     c = cells(row)
-    if len(c) == 8:  # 알고리즘: 유형|티어|문제|출처|풀이|날짜|Comment|RE?
+    if len(c) == 8:  # 알고리즘: 유형|티어|문제|출처|풀이|날짜|Comment|(마지막 칸은 쓰지 않는다)
         url, title = link(c[2])
         emoji, name = split_title(title)
         f, _ = link(c[4])
         f = unquote(html.unescape(f or "")).lstrip("./")
         return "algo", {"category": f.split("/")[1] if f.count("/") >= 2 else "", "tier": parse_tier(c[1]), "emoji": emoji,
                         "title": name, "url": url, "source": SOURCES.get(c[3], c[3]), "file": f, "date": norm_date(c[5]),
-                        "comment": html.unescape(c[6]), "retry": c[7] in ("✅", "🔁")}
-    if len(c) == 7:  # SQL: 키워드|문제|출처|풀이|날짜|Comment|RE?
+                        "comment": html.unescape(c[6])}
+    if len(c) == 7:  # SQL: 키워드|문제|출처|풀이|날짜|Comment|(마지막 칸은 쓰지 않는다)
         kws = [unquote(k) for k in re.findall(r"badge/([^-\"]+)-", c[0])] or [k.strip("` ") for k in re.split(r"[,\s]{2,}|,", c[0]) if k.strip("` ")]
         url, title = link(c[1])
         f, _ = link(c[3])
@@ -87,7 +87,7 @@ def from_row(row: str):
         if not f.startswith("SQL/"):
             f = "SQL/" + f
         return "sql", {"keywords": kws, "title": html.unescape(title).strip(), "url": url, "source": SOURCES.get(c[2], c[2]),
-                       "file": f, "date": norm_date(c[4]), "comment": html.unescape(c[5]), "retry": c[6] in ("✅", "🔁")}
+                       "file": f, "date": norm_date(c[4]), "comment": html.unescape(c[5])}
     sys.exit(f"표 한 줄로 읽을 수 없습니다(칸 {len(c)}개). 알고리즘은 8칸, SQL은 7칸입니다.")
 
 
@@ -95,9 +95,9 @@ def from_args(a):
     f = a.file.lstrip("./")
     if f.startswith("SQL/"):
         return "sql", {"keywords": [k.strip() for k in (a.keywords or "").split(",") if k.strip()], "title": a.title, "url": a.url,
-                       "source": a.source, "file": f, "date": norm_date(a.date), "comment": a.comment, "retry": a.retry}
+                       "source": a.source, "file": f, "date": norm_date(a.date), "comment": a.comment}
     return "algo", {"category": f.split("/")[1], "tier": parse_tier(a.tier or ""), "emoji": a.emoji or "", "title": a.title, "url": a.url,
-                    "source": SOURCES.get(a.source, a.source), "file": f, "date": norm_date(a.date), "comment": a.comment, "retry": a.retry}
+                    "source": SOURCES.get(a.source, a.source), "file": f, "date": norm_date(a.date), "comment": a.comment}
 
 
 def main():
@@ -109,6 +109,8 @@ def main():
     ap.add_argument("--retry", action="store_true")
     ap.add_argument("--practice", help="자작 문제 id (practice/problems/<id>.json) 또는 프리미엄 문제 id(lc-146). 지정하면 페이지에서 '여기서 풀기'가 붙는다")
     a = ap.parse_args()
+    if a.retry:
+        print("참고: 다시 풀 문제는 이제 페이지에서 표시합니다(--retry 는 무시합니다).")
     if a.row:
         kind, e = from_row(a.row)
     elif a.file and a.title:

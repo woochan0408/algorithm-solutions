@@ -89,7 +89,7 @@ def validate(problems, sql):
     listed = set()
     for i, e in enumerate(problems):
         where = f"problems.json #{i + 1} {e.get('title', '?')}"
-        for k in ("category", "tier", "title", "source", "date", "comment", "retry"):
+        for k in ("category", "tier", "title", "source", "date", "comment"):
             if k not in e:
                 errors.append(f"{where}: '{k}' 항목이 없습니다")
         if e.get("category") not in CAT_LABEL:
@@ -183,9 +183,9 @@ def tier_md(t: dict, prefix: str = "") -> str:
 
 def problem_row(e: dict, prefix: str = "") -> str:
     name = (e["emoji"] + " " if e.get("emoji") else "") + e["title"]
-    return "| {} | {} | {} | {} | {} | {} | {} | {} |".format(
+    return "| {} | {} | {} | {} | {} | {} | {} |".format(
         nb(e["date"]), tier_md(e["tier"], prefix), md_link(name, e.get("url")), CAT_LABEL[e["category"]],
-        e["source"], file_link(e.get("file"), prefix), md_escape(e["comment"]), "🔁" if e["retry"] else "",
+        e["source"], file_link(e.get("file"), prefix), md_escape(e["comment"]),
     )
 
 
@@ -214,8 +214,6 @@ def chip(label: str, msg, href: str | None, color: str) -> str:
 
 
 def render_readme(problems, sql) -> str:
-    retry = [e for e in problems if e["retry"]]
-    sql_retry = [e for e in sql if e["retry"]]
     last = max(e["date"] for e in problems + sql)
     counts = Counter(e["category"] for e in problems)
     out = [GENERATED, "# Algorithm Solutions\n"]
@@ -224,7 +222,6 @@ def render_readme(problems, sql) -> str:
         button("풀이 찾아보기", "페이지 열기", SITE_URL, "1F6FEB"),
         button("전체 목록", f"{len(problems)}문제", "LIST.md"),
         button("SQL", f"{len(sql)}문제", "SQL/README.md"),
-        button("다시 풀 문제", f"{len(retry) + len(sql_retry)}문제", SITE_URL + "#retry", "C2410C"),
         f'<a href="https://solved.ac/{BOJ_HANDLE}"><img src="http://mazassumnida.wtf/api/mini/generate_badge?boj={BOJ_HANDLE}" height="28" alt="solved.ac"></a>',
     ]) + "\n")
     out.append("페이지에서 문제 이름·번호·풀이 본문 검색, 분류·난이도·출처 필터, 다시 풀 문제 모아 보기를 하고, 자작 문제는 그 자리에서 풀고 채점합니다.\n")
@@ -233,7 +230,7 @@ def render_readme(problems, sql) -> str:
     out.append("|:--:|:--:|:--|:--:|:--:|:--|")
     for e in problems[:10]:
         name = (e["emoji"] + " " if e.get("emoji") else "") + e["title"]
-        memo = md_escape(e["comment"]) + (" 🔁" if e["retry"] else "")
+        memo = md_escape(e["comment"])
         out.append(f"| {nb(e['date'])} | {tier_md(e['tier'])} | {md_link(name, e.get('url'))} | {CAT_LABEL[e['category']]} | {file_link(e.get('file'))} | {memo.strip()} |")
     out.append("\n" + button("전체 목록", "LIST.md", "LIST.md") + " " + button("검색 · 필터", "페이지에서 보기", SITE_URL, "1F6FEB") + "\n")
     out.append("## 분류\n")
@@ -245,14 +242,6 @@ def render_readme(problems, sql) -> str:
     out.append("\n## SQL\n")
     out.append(f"SQL 풀이 {len(sql)}문제\n")
     out.append(button("SQL 목록", "SQL/README.md", "SQL/README.md") + " " + button("SQL", "페이지에서 보기", SITE_URL + "#sql", "1F6FEB") + "\n")
-    out.append("## 다시 풀 문제\n")
-    out.append(f"알고리즘 {len(retry)}문제, SQL {len(sql_retry)}문제\n")
-    out.append(button("다시 풀 문제", "페이지에서 모아 보기", SITE_URL + "#retry", "C2410C") + "\n")
-    out.append("<details>\n<summary>알고리즘 다시 풀 문제 목록 펼치기</summary>\n")
-    for e in retry:
-        name = (e["emoji"] + " " if e.get("emoji") else "") + e["title"]
-        out.append(f"- `{e['date']}` {md_link(name, e.get('url'))} · {file_link(e.get('file'))} · {CAT_LABEL[e['category']]}")
-    out.append("\n</details>\n")
     out.append("## 풀이 추가하기\n")
     out.append("풀이 파일을 `solutions/<분류>/`에 넣고 `python scripts/add.py`로 목록에 등록합니다. "
                "`main`에 올리면 GitHub Actions가 목록을 검사하고 이 README와 페이지를 다시 만듭니다.\n")
@@ -263,7 +252,7 @@ def render_readme(problems, sql) -> str:
 def render_list(problems) -> str:
     out = [GENERATED, f"# 알고리즘 풀이 전체 목록 ({len(problems)}문제)\n",
            button("검색 · 필터", "페이지에서 보기", SITE_URL, "1F6FEB") + " " + button("처음으로", "README", "README.md") + "\n",
-           "| 날&#8288;짜 | 난이도 | 문제 | 분류 | 출처 | 풀&#8288;이 | 메모 | 다시 |", "|:--:|:--:|:--|:--:|:--:|:--:|:--|:--:|"]
+           "| 날&#8288;짜 | 난이도 | 문제 | 분류 | 출처 | 풀&#8288;이 | 메모 |", "|:--:|:--:|:--|:--:|:--:|:--:|:--|"]
     out += [problem_row(e) for e in problems]
     return "\n".join(out) + "\n"
 
@@ -271,11 +260,11 @@ def render_list(problems) -> str:
 def render_sql_readme(sql) -> str:
     out = [GENERATED, f"# SQL 문제 풀이 ({len(sql)}문제)\n",
            button("검색 · 키워드 필터", "페이지에서 보기", SITE_URL + "#sql", "1F6FEB") + " " + button("알고리즘", "README", "../README.md") + "\n",
-           "| 날&#8288;짜 | 문제 | 키워드 | 출&#8288;처 | 풀&#8288;이 | 메모 | 다&#8288;시 |", "|:--:|:--|:--|:--:|:--:|:--|:--:|"]
+           "| 날&#8288;짜 | 문제 | 키워드 | 출&#8288;처 | 풀&#8288;이 | 메모 |", "|:--:|:--|:--|:--:|:--:|:--|"]
     for e in sorted(sql, key=lambda e: e["date"], reverse=True):
         kws = " ".join(chip(k, "", None, KW_COLOR.get(k, "6E7781")) for k in e["keywords"])
         f = quote(e["file"][len("SQL/"):])
-        out.append(f"| {nb(e['date'])} | {md_link(e['title'], e.get('url'))} | {kws} | {"&#8288;".join(e['source'])} | [풀&#8288;이]({f}) | {md_escape(e['comment'])} | {'🔁' if e['retry'] else ''} |")
+        out.append(f"| {nb(e['date'])} | {md_link(e['title'], e.get('url'))} | {kws} | {"&#8288;".join(e['source'])} | [풀&#8288;이]({f}) | {md_escape(e['comment'])} |")
     return "\n".join(out) + "\n"
 
 
@@ -365,7 +354,7 @@ def build_site(problems, sql, out: Path):
         algo.insert(0, {"kind": "algo", "slug": None, "id": "practice-" + x["id"], "practice": x["id"], "todo": True,
                         "category": folder, "cat": CAT_LABEL[folder], "tier": tier, "tierText": tier_text(tier),
                         "tierGroup": tier_group(tier), "emoji": "", "title": x["title"], "url": None, "source": "자작",
-                        "file": None, "date": "", "comment": "", "retry": False, "num": ""})
+                        "file": None, "date": "", "comment": "", "num": ""})
     shutil.copytree(ROOT / "practice/problems", out / "problems")
     for f in ("worker.js", "harness.py", "sqlworker.js", "sqlcompat.js"):
         shutil.copy(ROOT / "practice" / f, out / f)
@@ -416,7 +405,7 @@ def build_site(problems, sql, out: Path):
         if x["id"] not in slinked:
             sql_packed.insert(0, {"kind": "sql", "slug": None, "id": "practice-" + x["id"], "practice": x["id"], "todo": True,
                                   "keywords": [], "emoji": x.get("emoji", ""), "title": x["title"], "url": x.get("url"), "source": "자작",
-                                  "file": None, "date": "", "comment": "", "retry": False, "num": ""})
+                                  "file": None, "date": "", "comment": "", "num": ""})
     for e in sql_packed:
         if e.get("practice") and not e.get("emoji"):
             e["emoji"] = next((x.get("emoji", "") for x in sidx if x["id"] == e["practice"]), "")
@@ -442,6 +431,9 @@ def build_site(problems, sql, out: Path):
                .replace("__DATA__", json.dumps(data, ensure_ascii=False).replace("</", "<\\/")))
     (out / "index.html").write_text(page, encoding="utf-8")
     (out / ".nojekyll").write_text("", encoding="utf-8")
+    seed = ROOT / "data/retry-seed.json"  # 다시 풀 문제를 README 에서 관리하던 때의 표시. 주인 계정이 처음 로그인할 때 한 번 가져간다
+    if seed.is_file():
+        shutil.copy(seed, out / "retry-seed.json")
     print(f"site: {out} · 풀이 {len(search)}개 · 알고리즘 {len(problems)} · SQL {len(sql)}")
 
 

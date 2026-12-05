@@ -3,7 +3,7 @@
 ## 저장소 구조
 
 - `solutions/<분류>/` · `SQL/solves/` — 풀이 글(직접 쓰는 원본)
-- `data/problems.json` · `data/sql.json` — **문제 목록의 원본.** 난이도·출처·날짜·메모·다시 풀기 표시가 여기에 있다.
+- `data/problems.json` · `data/sql.json` — **문제 목록의 원본.** 난이도·출처·날짜·메모가 여기에 있다. (다시 풀 문제 표시는 여기에 없다 — 아래 "기록 동기화")
 - `scripts/add.py` — 풀이를 목록에 등록
 - `scripts/build.py` — 목록 검사, `README.md` · `LIST.md` · `SQL/README.md` 생성, 찾아보기 페이지(`_site/`) 생성
 - `site/template.html` — 찾아보기 페이지 화면
@@ -53,10 +53,10 @@
 
 ```bash
 python3 scripts/add.py --file solutions/DP/문제이름_1234.md --title "문제 이름" --emoji 🧩 \
-  --url https://boj.kr/1234 --source 백준 --tier G4 --date 2026-12-02 --comment "메모" [--retry]
+  --url https://boj.kr/1234 --source 백준 --tier G4 --date 2026-12-02 --comment "메모"
 ```
 
-난이도는 백준 `G4`(또는 solved.ac 숫자 `12`), 프로그래머스 `Lv.2`, 그 밖은 적은 글자 그대로 저장된다. 메모·다시 풀기 표시를 고칠 때는 `data/*.json`의 해당 항목을 직접 고친 뒤 `scripts/build.py`를 실행한다.
+난이도는 백준 `G4`(또는 solved.ac 숫자 `12`), 프로그래머스 `Lv.2`, 그 밖은 적은 글자 그대로 저장된다. 메모를 고칠 때는 `data/*.json`의 해당 항목을 직접 고친 뒤 `scripts/build.py`를 실행한다. 표 행의 마지막 칸(다시 풀기)과 `--retry`는 더는 쓰지 않는다. 다시 풀 문제는 페이지의 풀이 화면에서 표시한다.
 
 ## 자작 문제 (페이지에서 직접 푸는 문제)
 
@@ -64,7 +64,7 @@ python3 scripts/add.py --file solutions/DP/문제이름_1234.md --title "문제 
 - 새 자작 문제는 `practice/tools/build_problems.py`의 `PROBLEMS`에 추가하고 `python3 practice/tools/build_problems.py`를 실행한다. `practice/problems/<id>.json`과 `index.json`이 만들어진다.
 - 풀이 글이 아직 없어도 목록에 "풀이 글 없음"으로 나타난다.
 - 자작 문제의 풀이 글을 등록할 때는 `--practice <id>`를 붙이거나, 등록 뒤 `data/problems.json`의 해당 항목에 `"practice": "<id>"`를 넣는다. 그래야 풀이와 문제가 한 줄로 묶인다.
-- 풀이 시간·제출 기록은 브라우저(localStorage `cp:v1`)에만 저장된다. 저장소에는 올라가지 않는다.
+- 풀이 시간·제출 기록은 브라우저(localStorage `cp:v1`)에 저장되고, 로그인하면 계정별로 동기화된다(아래 "기록 동기화"). 저장소에는 올라가지 않는다.
 
 ### 자작 문제를 풀고 정리하는 순서
 
@@ -84,6 +84,16 @@ python3 scripts/add.py --file solutions/DP/문제이름_1234.md --title "문제 
 - 제목이 `## 기대 출력`, `## SQL 작성용 CREATE & INSERT`인 글도 읽는다. 기대 결과는 제목 바로 아래 첫 표만 쓴다.
 - 문제 글의 정렬 규칙이 두 가지로 읽혀 예시 표의 두 행 순서가 바뀌어도 정답이어야 하면 `index.json`에 `"altSwap": [[행, 행]]`(0부터 센 행 번호)을 적는다.
 - 풀이 글을 등록할 때는 `data/sql.json`의 해당 항목에 `"practice": "sql-…"`를 넣는다.
+
+## 기록 동기화 (로그인)
+
+- 문제 목록·풀이 글은 저장소에, **개인 기록은 브라우저와 DB에** 있다. 개인 기록: 문제별 초안·타이머·도움 받음, 제출, 모의고사, 다시 풀 문제 표시.
+- 원본은 localStorage `cp:v1`이다. GitHub으로 로그인하면 Supabase의 `user_records`(사람마다 한 행, `supabase/schema.sql`)와 맞춘다. 로그인하지 않으면 그 브라우저에만 남는다.
+- 설정은 `site/template.html`의 `SYNC`(`url`, `key`, `owner`). `url`·`key`가 비어 있으면 로그인 버튼이 나오지 않는다. `key`는 공개용(anon/publishable) 키만 넣는다. 관리자(service_role) 키는 저장소에 넣지 않는다.
+- 기기끼리 엇갈리면 합친다(`mergeStore`): 제출·모의고사는 양쪽 것을 모두 남기고, 초안·타이머·도움 받음·다시 풀 문제는 항목마다 더 최근에 바꾼 쪽(`m`)을 따른다. 끈 표시와 지운 모의고사(`exDel`)도 시각과 함께 남긴다.
+- 다시 풀 문제는 풀이 화면의 "다시 풀 문제" 버튼으로 켜고 끈다. 키는 풀이 파일 경로다. README·LIST에는 나오지 않는다.
+- `data/retry-seed.json`은 예전에 목록에서 관리하던 표시다. `SYNC.owner` 계정이 처음 로그인할 때 한 번 가져간다. 고치지 않는다.
+- 문제 화면의 "개발자 풀이"는 저장소에 올린 풀이 글을 연다(누가 로그인하든 주인의 풀이).
 
 ## 리트코드 연습 (페이지의 "프리미엄" 탭)
 

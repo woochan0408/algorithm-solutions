@@ -10,7 +10,6 @@
   "file": "SQL/solves/자작문제_UFO목격신고집계.md",
   "date": "2026-03-06",
   "comment": "",
-  "retry": false,
   "practice": "sql-ufo"
  },
  {
@@ -25,7 +24,6 @@
   "file": "SQL/solves/자체제작_배틀래퍼디스전.md",
   "date": "2026-03-06",
   "comment": "",
-  "retry": false,
   "practice": "sql-battle-rapper"
  },
  {
@@ -40,7 +38,6 @@
   "file": "SQL/solves/자작문제_아이돌서바이벌.md",
   "date": "2026-03-06",
   "comment": "",
-  "retry": false,
   "practice": "sql-idol-survival"
  },
  {
@@ -55,7 +52,6 @@
   "file": "SQL/solves/자작문제_KDA스냅샷리포트.md",
   "date": "2026-03-05",
   "comment": "느낀점 적어둔거 계속 인지하면서 풀기.",
-  "retry": true,
   "practice": "sql-kda"
  },
  {
@@ -70,7 +66,6 @@
   "file": "SQL/solves/Velog_와이너리경매투자등급.md",
   "date": "2026-03-05",
   "comment": "",
-  "retry": false,
   "practice": "sql-winery"
  },
  {
@@ -84,7 +79,6 @@
   "file": "SQL/solves/Claude자작_버그헌터.md",
   "date": "2026-03-05",
   "comment": "",
-  "retry": false,
   "practice": "sql-bug-hunter"
  },
  {
@@ -98,8 +92,7 @@
   "source": "해커랭크",
   "file": "SQL/solves/해커랭크_Occupations.md",
   "date": "2026-03-03",
-  "comment": "정말 중요한 문제",
-  "retry": true
+  "comment": "정말 중요한 문제"
  },
  {
   "keywords": [
@@ -112,8 +105,7 @@
   "source": "프로그래머스",
   "file": "SQL/solves/프로그래머스_132204.md",
   "date": "2026-03-03",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "keywords": [
@@ -126,8 +118,7 @@
   "source": "프로그래머스",
   "file": "SQL/solves/프로그래머스_284527.md",
   "date": "2026-03-02",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "keywords": [
@@ -138,8 +129,7 @@
   "source": "프로그래머스",
   "file": "SQL/solves/프로그래머스_59047.md",
   "date": "2026-03-02",
-  "comment": "",
-  "retry": true
+  "comment": ""
  },
  {
   "keywords": [
@@ -152,8 +142,7 @@
   "source": "프로그래머스",
   "file": "SQL/solves/프로그래머스_157339_2.md",
   "date": "2026-02-27",
-  "comment": "재풀이했는데 또 풀자. 중요문항",
-  "retry": true
+  "comment": "재풀이했는데 또 풀자. 중요문항"
  },
  {
   "keywords": [
@@ -165,8 +154,7 @@
   "source": "프로그래머스",
   "file": "SQL/solves/프로그래머스_131123_2.md",
   "date": "2025-02-25",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "keywords": [
@@ -178,8 +166,7 @@
   "source": "프로그래머스",
   "file": "SQL/solves/프로그래머스_151138.md",
   "date": "2026-02-22",
-  "comment": "",
-  "retry": true
+  "comment": ""
  },
  {
   "keywords": [
@@ -191,8 +178,7 @@
   "source": "프로그래머스",
   "file": "SQL/solves/프로그래머스_59413.md",
   "date": "2026-02-20",
-  "comment": "중요문제",
-  "retry": true
+  "comment": "중요문제"
  },
  {
   "keywords": [
@@ -203,8 +189,7 @@
   "source": "프로그래머스",
   "file": "SQL/solves/프로그래머스_299307.md",
   "date": "2026-02-16",
-  "comment": "CASE 문법 복습",
-  "retry": true
+  "comment": "CASE 문법 복습"
  },
  {
   "keywords": [
@@ -216,8 +201,7 @@
   "source": "프로그래머스",
   "file": "SQL/solves/프로그래머스_284531.md",
   "date": "2026-02-16",
-  "comment": "실수 포인트 읽어보기",
-  "retry": false
+  "comment": "실수 포인트 읽어보기"
  },
  {
   "keywords": [
@@ -229,8 +213,7 @@
   "source": "프로그래머스",
   "file": "SQL/solves/프로그래머스_131532.md",
   "date": "2025-02-15",
-  "comment": "",
-  "retry": true
+  "comment": ""
  },
  {
   "keywords": [
@@ -242,8 +225,7 @@
   "source": "프로그래머스",
   "file": "SQL/solves/프로그래머스_273711.md",
   "date": "2026-02-15",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "keywords": [
@@ -255,8 +237,7 @@
   "source": "프로그래머스",
   "file": "SQL/solves/프로그래머스_131124.md",
   "date": "2026-02-14",
-  "comment": "",
-  "retry": true
+  "comment": ""
  },
  {
   "keywords": [
@@ -269,8 +250,7 @@
   "source": "프로그래머스",
   "file": "SQL/solves/프로그래머스_131534.md",
   "date": "2026-02-13",
-  "comment": "깡으로 어려운 문제 시간남으면 다시풀기",
-  "retry": true
+  "comment": "깡으로 어려운 문제 시간남으면 다시풀기"
  },
  {
   "keywords": [
@@ -282,8 +262,7 @@
   "source": "프로그래머스",
   "file": "SQL/solves/프로그래머스_273712.md",
   "date": "2026-02-13",
-  "comment": "NULL값으로 인한 UNKNOWN",
-  "retry": true
+  "comment": "NULL값으로 인한 UNKNOWN"
  },
  {
   "keywords": [
@@ -294,8 +273,7 @@
   "source": "프로그래머스",
   "file": "SQL/solves/프로그래머스_276035.md",
   "date": "2026-02-13",
-  "comment": "여러 풀이 확인",
-  "retry": true
+  "comment": "여러 풀이 확인"
  },
  {
   "keywords": [
@@ -308,8 +286,7 @@
   "source": "프로그래머스",
   "file": "SQL/solves/프로그래머스_151139.md",
   "date": "2026-02-13",
-  "comment": "다중 컬럼 GROUP BY",
-  "retry": true
+  "comment": "다중 컬럼 GROUP BY"
  },
  {
   "keywords": [
@@ -321,8 +298,7 @@
   "source": "프로그래머스",
   "file": "SQL/solves/프로그래머스_131123.md",
   "date": "2026-02-13",
-  "comment": "다음에 서브쿼리로 풀기",
-  "retry": true
+  "comment": "다음에 서브쿼리로 풀기"
  },
  {
   "keywords": [
@@ -335,8 +311,7 @@
   "source": "프로그래머스",
   "file": "SQL/solves/프로그래머스_164668.md",
   "date": "2026-02-12",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "keywords": [
@@ -349,8 +324,7 @@
   "source": "프로그래머스",
   "file": "SQL/solves/프로그래머스_157339.md",
   "date": "2026-02-11",
-  "comment": "중요 문항",
-  "retry": false
+  "comment": "중요 문항"
  },
  {
   "keywords": [
@@ -361,8 +335,7 @@
   "source": "프로그래머스",
   "file": "SQL/solves/프로그래머스_59045.md",
   "date": "2026-02-11",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "keywords": [
@@ -375,8 +348,7 @@
   "source": "프로그래머스",
   "file": "SQL/solves/프로그래머스_131116.md",
   "date": "2026-02-07",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "keywords": [
@@ -388,8 +360,7 @@
   "source": "프로그래머스",
   "file": "SQL/solves/프로그래머스_293257.md",
   "date": "2026-02-05",
-  "comment": "비집계 칼럼 조심 (1ㄷ1이더라도)",
-  "retry": false
+  "comment": "비집계 칼럼 조심 (1ㄷ1이더라도)"
  },
  {
   "keywords": [
@@ -402,8 +373,7 @@
   "source": "프로그래머스",
   "file": "SQL/solves/프로그래머스_59041.md",
   "date": "2026-02-05",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "keywords": [
@@ -415,8 +385,7 @@
   "source": "프로그래머스",
   "file": "SQL/solves/프로그래머스_144856.md",
   "date": "2025-02-05",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "keywords": [
@@ -428,8 +397,7 @@
   "source": "프로그래머스",
   "file": "SQL/solves/프로그래머스_273711.md",
   "date": "2026-02-03",
-  "comment": "부모-자식 관계의 방향성 주의",
-  "retry": true
+  "comment": "부모-자식 관계의 방향성 주의"
  },
  {
   "keywords": [
@@ -442,8 +410,7 @@
   "source": "프로그래머스",
   "file": "SQL/solves/프로그래머스_131117.md",
   "date": "2026-01-29",
-  "comment": "정리한 내용 참고",
-  "retry": true
+  "comment": "정리한 내용 참고"
  },
  {
   "keywords": [
@@ -455,8 +422,7 @@
   "source": "프로그래머스",
   "file": "SQL/solves/프로그래머스_299310.md",
   "date": "2026-01-26",
-  "comment": "",
-  "retry": true
+  "comment": ""
  },
  {
   "keywords": [
@@ -467,8 +433,7 @@
   "source": "프로그래머스",
   "file": "SQL/solves/프로그래머스_298515.md",
   "date": "2026-01-26",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "keywords": [
@@ -480,8 +445,7 @@
   "source": "프로그래머스",
   "file": "SQL/solves/프로그래머스_293261.md",
   "date": "2026-01-26",
-  "comment": "",
-  "retry": true
+  "comment": ""
  },
  {
   "keywords": [
@@ -492,8 +456,7 @@
   "source": "프로그래머스",
   "file": "SQL/solves/프로그래머스_59405.md",
   "date": "2026-01-26",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "keywords": [
@@ -506,8 +469,7 @@
   "source": "프로그래머스",
   "file": "SQL/solves/프로그래머스_131118.md",
   "date": "2026-01-22",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "keywords": [
@@ -519,7 +481,6 @@
   "source": "프로그래머스",
   "file": "SQL/solves/프로그래머스_131537.md",
   "date": "2026-01-18",
-  "comment": "",
-  "retry": true
+  "comment": ""
  }
 ]

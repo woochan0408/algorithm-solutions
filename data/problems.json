@@ -12,7 +12,6 @@
   "file": "solutions/Linked_List/LRU캐시_146.md",
   "date": "2026-12-05",
   "comment": "해시맵 + 양방향 연결 리스트",
-  "retry": true,
   "practice": "lc-146"
  },
  {
@@ -28,7 +27,6 @@
   "file": "solutions/BFS_DFS/지각직전의횡단보도_자작.md",
   "date": "2026-12-03",
   "comment": "C 위에선 대기 불가",
-  "retry": false,
   "practice": "crosswalk"
  },
  {
@@ -44,7 +42,6 @@
   "file": "solutions/DP/징검다리건너기_자작.md",
   "date": "2026-12-02",
   "comment": "불가능 상태는 -inf",
-  "retry": false,
   "practice": "stepping-stones"
  },
  {
@@ -60,7 +57,6 @@
   "file": "solutions/Implementation/눈치우기로봇_자작.md",
   "date": "2026-12-01",
   "comment": "nonlocal 주의",
-  "retry": false,
   "practice": "snow-robot"
  },
  {
@@ -75,8 +71,7 @@
   "source": "프로그래머스",
   "file": "solutions/Implementation/공원_340198.md",
   "date": "2026-08-07",
-  "comment": "",
-  "retry": true
+  "comment": ""
  },
  {
   "category": "Stack_Queue",
@@ -90,8 +85,7 @@
   "source": "프로그래머스",
   "file": "solutions/Stack_Queue/크레인인형뽑기게임_64061.md",
   "date": "2026-08-06",
-  "comment": "board[row][column] 순서 주의",
-  "retry": false
+  "comment": "board[row][column] 순서 주의"
  },
  {
   "category": "Implementation",
@@ -105,8 +99,7 @@
   "source": "프로그래머스",
   "file": "solutions/Implementation/택배상자꺼내기_389478.md",
   "date": "2026-08-05",
-  "comment": "지그재그 배치를 실제 열 좌표로 변환",
-  "retry": true
+  "comment": "지그재그 배치를 실제 열 좌표로 변환"
  },
  {
   "category": "Implementation",
@@ -120,8 +113,7 @@
   "source": "프로그래머스",
   "file": "solutions/Implementation/유연근무제_388351.md",
   "date": "2026-07-28",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Implementation",
@@ -135,8 +127,7 @@
   "source": "프로그래머스",
   "file": "solutions/Implementation/노란불신호등_468371.md",
   "date": "2026-07-23",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "BFS_DFS",
@@ -150,8 +141,7 @@
   "source": "백준",
   "file": "solutions/BFS_DFS/토마토_7569.md",
   "date": "2026-04-02",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Math",
@@ -165,8 +155,7 @@
   "source": "백준",
   "file": "solutions/Math/FourSquares_17626.md",
   "date": "2026-04-01",
-  "comment": "",
-  "retry": true
+  "comment": ""
  },
  {
   "category": "DP",
@@ -180,8 +169,7 @@
   "source": "백준",
   "file": "solutions/DP/2×n타일링2_11727.md",
   "date": "2026-03-28",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Implementation",
@@ -195,8 +183,7 @@
   "source": "백준",
   "file": "solutions/Implementation/동방프로젝트(Large)_14595.md",
   "date": "2026-03-24",
-  "comment": "좋은 문제",
-  "retry": false
+  "comment": "좋은 문제"
  },
  {
   "category": "Implementation",
@@ -210,8 +197,7 @@
   "source": "백준",
   "file": "solutions/Implementation/동방프로젝트(Small)_14594.md",
   "date": "2026-03-23",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Implementation",
@@ -225,8 +211,7 @@
   "source": "프로그래머스",
   "file": "solutions/Implementation/디스크컨트롤러_42627_2.md",
   "date": "2026-03-07",
-  "comment": "오답노트",
-  "retry": false
+  "comment": "오답노트"
  },
  {
   "category": "Shortest_Path",
@@ -240,8 +225,7 @@
   "source": "프로그래머스",
   "file": "solutions/Shortest_Path/경주로건설_67259.md",
   "date": "2026-03-06",
-  "comment": "",
-  "retry": true
+  "comment": ""
  },
  {
   "category": "DP",
@@ -255,8 +239,7 @@
   "source": "이코테",
   "file": "solutions/DP/효율적인화폐구성_p226.md",
   "date": "2026-03-06",
-  "comment": "knapsack 한번 더 정리",
-  "retry": false
+  "comment": "knapsack 한번 더 정리"
  },
  {
   "category": "Implementation",
@@ -270,8 +253,7 @@
   "source": "백준",
   "file": "solutions/Implementation/인구이동_16234.md",
   "date": "2026-03-06",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Implementation",
@@ -285,8 +267,7 @@
   "source": "백준",
   "file": "solutions/Implementation/나무재테크_16235.md",
   "date": "2026-03-06",
-  "comment": "",
-  "retry": true
+  "comment": ""
  },
  {
   "category": "Implementation",
@@ -300,8 +281,7 @@
   "source": "백준",
   "file": "solutions/Implementation/IOIOI_5525.md",
   "date": "2026-03-05",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Graph",
@@ -315,8 +295,7 @@
   "source": "백준",
   "file": "solutions/Graph/트리의지름_1967.md",
   "date": "2026-03-05",
-  "comment": "트리에서 가장 먼 노드",
-  "retry": false
+  "comment": "트리에서 가장 먼 노드"
  },
  {
   "category": "Shortest_Path",
@@ -330,8 +309,7 @@
   "source": "이코테",
   "file": "solutions/Shortest_Path/전보_p262.md",
   "date": "2026-03-05",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "DP",
@@ -345,8 +323,7 @@
   "source": "이코테",
   "file": "solutions/DP/개미전사_p220.md",
   "date": "2026-03-05",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "BFS_DFS",
@@ -360,8 +337,7 @@
   "source": "백준",
   "file": "solutions/BFS_DFS/이모티콘_14226.md",
   "date": "2026-03-05",
-  "comment": "좋은 문제. 알고리즘 판단기준 잘 정리해둠",
-  "retry": false
+  "comment": "좋은 문제. 알고리즘 판단기준 잘 정리해둠"
  },
  {
   "category": "BFS_DFS",
@@ -375,8 +351,7 @@
   "source": "백준",
   "file": "solutions/BFS_DFS/아기상어_16236_2.md",
   "date": "2026-03-05",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "DP",
@@ -390,8 +365,7 @@
   "source": "백준",
   "file": "solutions/DP/호텔_1106.md",
   "date": "2026-03-04",
-  "comment": "",
-  "retry": true
+  "comment": ""
  },
  {
   "category": "Backtracking",
@@ -405,8 +379,7 @@
   "source": "백준",
   "file": "solutions/Backtracking/N-Queen_9663.md",
   "date": "2026-03-04",
-  "comment": "다시풀긴 해야되는데.. 귀찮다.",
-  "retry": false
+  "comment": "다시풀긴 해야되는데.. 귀찮다."
  },
  {
   "category": "BFS_DFS",
@@ -420,8 +393,7 @@
   "source": "프로그래머스",
   "file": "solutions/BFS_DFS/무인도여행_154540.md",
   "date": "2026-03-04",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Graph",
@@ -435,8 +407,7 @@
   "source": "백준",
   "file": "solutions/Graph/최소스패닝트리_1197.md",
   "date": "2026-03-04",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "DP",
@@ -450,8 +421,7 @@
   "source": "백준",
   "file": "solutions/DP/푸앙이와콩나무_33677.md",
   "date": "2026-03-04",
-  "comment": "3번째 오답노트. 한번더 더 풀어보자",
-  "retry": true
+  "comment": "3번째 오답노트. 한번더 더 풀어보자"
  },
  {
   "category": "Greedy",
@@ -465,8 +435,7 @@
   "source": "백준",
   "file": "solutions/Greedy/카드정렬하기_1715.md",
   "date": "2026-03-04",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "DP",
@@ -480,8 +449,7 @@
   "source": "백준",
   "file": "solutions/DP/내리막길_1520.md",
   "date": "2026-03-04",
-  "comment": "DP VS 백트래킹 정리 잘 해둠",
-  "retry": true
+  "comment": "DP VS 백트래킹 정리 잘 해둠"
  },
  {
   "category": "BFS_DFS",
@@ -495,8 +463,7 @@
   "source": "백준",
   "file": "solutions/BFS_DFS/적록색약_10026.md",
   "date": "2026-03-03",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Union_Find",
@@ -510,8 +477,7 @@
   "source": "백준",
   "file": "solutions/Union_Find/튜터-튜티관계의수_24542.md",
   "date": "2026-03-03",
-  "comment": "Union by size 배열 활용, 기초문제",
-  "retry": true
+  "comment": "Union by size 배열 활용, 기초문제"
  },
  {
   "category": "Backtracking",
@@ -525,8 +491,7 @@
   "source": "프로그래머스",
   "file": "solutions/Backtracking/여행경로_43164.md",
   "date": "2026-03-03",
-  "comment": "DFS심화 여유되면 오답노트하기",
-  "retry": true
+  "comment": "DFS심화 여유되면 오답노트하기"
  },
  {
   "category": "Two_Pointer",
@@ -540,8 +505,7 @@
   "source": "프로그래머스",
   "file": "solutions/Two_Pointer/연속된부분수열의합_178870.md",
   "date": "2026-03-03",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Backtracking",
@@ -555,8 +519,7 @@
   "source": "프로그래머스",
   "file": "solutions/Backtracking/불량사용자_64064.md",
   "date": "2026-03-03",
-  "comment": "FrozenSet",
-  "retry": false
+  "comment": "FrozenSet"
  },
  {
   "category": "DP",
@@ -570,8 +533,7 @@
   "source": "백준",
   "file": "solutions/DP/파도반수열_9461.md",
   "date": "2026-03-02",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Shortest_Path",
@@ -585,8 +547,7 @@
   "source": "백준",
   "file": "solutions/Shortest_Path/네트워크복구_2211.md",
   "date": "2026-03-02",
-  "comment": "트리 개념 노트",
-  "retry": true
+  "comment": "트리 개념 노트"
  },
  {
   "category": "Brute_Force",
@@ -600,8 +561,7 @@
   "source": "백준",
   "file": "solutions/Brute_Force/테트로미노_14500.md",
   "date": "2026-03-02",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "DP",
@@ -615,8 +575,7 @@
   "source": "백준",
   "file": "solutions/DP/이항계수2_11051.md",
   "date": "2026-03-02",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Implementation",
@@ -630,8 +589,7 @@
   "source": "프로그래머스",
   "file": "solutions/Implementation/이중우선순위큐_42628.md",
   "date": "2026-03-02",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Binary_Search",
@@ -645,8 +603,7 @@
   "source": "프로그래머스",
   "file": "solutions/Binary_Search/징검다리건너기_64062.md",
   "date": "2026-03-02",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "DP",
@@ -660,8 +617,7 @@
   "source": "프로그래머스",
   "file": "solutions/DP/등굣길_42898.md",
   "date": "2026-03-02",
-  "comment": "",
-  "retry": true
+  "comment": ""
  },
  {
   "category": "Backtracking",
@@ -675,8 +631,7 @@
   "source": "백준",
   "file": "solutions/Backtracking/빵집_3109.md",
   "date": "2026-03-01",
-  "comment": "백트래킹 + 그리디",
-  "retry": true
+  "comment": "백트래킹 + 그리디"
  },
  {
   "category": "Graph",
@@ -690,8 +645,7 @@
   "source": "백준",
   "file": "solutions/Graph/도시분할계획_1647.md",
   "date": "2026-03-01",
-  "comment": "MST 첫 풀이",
-  "retry": true
+  "comment": "MST 첫 풀이"
  },
  {
   "category": "Implementation",
@@ -705,8 +659,7 @@
   "source": "백준",
   "file": "solutions/Implementation/감시피하기_18428.md",
   "date": "2026-03-01",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "DP",
@@ -720,8 +673,7 @@
   "source": "백준",
   "file": "solutions/DP/무한수열_1351.md",
   "date": "2026-03-01",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Greedy",
@@ -735,8 +687,7 @@
   "source": "백준",
   "file": "solutions/Greedy/햄버거분배_19941.md",
   "date": "2026-02-27",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Greedy",
@@ -750,8 +701,7 @@
   "source": "프로그래머스",
   "file": "solutions/Greedy/광물캐기_172927.md",
   "date": "2026-02-27",
-  "comment": "그리디 VS 백트래킹",
-  "retry": true
+  "comment": "그리디 VS 백트래킹"
  },
  {
   "category": "Implementation",
@@ -765,8 +715,7 @@
   "source": "프로그래머스",
   "file": "solutions/Implementation/키패드누르기_67256.md",
   "date": "2026-02-27",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Brute_Force",
@@ -780,8 +729,7 @@
   "source": "프로그래머스",
   "file": "solutions/Brute_Force/메뉴리뉴얼_72411.md",
   "date": "2026-02-26",
-  "comment": "",
-  "retry": true
+  "comment": ""
  },
  {
   "category": "Greedy",
@@ -795,8 +743,7 @@
   "source": "프로그래머스",
   "file": "solutions/Greedy/요격시스템_181188.md",
   "date": "2026-02-26",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Implementation",
@@ -810,8 +757,7 @@
   "source": "프로그래머스",
   "file": "solutions/Implementation/롤케이크자르기_132265.md",
   "date": "2026-02-26",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Greedy",
@@ -825,8 +771,7 @@
   "source": "프로그래머스",
   "file": "solutions/Greedy/단속카메라_42884.md",
   "date": "2026-02-26",
-  "comment": "",
-  "retry": true
+  "comment": ""
  },
  {
   "category": "DP",
@@ -840,8 +785,7 @@
   "source": "프로그래머스",
   "file": "solutions/DP/땅따먹기_12913.md",
   "date": "2026-02-26",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Implementation",
@@ -855,8 +799,7 @@
   "source": "프로그래머스",
   "file": "solutions/Implementation/영어끝말잇기_12981.md",
   "date": "2026-02-26",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Brute_Force",
@@ -870,8 +813,7 @@
   "source": "프로그래머스",
   "file": "solutions/Brute_Force/카펫_42842.md",
   "date": "2026-02-26",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Implementation",
@@ -885,8 +827,7 @@
   "source": "프로그래머스",
   "file": "solutions/Implementation/디스크컨트롤러_42627.md",
   "date": "2026-02-26",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "BFS_DFS",
@@ -900,8 +841,7 @@
   "source": "백준",
   "file": "solutions/BFS_DFS/키순서_2458.md",
   "date": "2026-02-25",
-  "comment": "",
-  "retry": true
+  "comment": ""
  },
  {
   "category": "Divide_Conquer",
@@ -915,8 +855,7 @@
   "source": "프로그래머스",
   "file": "solutions/Divide_Conquer/하노이의탑_12946.md",
   "date": "2026-02-25",
-  "comment": "",
-  "retry": true
+  "comment": ""
  },
  {
   "category": "Greedy",
@@ -930,8 +869,7 @@
   "source": "프로그래머스",
   "file": "solutions/Greedy/귤고르기_138476.md",
   "date": "2026-02-25",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "DP",
@@ -945,8 +883,7 @@
   "source": "프로그래머스",
   "file": "solutions/DP/정수삼각형_43105.md",
   "date": "2026-02-25",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Stack_Queue",
@@ -960,8 +897,7 @@
   "source": "프로그래머스",
   "file": "solutions/Stack_Queue/주식가격_42584.md",
   "date": "2026-02-25",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Implementation",
@@ -975,8 +911,7 @@
   "source": "프로그래머스",
   "file": "solutions/Implementation/오픈채팅방_42888.md",
   "date": "2026-02-25",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Implementation",
@@ -990,8 +925,7 @@
   "source": "프로그래머스",
   "file": "solutions/Implementation/신고결과받기_92334.md",
   "date": "2026-02-25",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Sorting",
@@ -1005,8 +939,7 @@
   "source": "프로그래머스",
   "file": "solutions/Sorting/가장큰수_42746.md",
   "date": "2026-02-24",
-  "comment": "",
-  "retry": true
+  "comment": ""
  },
  {
   "category": "Backtracking",
@@ -1020,8 +953,7 @@
   "source": "백준",
   "file": "solutions/Backtracking/연산자끼워넣기_14888.md",
   "date": "2026-02-24",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Brute_Force",
@@ -1035,8 +967,7 @@
   "source": "프로그래머스",
   "file": "solutions/Brute_Force/피로도_87946.md",
   "date": "2026-02-24",
-  "comment": "꼭 다시풀기",
-  "retry": true
+  "comment": "꼭 다시풀기"
  },
  {
   "category": "Stack_Queue",
@@ -1050,8 +981,7 @@
   "source": "백준",
   "file": "solutions/Stack_Queue/AC_5430_2.md",
   "date": "2026-02-23",
-  "comment": "오답노트 완료!",
-  "retry": false
+  "comment": "오답노트 완료!"
  },
  {
   "category": "Greedy",
@@ -1065,8 +995,7 @@
   "source": "백준",
   "file": "solutions/Greedy/주식_11501.md",
   "date": "2026-02-23",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Backtracking",
@@ -1080,8 +1009,7 @@
   "source": "백준",
   "file": "solutions/Backtracking/행운의문자열_1342.md",
   "date": "2026-02-23",
-  "comment": "메모이제이션",
-  "retry": true
+  "comment": "메모이제이션"
  },
  {
   "category": "Greedy",
@@ -1095,8 +1023,7 @@
   "source": "백준",
   "file": "solutions/Greedy/체인_2785.md",
   "date": "2026-02-23",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "BFS_DFS",
@@ -1110,8 +1037,7 @@
   "source": "프로그래머스",
   "file": "solutions/BFS_DFS/단어변환_43163.md",
   "date": "2026-02-23",
-  "comment": "level 시작 기준",
-  "retry": true
+  "comment": "level 시작 기준"
  },
  {
   "category": "Stack_Queue",
@@ -1125,8 +1051,7 @@
   "source": "백준",
   "file": "solutions/Stack_Queue/트럭_13335.md",
   "date": "2026-02-23",
-  "comment": "시간 너무 오래걸림",
-  "retry": true
+  "comment": "시간 너무 오래걸림"
  },
  {
   "category": "BFS_DFS",
@@ -1140,8 +1065,7 @@
   "source": "백준",
   "file": "solutions/BFS_DFS/그림_1926.md",
   "date": "2026-02-23",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "DP",
@@ -1155,8 +1079,7 @@
   "source": "백준",
   "file": "solutions/DP/퇴사2_15486.md",
   "date": "2026-02-23",
-  "comment": "DP vs 다익",
-  "retry": true
+  "comment": "DP vs 다익"
  },
  {
   "category": "Implementation",
@@ -1170,8 +1093,7 @@
   "source": "프로그래머스",
   "file": "solutions/Implementation/지게차와크레인_388353.md",
   "date": "2026-02-22",
-  "comment": "패딩의 중요성",
-  "retry": true
+  "comment": "패딩의 중요성"
  },
  {
   "category": "DP",
@@ -1185,8 +1107,7 @@
   "source": "백준",
   "file": "solutions/DP/동전1_2293.md",
   "date": "2026-02-22",
-  "comment": "",
-  "retry": true
+  "comment": ""
  },
  {
   "category": "DP",
@@ -1200,8 +1121,7 @@
   "source": "백준",
   "file": "solutions/DP/지름길_1446.md",
   "date": "2026-02-22",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Greedy",
@@ -1215,8 +1135,7 @@
   "source": "백준",
   "file": "solutions/Greedy/주유소_13305.md",
   "date": "2026-02-22",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Stack_Queue",
@@ -1230,8 +1149,7 @@
   "source": "백준",
   "file": "solutions/Stack_Queue/크게만들기_2812.md",
   "date": "2026-02-21",
-  "comment": "",
-  "retry": true
+  "comment": ""
  },
  {
   "category": "Greedy",
@@ -1245,8 +1163,7 @@
   "source": "백준",
   "file": "solutions/Greedy/카드합체놀이_15903.md",
   "date": "2026-02-21",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Binary_Search",
@@ -1260,8 +1177,7 @@
   "source": "프로그래머스",
   "file": "solutions/Binary_Search/입국심사_43238.md",
   "date": "2026-02-20",
-  "comment": "",
-  "retry": true
+  "comment": ""
  },
  {
   "category": "Implementation",
@@ -1275,8 +1191,7 @@
   "source": "백준",
   "file": "solutions/Implementation/평행우주_17451.md",
   "date": "2026-02-20",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Greedy",
@@ -1290,8 +1205,7 @@
   "source": "프로그래머스",
   "file": "solutions/Greedy/구명보트_42885.md",
   "date": "2026-02-20",
-  "comment": "그리디",
-  "retry": true
+  "comment": "그리디"
  },
  {
   "category": "DP",
@@ -1305,8 +1219,7 @@
   "source": "백준",
   "file": "solutions/DP/공통부분문자열_5582.md",
   "date": "2026-02-20",
-  "comment": "공통부분 찾기",
-  "retry": true
+  "comment": "공통부분 찾기"
  },
  {
   "category": "Implementation",
@@ -1320,8 +1233,7 @@
   "source": "백준",
   "file": "solutions/Implementation/마인크래프트_18111.md",
   "date": "2026-02-20",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Brute_Force",
@@ -1335,8 +1247,7 @@
   "source": "프로그래머스",
   "file": "solutions/Brute_Force/모의고사_42840.md",
   "date": "2026-02-19",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Brute_Force",
@@ -1350,8 +1261,7 @@
   "source": "프로그래머스",
   "file": "solutions/Brute_Force/최소직사각형_86491.md",
   "date": "2026-02-19",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Implementation",
@@ -1365,8 +1275,7 @@
   "source": "백준",
   "file": "solutions/Implementation/오리_12933.md",
   "date": "2026-02-19",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Union_Find",
@@ -1380,8 +1289,7 @@
   "source": "백준",
   "file": "solutions/Union_Find/친구네트워크_4195.md",
   "date": "2026-02-19",
-  "comment": "",
-  "retry": true
+  "comment": ""
  },
  {
   "category": "Backtracking",
@@ -1395,8 +1303,7 @@
   "source": "백준",
   "file": "solutions/Backtracking/N과M(3)_15651.md",
   "date": "2026-02-19",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Backtracking",
@@ -1410,8 +1317,7 @@
   "source": "백준",
   "file": "solutions/Backtracking/N과M(2)_15650_2.md",
   "date": "2026-02-19",
-  "comment": "N과M (1) 과 차이는 오름차순",
-  "retry": true
+  "comment": "N과M (1) 과 차이는 오름차순"
  },
  {
   "category": "Backtracking",
@@ -1425,8 +1331,7 @@
   "source": "백준",
   "file": null,
   "date": "2026-02-19",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Greedy",
@@ -1440,8 +1345,7 @@
   "source": "백준",
   "file": "solutions/Greedy/도서관_1461.md",
   "date": "2026-02-18",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "BFS_DFS",
@@ -1455,8 +1359,7 @@
   "source": "백준",
   "file": "solutions/BFS_DFS/거짓말_1043_2.md",
   "date": "2026-02-18",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "DP",
@@ -1470,8 +1373,7 @@
   "source": "프로그래머스",
   "file": "solutions/DP/완전범죄_389480.md",
   "date": "2026-02-18",
-  "comment": "메모이제이션",
-  "retry": true
+  "comment": "메모이제이션"
  },
  {
   "category": "Backtracking",
@@ -1485,8 +1387,7 @@
   "source": "백준",
   "file": "solutions/Backtracking/컴백홈_1189.md",
   "date": "2026-02-17",
-  "comment": "",
-  "retry": true
+  "comment": ""
  },
  {
   "category": "Two_Pointer",
@@ -1500,8 +1401,7 @@
   "source": "백준",
   "file": "solutions/Two_Pointer/좋다_1253_2.md",
   "date": "2026-02-17",
-  "comment": "오답노트 완료",
-  "retry": false
+  "comment": "오답노트 완료"
  },
  {
   "category": "BFS_DFS",
@@ -1515,8 +1415,7 @@
   "source": "프로그래머스",
   "file": "solutions/BFS_DFS/네트워크_43162.md",
   "date": "2026-02-17",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Implementation",
@@ -1530,8 +1429,7 @@
   "source": "백준",
   "file": "solutions/Implementation/십자가찾기_16924.md",
   "date": "2026-02-17",
-  "comment": "소마기출",
-  "retry": false
+  "comment": "소마기출"
  },
  {
   "category": "BFS_DFS",
@@ -1545,8 +1443,7 @@
   "source": "백준",
   "file": "solutions/BFS_DFS/소트게임_1327.md",
   "date": "2026-02-16",
-  "comment": "소마기출",
-  "retry": true
+  "comment": "소마기출"
  },
  {
   "category": "Two_Pointer",
@@ -1560,8 +1457,7 @@
   "source": "백준",
   "file": "solutions/Two_Pointer/회문_17609.md",
   "date": "2026-02-16",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Greedy",
@@ -1575,8 +1471,7 @@
   "source": "프로그래머스",
   "file": "solutions/Greedy/조이스틱_42860.md",
   "date": "2026-02-15",
-  "comment": "시간되면 다시..",
-  "retry": true
+  "comment": "시간되면 다시.."
  },
  {
   "category": "BFS_DFS",
@@ -1590,8 +1485,7 @@
   "source": "프로그래머스",
   "file": "solutions/BFS_DFS/게임맵최단거리_1844.md",
   "date": "2026-02-15",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Greedy",
@@ -1605,8 +1499,7 @@
   "source": "백준",
   "file": "solutions/Greedy/A→B_16953.md",
   "date": "2026-02-15",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Implementation",
@@ -1620,8 +1513,7 @@
   "source": "프로그래머스",
   "file": "solutions/Implementation/폰켓몬_1845.md",
   "date": "2026-02-14",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "BFS_DFS",
@@ -1635,8 +1527,7 @@
   "source": "백준",
   "file": "solutions/BFS_DFS/숨바꼭질_1697.md",
   "date": "2026-02-14",
-  "comment": "오답노트 완료",
-  "retry": false
+  "comment": "오답노트 완료"
  },
  {
   "category": "Greedy",
@@ -1650,8 +1541,7 @@
   "source": "백준",
   "file": "solutions/Greedy/잃어버린괄호_1541.md",
   "date": "2026-02-14",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Greedy",
@@ -1665,8 +1555,7 @@
   "source": "프로그래머스",
   "file": "solutions/Greedy/체육복_42862.md",
   "date": "2026-02-13",
-  "comment": "실수 多",
-  "retry": true
+  "comment": "실수 多"
  },
  {
   "category": "Sorting",
@@ -1680,8 +1569,7 @@
   "source": "백준",
   "file": "solutions/Sorting/전화번호목록_5052.md",
   "date": "2026-02-13",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Implementation",
@@ -1695,8 +1583,7 @@
   "source": "백준",
   "file": "solutions/Implementation/캐슬디펜스_17135.md",
   "date": "2026-02-12",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "BFS_DFS",
@@ -1710,8 +1597,7 @@
   "source": "프로그래머스",
   "file": "solutions/BFS_DFS/타겟넘버_43165.md",
   "date": "2026-02-12",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Binary_Search",
@@ -1725,8 +1611,7 @@
   "source": "백준",
   "file": "solutions/Binary_Search/휴게소세우기_1477.md",
   "date": "2026-02-12",
-  "comment": "문제변형 아이디어",
-  "retry": true
+  "comment": "문제변형 아이디어"
  },
  {
   "category": "Bitmask",
@@ -1740,8 +1625,7 @@
   "source": "백준",
   "file": "solutions/Bitmask/물병_1052.md",
   "date": "2026-02-12",
-  "comment": "",
-  "retry": true
+  "comment": ""
  },
  {
   "category": "DP",
@@ -1755,8 +1639,7 @@
   "source": "백준",
   "file": "solutions/DP/동물원_1309.md",
   "date": "2026-02-11",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "BFS_DFS",
@@ -1770,8 +1653,7 @@
   "source": "백준",
   "file": "solutions/BFS_DFS/간단한동전문제Hard_33943.md",
   "date": "2026-02-11",
-  "comment": "배운개념 읽어보기",
-  "retry": false
+  "comment": "배운개념 읽어보기"
  },
  {
   "category": "Two_Pointer",
@@ -1785,8 +1667,7 @@
   "source": "백준",
   "file": "solutions/Two_Pointer/두용액_2470.md",
   "date": "2026-02-11",
-  "comment": "오답노트 완료",
-  "retry": false
+  "comment": "오답노트 완료"
  },
  {
   "category": "BFS_DFS",
@@ -1800,8 +1681,7 @@
   "source": "프로그래머스",
   "file": "solutions/BFS_DFS/전력망을둘로나누기_86971.md",
   "date": "2026-02-11",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Two_Pointer",
@@ -1815,8 +1695,7 @@
   "source": "백준",
   "file": "solutions/Two_Pointer/좋다_1253.md",
   "date": "2026-02-10",
-  "comment": "투포인트 개념 참고",
-  "retry": false
+  "comment": "투포인트 개념 참고"
  },
  {
   "category": "Binary_Search",
@@ -1830,8 +1709,7 @@
   "source": "백준",
   "file": "solutions/Binary_Search/예산_2512.md",
   "date": "2026-02-10",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "DP",
@@ -1845,8 +1723,7 @@
   "source": "백준",
   "file": "solutions/DP/01타일_1904.md",
   "date": "2026-02-10",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Brute_Force",
@@ -1860,8 +1737,7 @@
   "source": "프로그래머스",
   "file": "solutions/Brute_Force/소수찾기_42839.md",
   "date": "2026-02-10",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Greedy",
@@ -1875,8 +1751,7 @@
   "source": "백준",
   "file": "solutions/Greedy/족보_3621.md",
   "date": "2026-02-08",
-  "comment": "",
-  "retry": true
+  "comment": ""
  },
  {
   "category": "Greedy",
@@ -1890,8 +1765,7 @@
   "source": "백준",
   "file": "solutions/Greedy/볼모으기_17615.md",
   "date": "2026-02-08",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Implementation",
@@ -1905,8 +1779,7 @@
   "source": "백준",
   "file": "solutions/Implementation/정보상인호석_22252.md",
   "date": "2026-02-08",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Greedy",
@@ -1920,8 +1793,7 @@
   "source": "백준",
   "file": "solutions/Greedy/안테나_18310.md",
   "date": "2026-02-07",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "DP",
@@ -1935,8 +1807,7 @@
   "source": "백준",
   "file": "solutions/DP/연속합_1912.md",
   "date": "2026-02-07",
-  "comment": "dp VS 투포인터",
-  "retry": true
+  "comment": "dp VS 투포인터"
  },
  {
   "category": "Implementation",
@@ -1950,8 +1821,7 @@
   "source": "백준",
   "file": "solutions/Implementation/가희와키워드_22233.md",
   "date": "2026-02-07",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Implementation",
@@ -1965,8 +1835,7 @@
   "source": "백준",
   "file": "solutions/Implementation/KCPC_3758.md",
   "date": "2026-02-06",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Implementation",
@@ -1980,8 +1849,7 @@
   "source": "백준",
   "file": "solutions/Implementation/비슷한단어_2607.md",
   "date": "2026-02-05",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Implementation",
@@ -1995,8 +1863,7 @@
   "source": "백준",
   "file": "solutions/Implementation/블록생성_34936.md",
   "date": "2026-02-05",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Binary_Search",
@@ -2010,8 +1877,7 @@
   "source": "백준",
   "file": "solutions/Binary_Search/랜선자르기_1654.md",
   "date": "2026-02-04",
-  "comment": "오답노트",
-  "retry": false
+  "comment": "오답노트"
  },
  {
   "category": "BFS_DFS",
@@ -2025,8 +1891,7 @@
   "source": "백준",
   "file": "solutions/BFS_DFS/뱀과사다리게임_16928.md",
   "date": "2026-02-04",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Binary_Search",
@@ -2040,8 +1905,7 @@
   "source": "백준",
   "file": "solutions/Binary_Search/K번째수_1300.md",
   "date": "2026-02-04",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Two_Pointer",
@@ -2055,8 +1919,7 @@
   "source": "백준",
   "file": "solutions/Two_Pointer/과일탕후루_30804.md",
   "date": "2026-02-03",
-  "comment": "",
-  "retry": true
+  "comment": ""
  },
  {
   "category": "Sorting",
@@ -2070,8 +1933,7 @@
   "source": "백준",
   "file": "solutions/Sorting/영단어암기는괴로워_20920.md",
   "date": "2026-02-03",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Implementation",
@@ -2085,8 +1947,7 @@
   "source": "백준",
   "file": "solutions/Implementation/크로스컨트리_9017.md",
   "date": "2026-02-03",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Implementation",
@@ -2100,8 +1961,7 @@
   "source": "백준",
   "file": "solutions/Implementation/스위치켜고끄기_1244.md",
   "date": "2026-02-03",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Implementation",
@@ -2115,8 +1975,7 @@
   "source": "백준",
   "file": "solutions/Implementation/창고다각형_2304.md",
   "date": "2026-02-03",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Backtracking",
@@ -2130,8 +1989,7 @@
   "source": "백준",
   "file": "solutions/Backtracking/스타트와링크_14889.md",
   "date": "2026-02-02",
-  "comment": "",
-  "retry": true
+  "comment": ""
  },
  {
   "category": "Implementation",
@@ -2145,8 +2003,7 @@
   "source": "백준",
   "file": "solutions/Implementation/쿠키의신체측정_20125.md",
   "date": "2026-02-02",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Stack_Queue",
@@ -2160,8 +2017,7 @@
   "source": "백준",
   "file": "solutions/Stack_Queue/빗물_14719.md",
   "date": "2026-02-02",
-  "comment": "",
-  "retry": true
+  "comment": ""
  },
  {
   "category": "Implementation",
@@ -2175,8 +2031,7 @@
   "source": "백준",
   "file": "solutions/Implementation/줄세우기_10431.md",
   "date": "2026-02-02",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Implementation",
@@ -2190,8 +2045,7 @@
   "source": "백준",
   "file": "solutions/Implementation/뱀_3190.md",
   "date": "2026-02-02",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "DP",
@@ -2205,8 +2059,7 @@
   "source": "백준",
   "file": "solutions/DP/진우의달여행(Large)_17485.md",
   "date": "2026-01-30",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Implementation",
@@ -2220,8 +2073,7 @@
   "source": "백준",
   "file": "solutions/Implementation/수이어쓰기_1515.md",
   "date": "2026-01-30",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Implementation",
@@ -2235,8 +2087,7 @@
   "source": "백준",
   "file": "solutions/Implementation/다음순열_10972.md",
   "date": "2026-01-29",
-  "comment": "난이도 있음",
-  "retry": true
+  "comment": "난이도 있음"
  },
  {
   "category": "BFS_DFS",
@@ -2250,8 +2101,7 @@
   "source": "백준",
   "file": "solutions/BFS_DFS/노드사이의거리_1240.md",
   "date": "2026-01-29",
-  "comment": "트리도 역방향 조심",
-  "retry": false
+  "comment": "트리도 역방향 조심"
  },
  {
   "category": "BFS_DFS",
@@ -2265,8 +2115,7 @@
   "source": "백준",
   "file": "solutions/BFS_DFS/물통_14867.md",
   "date": "2026-01-28",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Two_Pointer",
@@ -2280,8 +2129,7 @@
   "source": "백준",
   "file": "solutions/Two_Pointer/용액_2467.md",
   "date": "2026-01-28",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "BFS_DFS",
@@ -2295,8 +2143,7 @@
   "source": "프로그래머스",
   "file": "solutions/BFS_DFS/가장먼노드_49189.md",
   "date": "2026-01-27",
-  "comment": "레벨순회 특징",
-  "retry": false
+  "comment": "레벨순회 특징"
  },
  {
   "category": "BFS_DFS",
@@ -2310,8 +2157,7 @@
   "source": "백준",
   "file": "solutions/BFS_DFS/거짓말_1043.md",
   "date": "2026-01-27",
-  "comment": "첫 골4 원큐성공",
-  "retry": false
+  "comment": "첫 골4 원큐성공"
  },
  {
   "category": "Implementation",
@@ -2325,8 +2171,7 @@
   "source": "프로그래머스",
   "file": "solutions/Implementation/완주하지못한선수_42576.md",
   "date": "2026-01-26",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "DP",
@@ -2340,8 +2185,7 @@
   "source": "백준",
   "file": "solutions/DP/파이프옮기기1_17070.md",
   "date": "2026-01-26",
-  "comment": "실패",
-  "retry": true
+  "comment": "실패"
  },
  {
   "category": "Backtracking",
@@ -2355,8 +2199,7 @@
   "source": "백준",
   "file": "solutions/Backtracking/N과M(5)_15654.md",
   "date": "2026-01-26",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Greedy",
@@ -2370,8 +2213,7 @@
   "source": "백준",
   "file": "solutions/Greedy/회의실배정_1931.md",
   "date": "2026-01-26",
-  "comment": "약점문제",
-  "retry": true
+  "comment": "약점문제"
  },
  {
   "category": "DP",
@@ -2385,8 +2227,7 @@
   "source": "백준",
   "file": "solutions/DP/회의실배정2_19621.md",
   "date": "2026-01-26",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "BFS_DFS",
@@ -2400,8 +2241,7 @@
   "source": "백준",
   "file": "solutions/BFS_DFS/헌내기는친구가필요해_21736.md",
   "date": "2026-01-26",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "BFS_DFS",
@@ -2415,8 +2255,7 @@
   "source": "백준",
   "file": "solutions/BFS_DFS/아기상어_16236.md",
   "date": "2026-01-26",
-  "comment": "레벨 단위 BFS",
-  "retry": false
+  "comment": "레벨 단위 BFS"
  },
  {
   "category": "Implementation",
@@ -2430,8 +2269,7 @@
   "source": "백준",
   "file": "solutions/Implementation/치킨배달_15686.md",
   "date": "2026-01-25",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "BFS_DFS",
@@ -2445,8 +2283,7 @@
   "source": "백준",
   "file": "solutions/BFS_DFS/숨바꼭질3_13549.md",
   "date": "2026-01-24",
-  "comment": "실수 多",
-  "retry": true
+  "comment": "실수 多"
  },
  {
   "category": "Shortest_Path",
@@ -2460,8 +2297,7 @@
   "source": "백준",
   "file": "solutions/Shortest_Path/최소비용구하기_1916.md",
   "date": "2026-01-23",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Tree",
@@ -2475,8 +2311,7 @@
   "source": "백준",
   "file": "solutions/Tree/사회망서비스SNS_2533.md",
   "date": "2026-01-23",
-  "comment": "",
-  "retry": true
+  "comment": ""
  },
  {
   "category": "DP",
@@ -2490,8 +2325,7 @@
   "source": "백준",
   "file": "solutions/DP/스티커_9465.md",
   "date": "2026-01-23",
-  "comment": "DP 아이디어 굳",
-  "retry": false
+  "comment": "DP 아이디어 굳"
  },
  {
   "category": "BFS_DFS",
@@ -2505,8 +2339,7 @@
   "source": "백준",
   "file": "solutions/BFS_DFS/안전영역_2468.md",
   "date": "2026-01-23",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Shortest_Path",
@@ -2520,8 +2353,7 @@
   "source": "백준",
   "file": "solutions/Shortest_Path/최단경로_1753.md",
   "date": "2026-01-22",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Divide_Conquer",
@@ -2535,8 +2367,7 @@
   "source": "백준",
   "file": "solutions/Divide_Conquer/곱셈_1629.md",
   "date": "2026-01-22",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Stack_Queue",
@@ -2550,8 +2381,7 @@
   "source": "백준",
   "file": "solutions/Stack_Queue/스카이라인쉬운거_1863.md",
   "date": "2026-01-21",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Stack_Queue",
@@ -2565,8 +2395,7 @@
   "source": "백준",
   "file": "solutions/Stack_Queue/AC_5430.md",
   "date": "2026-01-20",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Backtracking",
@@ -2580,8 +2409,7 @@
   "source": "백준",
   "file": "solutions/Backtracking/N과M(4)_15652.md",
   "date": "2026-01-20",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "BFS_DFS",
@@ -2595,8 +2423,7 @@
   "source": "백준",
   "file": "solutions/BFS_DFS/토마토_7576.md",
   "date": "2026-01-19",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "BFS_DFS",
@@ -2610,8 +2437,7 @@
   "source": "백준",
   "file": "solutions/BFS_DFS/DSLR_9019.md",
   "date": "2026-01-19",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Prefix_Sum",
@@ -2625,8 +2451,7 @@
   "source": "백준",
   "file": "solutions/Prefix_Sum/구간합구하기5_11660.md",
   "date": "2026-01-19",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "BFS_DFS",
@@ -2640,8 +2465,7 @@
   "source": "백준",
   "file": "solutions/BFS_DFS/벽부수고이동하기_2206.md",
   "date": "2026-01-18",
-  "comment": "BFS최적화",
-  "retry": false
+  "comment": "BFS최적화"
  },
  {
   "category": "DP",
@@ -2655,8 +2479,7 @@
   "source": "백준",
   "file": "solutions/DP/RGB거리_1149.md",
   "date": "2026-01-18",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "DP",
@@ -2670,8 +2493,7 @@
   "source": "백준",
   "file": "solutions/DP/내려가기_2096.md",
   "date": "2026-01-18",
-  "comment": "메모리관리",
-  "retry": false
+  "comment": "메모리관리"
  },
  {
   "category": "Backtracking",
@@ -2685,8 +2507,7 @@
   "source": "백준",
   "file": "solutions/Backtracking/N과M(2)_15650.md",
   "date": "2026-01-18",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "DP",
@@ -2700,8 +2521,7 @@
   "source": "백준",
   "file": "solutions/DP/평범한배낭_12865.md",
   "date": "2026-01-17",
-  "comment": "",
-  "retry": true
+  "comment": ""
  },
  {
   "category": "BFS_DFS",
@@ -2715,8 +2535,7 @@
   "source": "백준",
   "file": "solutions/BFS_DFS/쉬운최단거리_14940.md",
   "date": "2026-01-16",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "DP",
@@ -2730,8 +2549,7 @@
   "source": "백준",
   "file": "solutions/DP/2xn타일링_11726.md",
   "date": "2026-01-16",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "BFS_DFS",
@@ -2745,8 +2563,7 @@
   "source": "백준",
   "file": "solutions/BFS_DFS/연결요소의개수_11724.md",
   "date": "2026-01-16",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Prefix_Sum",
@@ -2760,8 +2577,7 @@
   "source": "백준",
   "file": "solutions/Prefix_Sum/구간합구하기4_11659.md",
   "date": "2026-01-16",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "DP",
@@ -2775,8 +2591,7 @@
   "source": "백준",
   "file": "solutions/DP/피보나치함수_1003.md",
   "date": "2026-01-16",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Implementation",
@@ -2790,8 +2605,7 @@
   "source": "백준",
   "file": "solutions/Implementation/비밀번호발음하기_4659.md",
   "date": "2026-01-15",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "BFS_DFS",
@@ -2805,8 +2619,7 @@
   "source": "백준",
   "file": "solutions/BFS_DFS/숨바꼭질_1697.md",
   "date": "2026-01-15",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Sorting",
@@ -2820,8 +2633,7 @@
   "source": "백준",
   "file": "solutions/Sorting/좌표압축_18870.md",
   "date": "2026-01-15",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Binary_Search",
@@ -2835,8 +2647,7 @@
   "source": "백준",
   "file": "solutions/Binary_Search/나무자르기_2805.md",
   "date": "2026-01-15",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Divide_Conquer",
@@ -2850,8 +2661,7 @@
   "source": "백준",
   "file": "solutions/Divide_Conquer/Z_1074.md",
   "date": "2026-01-15",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "BFS_DFS",
@@ -2865,8 +2675,7 @@
   "source": "백준",
   "file": "solutions/BFS_DFS/푸앙이와콩나무_33677.md",
   "date": "2026-01-14",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "DP",
@@ -2880,8 +2689,7 @@
   "source": "백준",
   "file": "solutions/DP/계단오르기_2579.md",
   "date": "2026-01-14",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Binary_Search",
@@ -2895,8 +2703,7 @@
   "source": "백준",
   "file": "solutions/Binary_Search/랜선자르기_1654.md",
   "date": "2026-01-14",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "BFS_DFS",
@@ -2910,8 +2717,7 @@
   "source": "백준",
   "file": "solutions/BFS_DFS/바이러스_2606.md",
   "date": "2026-01-14",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Divide_Conquer",
@@ -2925,8 +2731,7 @@
   "source": "백준",
   "file": "solutions/Divide_Conquer/색종이만들기_2630.md",
   "date": "2026-01-14",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "BFS_DFS",
@@ -2940,8 +2745,7 @@
   "source": "백준",
   "file": "solutions/BFS_DFS/푸앙이와콩나무_33677_2.md",
   "date": "2025-02-25",
-  "comment": "",
-  "retry": true
+  "comment": ""
  },
  {
   "category": "Backtracking",
@@ -2955,8 +2759,7 @@
   "source": "백준",
   "file": "solutions/Backtracking/N과M(5)_15654_2.md",
   "date": "2025-02-19",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Backtracking",
@@ -2970,8 +2773,7 @@
   "source": "백준",
   "file": "solutions/Backtracking/N과M(4)_15652_2.md",
   "date": "2025-02-19",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Binary_Search",
@@ -2985,8 +2787,7 @@
   "source": "백준",
   "file": "solutions/Binary_Search/IF문좀대신써줘_19637.md",
   "date": "2025-02-03",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Etc",
@@ -3000,8 +2801,7 @@
   "source": "백준",
   "file": "solutions/Etc/절댓값힙_11286.md",
   "date": "2025-01-19",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Etc",
@@ -3015,8 +2815,7 @@
   "source": "백준",
   "file": "solutions/Etc/최대힙_11279.md",
   "date": "2025-01-19",
-  "comment": "",
-  "retry": false
+  "comment": ""
  },
  {
   "category": "Shortest_Path",
@@ -3030,7 +2829,6 @@
   "source": "백준",
   "file": "solutions/Shortest_Path/파티_1238.md",
   "date": "2025-01-19",
-  "comment": "",
-  "retry": false
+  "comment": ""
  }
 ]

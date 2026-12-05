@@ -147,6 +147,12 @@ body.open{overflow:hidden}
 /* 화면 색 바꾸기 */
 .brand-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .theme-btn{flex:none}
+.acct{margin:10px 6px 0;font-size:12.5px;color:var(--sub);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.acct[hidden]{display:none}
+.acct .who{font-weight:700;color:var(--ink)}
+.acct .st[data-st=err]{color:var(--bad);cursor:pointer;text-decoration:underline}
+.rt{margin-left:auto}
+.rt[aria-pressed=true]{background:var(--retry-soft);border-color:var(--retry);color:var(--retry);font-weight:700}
 /* 직접 풀기 */
 .status{font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap}
 .hidemenu{position:relative;display:flex}.hidemenu summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;user-select:none}.hidemenu summary::after{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);opacity:.7}.hidemenu[open] summary{border-color:var(--accent)}.hidemenu summary::-webkit-details-marker{display:none}
@@ -301,6 +307,7 @@ pre.out{background:var(--panel);color:var(--ink)}
 <div class="app">
 <aside id="aside">
   <div class="brand-row"><h1 class="brand">Algorithm Solutions<small>코딩테스트 풀이 기록 · 연습장</small></h1><button class="ib theme-btn" type="button"></button></div>
+  <div class="acct" id="acct" hidden></div>
   <div class="tabs" id="tabs"></div>
   <div class="filters" id="filters"></div>
   <div class="side-links" id="links"></div>
@@ -330,7 +337,7 @@ pre.out{background:var(--panel);color:var(--ink)}
 </div></main>
 </div>
 <section id="solve" aria-label="문제 풀기" hidden>
-  <header class="stop"><a class="ib" href="#">← 목록</a><b id="s-title"></b><span class="py" id="py" data-state="loading"></span><a class="ib exam-chip" id="s-exam" hidden></a><span class="grow"></span><a class="ib" id="s-ext" target="_blank" rel="noopener" hidden>리트코드에서 열기 ↗</a><button class="ib" id="s-edit" type="button" hidden>해설</button><button class="ib" id="s-sol" type="button" hidden>내 풀이 보기</button><button class="ib theme-btn" type="button"></button></header>
+  <header class="stop"><a class="ib" href="#">← 목록</a><b id="s-title"></b><span class="py" id="py" data-state="loading"></span><a class="ib exam-chip" id="s-exam" hidden></a><span class="grow"></span><a class="ib" id="s-ext" target="_blank" rel="noopener" hidden>리트코드에서 열기 ↗</a><button class="ib" id="s-edit" type="button" hidden>해설</button><button class="ib" id="s-sol" type="button" hidden title="이 사이트를 만든 사람이 GitHub에 올린 풀이">개발자 풀이</button><button class="ib theme-btn" type="button"></button></header>
   <div class="sgrid"><article class="desc" id="s-desc"></article><section class="work" id="s-work"></section></div>
 </section>
 <div id="shade"></div>
@@ -384,7 +391,7 @@ function groups(){
     : [['kw','키워드',e=>e.keywords,null],['source','출처',e=>[e.source],null]];
 }
 function match(e, skip){
-  if(state.retry && state.tab!=='lc' && !e.retry) return false;
+  if(state.retry && state.tab!=='lc' && !isRetry(e)) return false;
   for(const [key,,get] of groups()){
     if(key===skip) continue;
     const sel=state.f[key]; if(!sel.size) continue;
@@ -454,7 +461,7 @@ function render(){
     return `<a class="row ${e.kind} ${state.cur===e.id?'cur':''}" href="#${e.todo?'solve/'+e.practice:(e.kind==='sql'?'s':'a')+'/'+e.id}" data-id="${e.id}" data-kind="${e.kind}">
       ${left}
       <div><div class="t">${e.emoji?`<span class="em">${e.emoji}</span>`:''}${hi(e.title)}${e.num?`<span class="num">${hi(e.num)}</span>`:''}</div>${sub}${kws}</div>
-      <div class="r"><span class="c c-act">${e.practice?pTag(e.practice):''}</span><span class="c c-re">${e.retry?'<span class="tag re">다시</span>':''}</span>${e.kind==='algo'?`<span class="c c-cat"><span class="tag">${esc(e.cat)}</span></span>`:''}<span class="c c-src">${esc(e.source)}</span><span class="date">${e.date||'풀이 글 없음'}</span></div></a>`;
+      <div class="r"><span class="c c-act">${e.practice?pTag(e.practice):''}</span><span class="c c-re">${isRetry(e)?'<span class="tag re">다시</span>':''}</span>${e.kind==='algo'?`<span class="c c-cat"><span class="tag">${esc(e.cat)}</span></span>`:''}<span class="c c-src">${esc(e.source)}</span><span class="date">${e.date||'풀이 글 없음'}</span></div></a>`;
   };
   if(searching){   // 전체 검색: 알고리즘 · SQL · 프리미엄(비밀번호로 연 브라우저만)을 한 번에 보여 준다. 필터는 지금 탭에만 적용된다
     let saved=null; try{ saved=localStorage.getItem(LC_KEY); }catch(_){}
@@ -473,7 +480,7 @@ function render(){
   $('more').textContent=`더 보기 (${shown.length-state.limit}문제 남음)`;
 }
 function stats(){
-  const a=DATA.algo, q=DATA.sql, re=a.filter(e=>e.retry).length+q.filter(e=>e.retry).length;
+  const a=DATA.algo, q=DATA.sql, re=a.filter(isRetry).length+q.filter(isRetry).length;
   const last=[...a,...q].map(e=>e.date).filter(Boolean).sort().pop();
   const d30=new Date(Date.now()-30*864e5).toISOString().slice(0,10);
   const recent=[...a,...q].filter(e=>e.date>=d30).length;
@@ -483,11 +490,11 @@ function stats(){
 }
 // 풀이 보기
 async function openEntry(id, push){
-  const e=(Array.isArray(DATA[state.tab])&&DATA[state.tab].find(x=>x.id===id))||DATA.algo.find(x=>x.id===id)||DATA.sql.find(x=>x.id===id); if(!e) return;   // 프리미엄 문제 화면의 '내 풀이 보기'는 다른 탭의 풀이를 연다
+  const e=(Array.isArray(DATA[state.tab])&&DATA[state.tab].find(x=>x.id===id))||DATA.algo.find(x=>x.id===id)||DATA.sql.find(x=>x.id===id); if(!e) return;   // 문제 화면의 '개발자 풀이'는 다른 탭의 풀이를 연다
   state.cur=id;
   $('dt').innerHTML=(e.emoji?esc(e.emoji)+' ':'')+esc(e.title);
-  $('dm').innerHTML=(e.kind==='algo'?tierChip(e)+`<span class="tag">${esc(e.cat)}</span>`:e.keywords.map(k=>`<span class="tag">${esc(k)}</span>`).join(''))+`<span>${esc(e.source)}${e.num?' '+esc(e.num):''}</span><span>·</span><span>${e.date}</span>`+(e.retry?'<span class="tag re">다시 풀 문제</span>':'');
-  $('dl').innerHTML=(e.practice?`<a class="go" href="#solve/${e.practice}">여기서 풀기</a>`:'')+(e.url&&!e.url.includes('#solve/')?`<a href="${esc(e.url)}" target="_blank" rel="noopener">${e.practice?(e.practice.startsWith('lc-')?'리트코드':'문제 글'):'문제 풀러 가기'} ↗</a>`:'')+(e.file?`<a href="${DATA.blob+encodeURI(e.file)}" target="_blank" rel="noopener">GitHub에서 보기 ↗</a>`:'');
+  $('dm').innerHTML=(e.kind==='algo'?tierChip(e)+`<span class="tag">${esc(e.cat)}</span>`:e.keywords.map(k=>`<span class="tag">${esc(k)}</span>`).join(''))+`<span>${esc(e.source)}${e.num?' '+esc(e.num):''}</span><span>·</span><span>${e.date}</span>`;
+  $('dl').innerHTML=(e.practice?`<a class="go" href="#solve/${e.practice}">여기서 풀기</a>`:'')+(e.url&&!e.url.includes('#solve/')?`<a href="${esc(e.url)}" target="_blank" rel="noopener">${e.practice?(e.practice.startsWith('lc-')?'리트코드':'문제 글'):'문제 풀러 가기'} ↗</a>`:'')+(e.file?`<a href="${DATA.blob+encodeURI(e.file)}" target="_blank" rel="noopener">GitHub에서 보기 ↗</a>`:'')+`<button class="ib rt" id="d-retry" type="button" aria-pressed="${isRetry(e)}" title="다시 풀 문제로 표시하거나 해제합니다. 내 기록에만 남습니다">다시 풀 문제</button>`;
   $('dn').hidden=!e.comment; $('dn').textContent=e.comment?'메모: '+e.comment:'';
   const i=shown.findIndex(x=>x.id===id);
   $('prev').disabled=i<=0; $('next').disabled=i<0||i>=shown.length-1;
@@ -532,6 +539,8 @@ document.addEventListener('click',ev=>{
 $('q').addEventListener('input',e=>{ state.q=e.target.value.trim(); state.limit=80; render(); });
 $('q').addEventListener('focus',loadBodies,{once:true});
 $('btn-retry').onclick=()=>{ state.retry=!state.retry; state.limit=80; render(); };
+document.addEventListener('click',ev=>{ const b=ev.target.closest('#d-retry'); if(!b) return; const e=[...DATA.algo,...DATA.sql].find(x=>x.id===state.cur); if(!e) return;
+  const on=!isRetry(e); setRetry(e,on); b.setAttribute('aria-pressed',String(on)); if(!state.solving) render(); });
 $('lc-hide').addEventListener('change',e=>{ const k=e.target.dataset.hide; if(!k) return; lcHideSet[k]=e.target.checked; localStorage.setItem('lc:hide',JSON.stringify(lcHideSet)); render(); });
 document.addEventListener('click',e=>{ const hm=$('lc-hide'); if(hm.open && !hm.contains(e.target)) hm.open=false; });
 $('lc-win').onchange=e=>{ if(!LC) return; LC.win=e.target.value; localStorage.setItem('lc:win',LC.win); lcApply(LC); state.limit=80; render(); };
@@ -561,7 +570,115 @@ setTheme(document.documentElement.dataset.theme);
 const STORE_KEY='cp:v1', RUN_MS=10000, SUBMIT_MS=30000;
 let store; try{ store=JSON.parse(localStorage.getItem(STORE_KEY))||{}; }catch(_){ store={}; }
 if(!store.problems) store.problems={};
-const saveStore=()=>{ try{ localStorage.setItem(STORE_KEY,JSON.stringify(store)); }catch(_){} };
+if(!store.retry) store.retry={};
+// 다시 풀 문제: 풀이 파일 경로(없으면 항목 id)로 표시한다. {on, m(바꾼 시각)} — 끈 것도 남겨야 다른 기기의 옛 표시가 되살아나지 않는다
+const rkey=e=>e.file||e.id;
+const isRetry=e=>{ const m=store.retry[rkey(e)]; return !!(m&&m.on); };
+function setRetry(e,on){ store.retry[rkey(e)]={on,m:Date.now()}; saveStore(); }
+
+// ---------- 기록 동기화: localStorage 가 원본이고, 로그인하면 계정별 사본(Supabase user_records)과 항목별로 합친다 ----------
+// url·key 가 비어 있으면 로그인 버튼이 나오지 않고 지금처럼 이 브라우저에만 저장한다. key 는 공개용(anon) 키다 — 읽고 쓰는 권한은 DB 의 행 단위 규칙이 막는다(supabase/schema.sql)
+const SYNC={url:'https://zpyofithluboiknotgbw.supabase.co',key:'sb_publishable_2xEuVdSC9o-L6Wv9mBZaDA_sb5yoa6y',owner:'woochan0408'};
+const SB_JS='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js';
+// 항목별 수정 시각(m)은 저장할 때 직전 모습과 비교해 붙인다. 문제: 초안·타이머·도움 받음 / 모의고사: 내용 전체
+const coreOf=r=>{ const t=r.timer||{}; return JSON.stringify([r.draft==null?null:r.draft,t.elapsed||0,t.startedAt||0,!!t.running,!!r.helped]); };
+const CORE0=JSON.stringify([null,0,0,false,false]);
+const examOf=x=>JSON.stringify(x,(k,v)=>k==='m'?undefined:v);
+let snap={p:{},x:{},a:null}, dirty=false;
+function snapshot(){ snap={p:{},x:{},a:store.examActive||null}; for(const id in store.problems) snap.p[id]=coreOf(store.problems[id]); for(const x of store.exams||[]) snap.x[x.id]=examOf(x); }
+function stamp(){ const now=Date.now();
+  for(const id in store.problems){ const r=store.problems[id], c=coreOf(r); if(snap.p[id]===c) continue; if(snap.p[id]!==undefined||c!==CORE0) r.m=now; snap.p[id]=c; }   // 열기만 한 빈 기록에는 시각을 붙이지 않는다
+  const live={}; for(const x of store.exams||[]){ live[x.id]=1; const c=examOf(x); if(snap.x[x.id]!==c){ x.m=now; snap.x[x.id]=c; } }
+  for(const id in snap.x) if(!live[id]){ (store.exDel||(store.exDel={}))[id]=now; delete snap.x[id]; }   // 지운 모의고사
+  const a=store.examActive||null; if(a!==snap.a){ store.activeM=now; snap.a=a; } }
+snapshot();
+const writeStore=()=>{ try{ localStorage.setItem(STORE_KEY,JSON.stringify(store)); }catch(_){} };
+const saveStore=()=>{ stamp(); writeStore(); dirty=true; syncSoon(); };
+// 다른 기기의 기록(R)을 이 브라우저의 기록에 합친다. 제출·모의고사는 양쪽 것을 모두 남기고, 나머지는 항목마다 더 최근에 바꾼 쪽을 따른다.
+// 열려 있는 문제 화면이 기록 객체를 쥐고 있으므로 객체를 바꿔 끼우지 않고 그 자리에서 고친다. changed: 이쪽이 바뀜, ahead: 이쪽에 더 새로운 것이 있음
+const subKey=s=>s.at+':'+s.passed+'/'+s.total;
+const effM=r=>r.m||Math.max(0,...(r.submissions||[]).map(s=>s.at||0));   // 수정 시각이 없는 예전 기록은 마지막 제출 시각으로 견준다
+function mergeStore(R){ let changed=false, ahead=false; const T0=()=>({elapsed:0,startedAt:0,running:false});
+  const RP=R.problems||{};
+  for(const id in RP){ const r=RP[id], l=store.problems[id]; if(!r.submissions) r.submissions=[]; if(!r.timer) r.timer=T0();
+    if(!l){ store.problems[id]=r; changed=true; continue; }
+    const ml=effM(l), mr=effM(r), lk=new Set(l.submissions.map(subKey)), rk=new Set(r.submissions.map(subKey));
+    if(l.submissions.some(x=>!rk.has(subKey(x)))) ahead=true;
+    const add=r.submissions.filter(x=>!lk.has(subKey(x)));
+    if(add.length){ l.submissions.push(...add); l.submissions.sort((a,b)=>a.at-b.at); changed=true; }
+    if(mr>ml){ l.draft=r.draft==null?null:r.draft; l.timer=r.timer; if(r.helped) l.helped=true; else delete l.helped; if(r.m) l.m=r.m; else delete l.m; changed=true; }
+    else if(ml>mr) ahead=true; }
+  for(const id in store.problems) if(!RP[id]){ const l=store.problems[id]; if(l.m||(l.submissions&&l.submissions.length)) ahead=true; }
+  const RR=R.retry||{};
+  for(const k in RR){ const l=store.retry[k]; if(!l||RR[k].m>l.m){ store.retry[k]=RR[k]; changed=true; } else if(l.m>RR[k].m) ahead=true; }
+  for(const k in store.retry) if(!RR[k]) ahead=true;
+  const RD=R.exDel||{}, LD=store.exDel||(store.exDel={});
+  for(const id in RD) if(!LD[id]){ LD[id]=RD[id]; changed=true; }
+  for(const id in LD) if(!RD[id]) ahead=true;
+  if(!store.exams) store.exams=[];
+  const byId={}; store.exams.forEach(x=>byId[x.id]=x); const rids=new Set();
+  for(const x of R.exams||[]){ rids.add(x.id); if(LD[x.id]) continue; const l=byId[x.id];
+    if(!l){ store.exams.push(x); changed=true; }
+    else if((x.m||0)>(l.m||0)){ for(const k in l) delete l[k]; Object.assign(l,x); changed=true; }
+    else if((l.m||0)>(x.m||0)) ahead=true; }
+  if(store.exams.some(x=>LD[x.id])){ const keep=store.exams.filter(x=>!LD[x.id]); store.exams.length=0; store.exams.push(...keep); changed=true; }
+  if(store.exams.some(x=>!rids.has(x.id))) ahead=true;
+  store.exams.sort((a,b)=>(a.at||0)-(b.at||0));
+  if((R.activeM||0)>(store.activeM||0)){ if(R.examActive) store.examActive=R.examActive; else delete store.examActive; store.activeM=R.activeM; changed=true; }
+  else if((store.activeM||0)>(R.activeM||0)) ahead=true;
+  if(R.seeded&&!store.seeded){ store.seeded=true; changed=true; } else if(store.seeded&&!R.seeded) ahead=true;
+  return {changed,ahead}; }
+
+let sb=null, sbUser=null, sbRev=null, syncT=null, syncBusy=false, syncMsg='';
+const SYNC_LABEL={busy:'동기화 중…',ok:'동기화됨',err:'동기화 실패 · 다시 시도'};
+const sbName=()=>sbUser&&((sbUser.user_metadata||{}).user_name||sbUser.email||'로그인됨');
+function acctRender(){ const el=$('acct'); if(!SYNC.url||!sb){ el.hidden=true; return; } el.hidden=false;
+  el.innerHTML=sbUser ? `<span class="who">@${esc(sbName())}</span><span class="st" id="acct-st" data-st="${syncMsg}">${SYNC_LABEL[syncMsg]||''}</span><button class="ib" id="acct-out" type="button">로그아웃</button>`
+    : `<button class="ib" id="acct-in" type="button">GitHub 로그인</button><span class="st">로그인하면 기록이 기기끼리 맞춰집니다</span>`; }
+function setSync(m){ syncMsg=m; acctRender(); }
+function syncSoon(ms){ if(!sb||!sbUser) return; clearTimeout(syncT); syncT=setTimeout(()=>syncNow(false),ms||4000); }
+// 예전에 README 에서 관리하던 '다시 풀 문제' 표시를 주인 계정으로 한 번 옮긴다. 시각을 가장 이르게 두어 그 뒤에 바꾼 표시가 항상 이긴다
+async function seedRetry(){ if(store.seeded||(sbUser.user_metadata||{}).user_name!==SYNC.owner) return false;
+  try{ const r=await fetch('retry-seed.json'); if(!r.ok) return false; for(const f of await r.json()) if(!store.retry[f]) store.retry[f]={on:true,m:1}; }catch(_){ return false; }
+  store.seeded=true; return true; }
+// mode: true=받아 와서 합치고 올린다, 'check'=다른 기기가 올린 것이 있을 때만 받는다, false=이쪽에서 바뀐 것만 올린다(그 사이 남이 올렸으면 받아서 합친 뒤 다시 올린다)
+async function syncNow(mode){ if(!sb||!sbUser) return; if(syncBusy){ if(mode) syncSoon(1500); return; } syncBusy=true; clearTimeout(syncT); setSync('busy');
+  const uid=sbUser.id, T=()=>sb.from('user_records');
+  try{
+    let pull=mode===true||sbRev===null;
+    if(mode==='check'&&!pull){ const {data,error}=await T().select('rev').eq('user_id',uid).maybeSingle(); if(error) throw error; pull=(data?data.rev:0)!==sbRev; }
+    for(let i=0;i<5;i++){
+      if(pull){ pull=false; const {data,error}=await T().select('data,rev').eq('user_id',uid).maybeSingle(); if(error) throw error;
+        let touched=false;
+        if(data){ const m=mergeStore(data.data||{}); sbRev=data.rev; touched=m.changed; if(m.ahead) dirty=true; } else { sbRev=0; dirty=true; }
+        if(await seedRetry()){ touched=true; dirty=true; }
+        if(store.uid!==uid){ store.uid=uid; touched=true; }
+        if(touched){ snapshot(); writeStore(); if(!state.solving) render(); } }
+      if(!dirty) break;
+      dirty=false; const {uid:_u,...body}=store;
+      if(sbRev===0){ const {error}=await T().insert({user_id:uid,data:body,rev:1}); if(error){ dirty=true; if(error.code==='23505'){ pull=true; continue; } throw error; } sbRev=1; }
+      else { const {data,error}=await T().update({data:body,rev:sbRev+1,updated_at:new Date().toISOString()}).eq('user_id',uid).eq('rev',sbRev).select('rev'); if(error){ dirty=true; throw error; }
+        if(!data.length){ dirty=true; pull=true; continue; } sbRev=data[0].rev; }
+      break; }
+    setSync('ok'); if(dirty) syncSoon();
+  }catch(e){ console.warn('동기화 실패',e); setSync('err'); syncSoon(30000); }
+  finally{ syncBusy=false; } }
+function onUser(u){ const was=sbUser&&sbUser.id; sbUser=u; if(!u){ sbRev=null; clearTimeout(syncT); setSync(''); return; }
+  if(u.id===was) return;
+  if(store.uid&&store.uid!==u.id){   // 이 브라우저에 다른 계정의 기록이 있다: 섞지 않고 따로 보관한 뒤 새 계정의 기록으로 다시 연다
+    try{ localStorage.setItem(STORE_KEY+':'+store.uid,JSON.stringify(store)); localStorage.setItem(STORE_KEY,localStorage.getItem(STORE_KEY+':'+u.id)||JSON.stringify({uid:u.id})); }catch(_){}
+    location.reload(); return; }
+  sbRev=null; acctRender(); syncNow(true); }
+async function syncInit(){ if(!SYNC.url||!SYNC.key) return;
+  try{ await new Promise((ok,no)=>{ const el=document.createElement('script'); el.src=SB_JS; el.onload=ok; el.onerror=no; document.head.appendChild(el); });
+    sb=supabase.createClient(SYNC.url,SYNC.key,{auth:{flowType:'pkce',detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}}); }catch(e){ console.warn('로그인 기능을 불러오지 못했습니다',e); return; }
+  acctRender();
+  sb.auth.onAuthStateChange((_ev,session)=>setTimeout(()=>onUser(session&&session.user||null),0));
+  document.addEventListener('click',ev=>{ const t=ev.target.closest('#acct-in,#acct-out,#acct-st'); if(!t) return;
+    if(t.id==='acct-in') sb.auth.signInWithOAuth({provider:'github',options:{redirectTo:location.origin+location.pathname}});
+    else if(t.id==='acct-out'){ if(dirty) syncNow(false).finally(()=>sb.auth.signOut()); else sb.auth.signOut(); }
+    else if(t.dataset.st==='err') syncNow(true); });
+  document.addEventListener('visibilitychange',()=>{ if(!sbUser) return; if(document.visibilityState==='visible') syncNow('check'); else if(dirty) syncNow(false); }); }
 function rec(id){ if(!store.problems[id]) store.problems[id]={draft:null,submissions:[],timer:{elapsed:0,startedAt:0,running:false}}; return store.problems[id]; }
 function pStatus(id){ const r=store.problems[id]; if(!r||!r.submissions||!r.submissions.length) return 'new'; if(!r.submissions.some(s=>s.passed===s.total)) return 'tried'; return r.helped?'helped':'solved'; }
 const P_LABEL={solved:'해결',helped:'도움 받음',tried:'다시 풀기'};
@@ -927,6 +1044,7 @@ setInterval(()=>{ const id=store.examActive; if(!id) { const c=$('s-exam'); if(c
   const c=$('ex-clock'); if(c&&state.exam===x.id) c.textContent=left; },1000);
 
 route();
+syncInit();
 document.addEventListener('click',ev=>{ if(ev.target.closest('#s-retry')){ state.retry=true; render(); window.scrollTo(0,0); } });
 setTimeout(loadBodies,1500);
 </script>
