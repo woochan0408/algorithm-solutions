@@ -1,5 +1,20 @@
 [
  {
+  "category": "Linked_List",
+  "tier": {
+   "kind": "etc",
+   "label": "Medium"
+  },
+  "emoji": "🗂️",
+  "title": "LRU 캐시",
+  "url": "https://leetcode.com/problems/lru-cache/description/",
+  "source": "리트코드",
+  "file": "solutions/Linked_List/LRU캐시_146.md",
+  "date": "2026-12-05",
+  "comment": "해시맵 + 양방향 연결 리스트",
+  "retry": true
+ },
+ {
   "category": "BFS_DFS",
   "tier": {
    "kind": "prog",

@@ -36,6 +36,7 @@ CATEGORIES = [
     ("Topological_Sort", "위상정렬", "그래프"),
     ("Union_Find", "유니온파인드", "그래프"),
     ("Stack_Queue", "스택/큐", "자료구조"),
+    ("Linked_List", "연결리스트", "자료구조"),
     ("Tree", "트리", "자료구조"),
     ("Segment_Tree", "세그먼트트리", "자료구조"),
     ("DP", "DP", "최적화"),
