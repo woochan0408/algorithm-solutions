@@ -354,7 +354,7 @@ def build_site(problems, sql, out: Path):
     by_label.update({f: f for f, _, _ in CATEGORIES})
     by_label.update({"BFS": "BFS_DFS", "DFS": "BFS_DFS"})
     for e in problems:
-        if e.get("practice") and e["practice"] not in {x["id"] for x in pidx}:
+        if e.get("practice") and not re.fullmatch(r"lc-\d+", e["practice"]) and e["practice"] not in {x["id"] for x in pidx}:
             raise SystemExit(f"::error::{e['title']}: practice/problems 에 {e['practice']} 문제가 없습니다")
     for x in pidx:
         if x["id"] in linked:

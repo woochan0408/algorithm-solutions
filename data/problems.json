@@ -12,7 +12,8 @@
   "file": "solutions/Linked_List/LRU캐시_146.md",
   "date": "2026-12-05",
   "comment": "해시맵 + 양방향 연결 리스트",
-  "retry": true
+  "retry": true,
+  "practice": "lc-146"
  },
  {
   "category": "BFS_DFS",

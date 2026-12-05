@@ -98,6 +98,8 @@ python3 scripts/add.py --file solutions/DP/문제이름_1234.md --title "문제 
 - 모의고사(페이지의 "모의고사" 버튼): 시간을 넣으면 `site/template.html`의 `exPick`이 문제 묶음을 뽑는다. 중요도(`lcImportance`: 3개월 빈도 33% · 30일 15% · 6개월 10% · 전체 기업 빈도 15% · 출제 횟수 17% · 공식 묶음 5% · 급상승 5%)와 내 주제별 실패율, 예상 풀이 시간(난이도·정답률·내 속도)을 쓴다. 기록은 브라우저 localStorage `cp:v1`의 `exams`에 남고, "기록 내보내기"로 글로 복사할 수 있다.
 - 문제 본문은 `private/lc/raw/p<번호>.txt`에 받아 둔 것을 쓴다(Chrome에서 읽어 온 원문). 지수 표기는 글로 읽어 오면 `2^n - 1`처럼 풀려 있을 수 있으니 제한사항을 옮길 때 확인한다.
 - 페이지에서는 비밀번호를 한 번 입력하면 그 브라우저에 키가 저장된다. 열기 전에는 목록도 보이지 않는다.
+- 프리미엄 문제의 풀이 글은 `--source 리트코드 --url https://leetcode.com/problems/<slug>/description/ --tier Medium --practice lc-<번호>`로 등록한다. 그러면 문제 화면의 "내 풀이 보기"가 그 글을 연다.
+- 문제를 같이 풀고 정리하는 흐름(힌트 규칙·벨로그·등록·커밋)은 `solve` 스킬(`~/.agents/skills/solve`)에 있다.
 
 ### 문제 파일 형식
 
