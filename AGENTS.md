@@ -88,11 +88,12 @@ python3 scripts/add.py --file solutions/DP/문제이름_1234.md --title "문제 
 ## 기록 동기화 (로그인)
 
 - 문제 목록·풀이 글은 저장소에, **개인 기록은 브라우저와 DB에** 있다. 개인 기록: 문제별 초안·타이머·도움 받음, 제출, 모의고사, 다시 풀 문제 표시.
-- 원본은 localStorage `cp:v1`이다. GitHub으로 로그인하면 Supabase의 `user_records`(사람마다 한 행, `supabase/schema.sql`)와 맞춘다. 로그인하지 않으면 그 브라우저에만 남는다.
-- 설정은 `site/template.html`의 `SYNC`(`url`, `key`, `owner`). `url`·`key`가 비어 있으면 로그인 버튼이 나오지 않는다. `key`는 공개용(anon/publishable) 키만 넣는다. 관리자(service_role) 키는 저장소에 넣지 않는다.
+- 원본은 localStorage `cp:v1`이다. 아이디·비밀번호로 로그인하면 Supabase(프로젝트 `algorithm-solutions`)의 `user_records`(사람마다 한 행, `supabase/schema.sql`)와 맞춘다. 로그인하지 않으면 그 브라우저에만 남는다.
+- 로그인은 아이디·비밀번호뿐이다(GitHub 로그인 없음). Supabase는 이메일로 계정을 구분하므로 페이지가 `아이디@SYNC.domain` 꼴로 바꿔 넘긴다. 메일은 보내지 않는다 — 대시보드의 Authentication → Sign In / Providers → Email에서 "Confirm email"을 꺼 둔다. 비밀번호를 잊은 사람은 스스로 찾을 수 없고 대시보드에서 재설정해 준다.
+- 로그인하지 않아도 모든 기능을 쓸 수 있다. 로그인은 기록을 기기끼리 맞추려는 사람만 한다.
+- 설정은 `site/template.html`의 `SYNC`(`url`, `key`, `domain`). `url`·`key`가 비어 있으면 로그인 버튼이 나오지 않는다. `key`는 공개용(anon/publishable) 키만 넣는다. 관리자(service_role) 키는 저장소에 넣지 않는다.
 - 기기끼리 엇갈리면 합친다(`mergeStore`): 제출·모의고사는 양쪽 것을 모두 남기고, 초안·타이머·도움 받음·다시 풀 문제는 항목마다 더 최근에 바꾼 쪽(`m`)을 따른다. 끈 표시와 지운 모의고사(`exDel`)도 시각과 함께 남긴다.
 - 다시 풀 문제는 풀이 화면의 "다시 풀 문제" 버튼으로 켜고 끈다. 키는 풀이 파일 경로다. README·LIST에는 나오지 않는다.
-- `data/retry-seed.json`은 예전에 목록에서 관리하던 표시다. `SYNC.owner` 계정이 처음 로그인할 때 한 번 가져간다. 고치지 않는다.
 - 문제 화면의 "개발자 풀이"는 저장소에 올린 풀이 글을 연다(누가 로그인하든 주인의 풀이).
 
 ## 리트코드 연습 (페이지의 "프리미엄" 탭)
@@ -108,7 +109,7 @@ python3 scripts/add.py --file solutions/DP/문제이름_1234.md --title "문제 
 - 모의고사(페이지의 "모의고사" 버튼): 시간을 넣으면 `site/template.html`의 `exPick`이 문제 묶음을 뽑는다. 중요도(`lcImportance`: 3개월 빈도 33% · 30일 15% · 6개월 10% · 전체 기업 빈도 15% · 출제 횟수 17% · 공식 묶음 5% · 급상승 5%)와 내 주제별 실패율, 예상 풀이 시간(난이도·정답률·내 속도)을 쓴다. 기록은 브라우저 localStorage `cp:v1`의 `exams`에 남고, "기록 내보내기"로 글로 복사할 수 있다.
 - 문제 본문은 `private/lc/raw/p<번호>.txt`에 받아 둔 것을 쓴다(Chrome에서 읽어 온 원문). 지수 표기는 글로 읽어 오면 `2^n - 1`처럼 풀려 있을 수 있으니 제한사항을 옮길 때 확인한다.
 - 페이지에서는 비밀번호를 한 번 입력하면 그 브라우저에 키가 저장된다. 열기 전에는 목록도 보이지 않는다.
-- 프리미엄 문제의 풀이 글은 `--source 리트코드 --url https://leetcode.com/problems/<slug>/description/ --tier Medium --practice lc-<번호>`로 등록한다. 그러면 문제 화면의 "내 풀이 보기"가 그 글을 연다.
+- 프리미엄 문제의 풀이 글은 `--source 리트코드 --url https://leetcode.com/problems/<slug>/description/ --tier Medium --practice lc-<번호>`로 등록한다. 그러면 문제 화면의 "개발자 풀이"가 그 글을 연다.
 - 문제를 같이 풀고 정리하는 흐름(힌트 규칙·벨로그·등록·커밋)은 `solve` 스킬(`~/.agents/skills/solve`)에 있다.
 
 ### 문제 파일 형식

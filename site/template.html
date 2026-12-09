@@ -150,6 +150,11 @@ body.open{overflow:hidden}
 .acct{margin:10px 6px 0;font-size:12.5px;color:var(--sub);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .acct[hidden]{display:none}
 .acct .who{font-weight:700;color:var(--ink)}
+#acct-form{display:grid;gap:6px;width:100%}
+#acct-form[hidden]{display:none}
+#acct-form input{font:inherit;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-width:0}
+.acct-btns{display:flex;gap:6px}
+#acct-msg{margin:0;min-height:1em}
 .acct .st[data-st=err]{color:var(--bad);cursor:pointer;text-decoration:underline}
 .rt{margin-left:auto}
 .rt[aria-pressed=true]{background:var(--retry-soft);border-color:var(--retry);color:var(--retry);font-weight:700}
@@ -577,8 +582,9 @@ const isRetry=e=>{ const m=store.retry[rkey(e)]; return !!(m&&m.on); };
 function setRetry(e,on){ store.retry[rkey(e)]={on,m:Date.now()}; saveStore(); }
 
 // ---------- 기록 동기화: localStorage 가 원본이고, 로그인하면 계정별 사본(Supabase user_records)과 항목별로 합친다 ----------
+// 로그인은 아이디·비밀번호다. Supabase 는 이메일로 계정을 구분하므로 '아이디@domain' 꼴의 주소로 바꿔 넘긴다(메일은 보내지 않는다 — 대시보드에서 이메일 확인을 꺼 둔다).
 // url·key 가 비어 있으면 로그인 버튼이 나오지 않고 지금처럼 이 브라우저에만 저장한다. key 는 공개용(anon) 키다 — 읽고 쓰는 권한은 DB 의 행 단위 규칙이 막는다(supabase/schema.sql)
-const SYNC={url:'https://zpyofithluboiknotgbw.supabase.co',key:'sb_publishable_2xEuVdSC9o-L6Wv9mBZaDA_sb5yoa6y',owner:'woochan0408'};
+const SYNC={url:'https://zpyofithluboiknotgbw.supabase.co',key:'sb_publishable_2xEuVdSC9o-L6Wv9mBZaDA_sb5yoa6y',domain:'woochan0408.github.io'};
 const SB_JS='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js';
 // 항목별 수정 시각(m)은 저장할 때 직전 모습과 비교해 붙인다. 문제: 초안·타이머·도움 받음 / 모의고사: 내용 전체
 const coreOf=r=>{ const t=r.timer||{}; return JSON.stringify([r.draft==null?null:r.draft,t.elapsed||0,t.startedAt||0,!!t.running,!!r.helped]); };
@@ -626,21 +632,28 @@ function mergeStore(R){ let changed=false, ahead=false; const T0=()=>({elapsed:0
   store.exams.sort((a,b)=>(a.at||0)-(b.at||0));
   if((R.activeM||0)>(store.activeM||0)){ if(R.examActive) store.examActive=R.examActive; else delete store.examActive; store.activeM=R.activeM; changed=true; }
   else if((store.activeM||0)>(R.activeM||0)) ahead=true;
-  if(R.seeded&&!store.seeded){ store.seeded=true; changed=true; } else if(store.seeded&&!R.seeded) ahead=true;
   return {changed,ahead}; }
 
 let sb=null, sbUser=null, sbRev=null, syncT=null, syncBusy=false, syncMsg='';
 const SYNC_LABEL={busy:'동기화 중…',ok:'동기화됨',err:'동기화 실패 · 다시 시도'};
-const sbName=()=>sbUser&&((sbUser.user_metadata||{}).user_name||sbUser.email||'로그인됨');
+const sbName=()=>sbUser&&((sbUser.user_metadata||{}).user_name||(sbUser.email||'').split('@')[0]||'로그인됨');
 function acctRender(){ const el=$('acct'); if(!SYNC.url||!sb){ el.hidden=true; return; } el.hidden=false;
-  el.innerHTML=sbUser ? `<span class="who">@${esc(sbName())}</span><span class="st" id="acct-st" data-st="${syncMsg}">${SYNC_LABEL[syncMsg]||''}</span><button class="ib" id="acct-out" type="button">로그아웃</button>`
-    : `<button class="ib" id="acct-in" type="button">GitHub 로그인</button><span class="st">로그인하면 기록이 기기끼리 맞춰집니다</span>`; }
+  if(sbUser){ el.dataset.mode='in'; el.innerHTML=`<span class="who">${esc(sbName())}</span><span class="st" id="acct-st" data-st="${syncMsg}">${SYNC_LABEL[syncMsg]||''}</span><button class="ib" id="acct-out" type="button">로그아웃</button>`; return; }
+  if(el.dataset.mode==='out') return;   // 입력 중인 칸을 다시 그리지 않는다
+  el.dataset.mode='out';
+  el.innerHTML=`<button class="ib" id="acct-open" type="button">로그인</button><span class="st" id="acct-hint">로그인하면 기록이 기기끼리 맞춰집니다</span>
+    <form id="acct-form" hidden><input id="acct-id" placeholder="아이디" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20"><input id="acct-pw" type="password" placeholder="비밀번호" autocomplete="current-password">
+    <div class="acct-btns"><button class="ib" type="submit">로그인</button><button class="ib" id="acct-up" type="button">가입</button></div><p class="st" id="acct-msg"></p></form>`; }
+const ID_RE=/^[a-z0-9_]{3,20}$/;
+async function acctAuth(signup){ const id=$('acct-id').value.trim().toLowerCase(), pw=$('acct-pw').value, msg=$('acct-msg'), mail=id+'@'+SYNC.domain;
+  if(!ID_RE.test(id)){ msg.textContent='아이디는 영문 소문자·숫자·_ 3~20자입니다.'; return; }
+  if(pw.length<6){ msg.textContent='비밀번호는 6자 이상입니다.'; return; }
+  msg.textContent=signup?'가입 중…':'로그인 중…';
+  const {data,error}=signup ? await sb.auth.signUp({email:mail,password:pw,options:{data:{user_name:id}}}) : await sb.auth.signInWithPassword({email:mail,password:pw});
+  if(error){ const m=error.message||''; msg.textContent=/Invalid login/i.test(m)?'아이디 또는 비밀번호가 맞지 않습니다.':/already registered/i.test(m)?'이미 있는 아이디입니다.':/rate limit/i.test(m)?'잠시 뒤에 다시 해 주세요.':(signup?'가입':'로그인')+'하지 못했습니다: '+m; return; }
+  if(!data.session) msg.textContent='가입은 됐지만 로그인되지 않았습니다. 로그인을 눌러 보세요.'; }
 function setSync(m){ syncMsg=m; acctRender(); }
 function syncSoon(ms){ if(!sb||!sbUser) return; clearTimeout(syncT); syncT=setTimeout(()=>syncNow(false),ms||4000); }
-// 예전에 README 에서 관리하던 '다시 풀 문제' 표시를 주인 계정으로 한 번 옮긴다. 시각을 가장 이르게 두어 그 뒤에 바꾼 표시가 항상 이긴다
-async function seedRetry(){ if(store.seeded||(sbUser.user_metadata||{}).user_name!==SYNC.owner) return false;
-  try{ const r=await fetch('retry-seed.json'); if(!r.ok) return false; for(const f of await r.json()) if(!store.retry[f]) store.retry[f]={on:true,m:1}; }catch(_){ return false; }
-  store.seeded=true; return true; }
 // mode: true=받아 와서 합치고 올린다, 'check'=다른 기기가 올린 것이 있을 때만 받는다, false=이쪽에서 바뀐 것만 올린다(그 사이 남이 올렸으면 받아서 합친 뒤 다시 올린다)
 async function syncNow(mode){ if(!sb||!sbUser) return; if(syncBusy){ if(mode) syncSoon(1500); return; } syncBusy=true; clearTimeout(syncT); setSync('busy');
   const uid=sbUser.id, T=()=>sb.from('user_records');
@@ -651,7 +664,6 @@ async function syncNow(mode){ if(!sb||!sbUser) return; if(syncBusy){ if(mode) sy
       if(pull){ pull=false; const {data,error}=await T().select('data,rev').eq('user_id',uid).maybeSingle(); if(error) throw error;
         let touched=false;
         if(data){ const m=mergeStore(data.data||{}); sbRev=data.rev; touched=m.changed; if(m.ahead) dirty=true; } else { sbRev=0; dirty=true; }
-        if(await seedRetry()){ touched=true; dirty=true; }
         if(store.uid!==uid){ store.uid=uid; touched=true; }
         if(touched){ snapshot(); writeStore(); if(!state.solving) render(); } }
       if(!dirty) break;
@@ -671,13 +683,15 @@ function onUser(u){ const was=sbUser&&sbUser.id; sbUser=u; if(!u){ sbRev=null; c
   sbRev=null; acctRender(); syncNow(true); }
 async function syncInit(){ if(!SYNC.url||!SYNC.key) return;
   try{ await new Promise((ok,no)=>{ const el=document.createElement('script'); el.src=SB_JS; el.onload=ok; el.onerror=no; document.head.appendChild(el); });
-    sb=supabase.createClient(SYNC.url,SYNC.key,{auth:{flowType:'pkce',detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}}); }catch(e){ console.warn('로그인 기능을 불러오지 못했습니다',e); return; }
+    sb=supabase.createClient(SYNC.url,SYNC.key,{auth:{detectSessionInUrl:false,persistSession:true,autoRefreshToken:true}}); }catch(e){ console.warn('로그인 기능을 불러오지 못했습니다',e); return; }
   acctRender();
   sb.auth.onAuthStateChange((_ev,session)=>setTimeout(()=>onUser(session&&session.user||null),0));
-  document.addEventListener('click',ev=>{ const t=ev.target.closest('#acct-in,#acct-out,#acct-st'); if(!t) return;
-    if(t.id==='acct-in') sb.auth.signInWithOAuth({provider:'github',options:{redirectTo:location.origin+location.pathname}});
+  document.addEventListener('click',ev=>{ const t=ev.target.closest('#acct-open,#acct-up,#acct-out,#acct-st'); if(!t) return;
+    if(t.id==='acct-open'){ const f=$('acct-form'); f.hidden=!f.hidden; $('acct-hint').hidden=!f.hidden; if(!f.hidden) $('acct-id').focus(); }
+    else if(t.id==='acct-up') acctAuth(true);
     else if(t.id==='acct-out'){ if(dirty) syncNow(false).finally(()=>sb.auth.signOut()); else sb.auth.signOut(); }
     else if(t.dataset.st==='err') syncNow(true); });
+  document.addEventListener('submit',ev=>{ if(ev.target.id!=='acct-form') return; ev.preventDefault(); acctAuth(false); });
   document.addEventListener('visibilitychange',()=>{ if(!sbUser) return; if(document.visibilityState==='visible') syncNow('check'); else if(dirty) syncNow(false); }); }
 function rec(id){ if(!store.problems[id]) store.problems[id]={draft:null,submissions:[],timer:{elapsed:0,startedAt:0,running:false}}; return store.problems[id]; }
 function pStatus(id){ const r=store.problems[id]; if(!r||!r.submissions||!r.submissions.length) return 'new'; if(!r.submissions.some(s=>s.passed===s.total)) return 'tried'; return r.helped?'helped':'solved'; }

@@ -431,9 +431,6 @@ def build_site(problems, sql, out: Path):
                .replace("__DATA__", json.dumps(data, ensure_ascii=False).replace("</", "<\\/")))
     (out / "index.html").write_text(page, encoding="utf-8")
     (out / ".nojekyll").write_text("", encoding="utf-8")
-    seed = ROOT / "data/retry-seed.json"  # 다시 풀 문제를 README 에서 관리하던 때의 표시. 주인 계정이 처음 로그인할 때 한 번 가져간다
-    if seed.is_file():
-        shutil.copy(seed, out / "retry-seed.json")
     print(f"site: {out} · 풀이 {len(search)}개 · 알고리즘 {len(problems)} · SQL {len(sql)}")
 
 
