@@ -1,5 +1,20 @@
 [
  {
+  "category": "Binary_Search",
+  "tier": {
+   "kind": "etc",
+   "label": "Easy"
+  },
+  "emoji": "➕",
+  "title": "두 수의 합",
+  "url": "https://leetcode.com/problems/two-sum/description/",
+  "source": "리트코드",
+  "file": "solutions/Binary_Search/두수의합_1.md",
+  "date": "2026-12-09",
+  "comment": "정렬 + 이분 탐색, 원래 인덱스 복원",
+  "practice": "lc-1"
+ },
+ {
   "category": "Linked_List",
   "tier": {
    "kind": "etc",
