@@ -435,7 +435,7 @@ function render(){
     sortSel.value=lc?state.lcSort:state.sort; }
   const searching=!!state.q;
   if(lc&&!LC&&!searching){ $('filters').innerHTML=''; $('count').textContent=''; $('active').innerHTML=''; $('more').hidden=true; shown=[];
-    $('list').innerHTML=lcBusy?'<div class="empty">여는 중…</div>':`<form class="lock" id="lc-lock"><b>리트코드 연습</b><p>비밀번호를 한 번 입력하면 이 브라우저에 저장되어, 다음부터는 바로 열립니다.</p><input type="password" id="lc-pw" autocomplete="current-password" placeholder="비밀번호"><button class="btn" type="submit">열기</button><p id="lc-msg"></p></form>`; return; }
+    $('list').innerHTML=lcLockHtml(); return; }
   if(lc&&state.exam&&LC){ $('count').textContent=''; $('active').innerHTML=''; $('more').hidden=true; renderExam(); return; }
   // 필터 (다른 필터를 적용한 뒤 남는 수를 보여 준다)
   $('filters').innerHTML=lc&&!LC?'':groups().map(([key,label,get,order])=>{
@@ -470,8 +470,7 @@ function render(){
       <div class="r"><span class="c c-act">${e.practice?pTag(e.practice):''}</span><span class="c c-re">${isRetry(e)?'<span class="tag re">다시</span>':''}</span>${e.kind==='algo'?`<span class="c c-cat"><span class="tag">${esc(e.cat)}</span></span>`:''}<span class="c c-src">${esc(e.source)}</span><span class="date">${e.date||'풀이 글 없음'}</span></div></a>`;
   };
   if(searching){   // 전체 검색: 알고리즘 · SQL · 프리미엄(비밀번호로 연 브라우저만)을 한 번에 보여 준다. 필터는 지금 탭에만 적용된다
-    let saved=null; try{ saved=localStorage.getItem(LC_KEY); }catch(_){}
-    if(DATA.lc&&!LC&&!lcBusy&&saved) lcLoad().then(ok=>ok&&state.q&&render());
+    if(DATA.lc&&!LC&&!lcBusy&&sbUser&&(!premium.known||premium.uid!==sbUser.id||premium.allowed)&&!premium.failed) lcLoad().then(ok=>ok&&state.q&&render());
     const other=k=>k==='lc'?(()=>{ const cs=Object.keys(LC.companies), m=new Map(); return LC.all.filter(matchText).sort((a,b)=>(m.get(b)??m.set(b,lcImportance(b,cs)).get(b))-(m.get(a)??m.set(a,lcImportance(a,cs)).get(a))); })():DATA[k].filter(matchText).sort((a,b)=>dk(b).localeCompare(dk(a)));
     const secs=[['algo','알고리즘'],['sql','SQL']].concat(LC?[['lc','프리미엄']]:[]).map(([k,l])=>[k,l,k===state.tab?shown:other(k)]).filter(x=>x[2].length);
     secs.sort((a,b)=>(b[0]===state.tab)-(a[0]===state.tab));
@@ -635,6 +634,7 @@ function mergeStore(R){ let changed=false, ahead=false; const T0=()=>({elapsed:0
   else if((store.activeM||0)>(R.activeM||0)) ahead=true;
   return {changed,ahead}; }
 
+let authDone; const authReady=new Promise(r=>authDone=r);   // 저장된 로그인 상태를 읽을 때까지 기다린다
 let sb=null, sbUser=null, sbRev=null, syncT=null, syncBusy=false, syncMsg='';
 const SYNC_LABEL={busy:'동기화 중…',ok:'동기화됨',err:'동기화 실패 · 다시 시도'};
 const sbName=()=>sbUser&&((sbUser.user_metadata||{}).user_name||(sbUser.email||'').split('@')[0]||'로그인됨');
@@ -676,16 +676,19 @@ async function syncNow(mode){ if(!sb||!sbUser) return; if(syncBusy){ if(mode) sy
     setSync('ok'); if(dirty) syncSoon();
   }catch(e){ console.warn('동기화 실패',e); setSync('err'); syncSoon(30000); }
   finally{ syncBusy=false; } }
-function onUser(u){ const was=sbUser&&sbUser.id; sbUser=u; if(!u){ sbRev=null; clearTimeout(syncT); setSync(''); return; }
+function onUser(u){ const was=sbUser&&sbUser.id; sbUser=u; if((u&&u.id)!==was) lcReset(); if(!u){ sbRev=null; clearTimeout(syncT); setSync(''); return; }
   if(u.id===was) return;
   if(store.uid&&store.uid!==u.id){   // 이 브라우저에 다른 계정의 기록이 있다: 섞지 않고 따로 보관한 뒤 새 계정의 기록으로 다시 연다
     try{ localStorage.setItem(STORE_KEY+':'+store.uid,JSON.stringify(store)); localStorage.setItem(STORE_KEY,localStorage.getItem(STORE_KEY+':'+u.id)||JSON.stringify({uid:u.id})); }catch(_){}
     location.reload(); return; }
   sbRev=null; acctRender(); syncNow(true); }
-async function syncInit(){ if(!SYNC.url||!SYNC.key) return;
+// 로그인한 사람이 바뀌면 프리미엄을 닫고 권한을 다시 묻는다
+function lcReset(){ premium={known:false}; LC=null; lcCrypto=null; if(state.tab==='lc'&&!state.solving){ const pr=lcLoad(); render(); pr.then(()=>state.tab==='lc'&&render()); } }
+async function syncInit(){ if(!SYNC.url||!SYNC.key){ authDone(); return; }
   try{ await new Promise((ok,no)=>{ const el=document.createElement('script'); el.src=SB_JS; el.onload=ok; el.onerror=no; document.head.appendChild(el); });
-    sb=supabase.createClient(SYNC.url,SYNC.key,{auth:{detectSessionInUrl:false,persistSession:true,autoRefreshToken:true}}); }catch(e){ console.warn('로그인 기능을 불러오지 못했습니다',e); return; }
-  acctRender();
+    sb=supabase.createClient(SYNC.url,SYNC.key,{auth:{detectSessionInUrl:false,persistSession:true,autoRefreshToken:true}}); }catch(e){ console.warn('로그인 기능을 불러오지 못했습니다',e); authDone(); return; }
+  try{ const {data}=await sb.auth.getSession(); sbUser=data.session&&data.session.user||null; }catch(_){}
+  authDone(); acctRender(); if(sbUser){ const u=sbUser; sbUser=null; onUser(u); }
   sb.auth.onAuthStateChange((_ev,session)=>setTimeout(()=>onUser(session&&session.user||null),0));
   document.addEventListener('click',ev=>{ const t=ev.target.closest('#acct-open,#acct-up,#acct-out,#acct-st'); if(!t) return;
     if(t.id==='acct-open'){ const f=$('acct-form'); f.hidden=!f.hidden; $('acct-hint').hidden=!f.hidden; if(!f.hidden) $('acct-id').focus(); }
@@ -722,26 +725,39 @@ function loadCM(){ if(cmReady) return cmReady;
   return cmReady; }
 const pcache={}; async function loadProblem(id){ if(!pcache[id]) pcache[id]=id.startsWith('lc-') ? await lcFetch('p/'+id.slice(3)+'.bin') : await (await fetch(`${id.startsWith('sql-')?'sqlp':'problems'}/${id}.json`)).json(); return pcache[id]; }
 
-// ---------- 리트코드 연습: 문제 글·테스트·기업 목록은 암호화된 파일로 올라가 있고, 비밀번호로 만든 키로 이 브라우저에서 푼다 ----------
+// ---------- 리트코드 연습: 문제 글·테스트·기업 목록은 암호화된 파일로 올라가 있고, 허용된 아이디로 로그인하면 DB 에서 받은 열쇠로 이 브라우저에서 푼다 ----------
 const LC_KEY='lc:key'; let lcCrypto=null, lcBusy=false;
 const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function lcOpen(bytes){ return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},lcCrypto,bytes.slice(12))); }
 async function lcFetch(path){ const r=await fetch('lc/'+path); if(!r.ok) throw new Error(path);
   const plain=await lcOpen(new Uint8Array(await r.arrayBuffer()));
   return JSON.parse(await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))).text()); }
-// password 가 있으면 그것으로, 없으면 이 브라우저에 저장해 둔 키로 연다
+// 프리미엄 권한: 허용된 아이디(DB 의 premium_users)로 로그인한 사람에게만 DB 가 열쇠를 준다. 주인(admin)은 비밀번호로 열쇠를 만들어 DB 에 올릴 수 있다
+let premium={known:false};
+async function premiumAccess(){ await authReady; const uid=sbUser?sbUser.id:null; if(premium.known&&premium.uid===uid) return premium;
+  let acc={allowed:false,admin:false,key:null}; if(sb&&uid){ const {data,error}=await sb.rpc('premium_access'); if(error) throw error; if(data) acc=data; }
+  premium={known:true,uid,...acc}; return premium; }
+function lcLockHtml(){ if(lcBusy||!premium.known) return '<div class="empty">여는 중…</div>';
+  if(!sbUser) return '<div class="lock"><b>프리미엄</b><p>허용된 아이디로 로그인한 사람만 볼 수 있습니다. 왼쪽 위에서 로그인해 주세요.</p></div>';
+  if(!premium.allowed) return `<div class="lock"><b>프리미엄</b><p>이 아이디(${esc(sbName())})에는 프리미엄 권한이 없습니다.</p></div>`;
+  if(premium.admin) return '<form class="lock" id="lc-lock"><b>프리미엄 열쇠</b><p>DB에 열쇠가 없거나 문제 파일과 맞지 않습니다. 빌드에 쓴 비밀번호를 한 번 입력하면 열쇠를 DB에 올립니다.</p><input type="password" id="lc-pw" autocomplete="off" placeholder="비밀번호"><button class="btn" type="submit">열기</button><p id="lc-msg"></p></form>';
+  return '<div class="lock"><b>프리미엄</b><p>열쇠가 아직 준비되지 않았습니다. 관리자에게 알려 주세요.</p></div>'; }
+// password(주인만)로 열쇠를 만들거나, DB 가 준 열쇠로 연다. 주인의 브라우저에는 열쇠를 남겨 두고, DB 의 것과 다르면 DB 에 올린다
 async function lcUnlock(password){
-  let saved=null; try{ saved=localStorage.getItem(LC_KEY); }catch(_){}
-  if(password==null&&!saved) return false;
-  const meta=await (await fetch('lc/key.json')).json(); let raw;
-  if(password!=null){ const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(password.trim()),'PBKDF2',false,['deriveBits']);
-    raw=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:b64d(meta.salt),iterations:meta.iter,hash:'SHA-256'},base,256)); }
-  else raw=b64d(saved);
-  const prev=lcCrypto; lcCrypto=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
-  try{ await lcOpen(b64d(meta.check)); }catch(_){ lcCrypto=prev; if(password==null){ try{ localStorage.removeItem(LC_KEY); }catch(_){} } return false; }
-  try{ localStorage.setItem(LC_KEY,btoa(String.fromCharCode(...raw))); }catch(_){}
-  return true; }
-async function lcLoad(password){ if(LC) return true; if(lcBusy) return false; lcBusy=true;
+  const acc=await premiumAccess(); if(!acc.allowed) return false;
+  let saved=null; if(acc.admin){ try{ saved=localStorage.getItem(LC_KEY); }catch(_){} }
+  const meta=await (await fetch('lc/key.json')).json(), cands=[];
+  if(password!=null){ if(!acc.admin) return false;
+    const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(password.trim()),'PBKDF2',false,['deriveBits']);
+    cands.push(btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:b64d(meta.salt),iterations:meta.iter,hash:'SHA-256'},base,256))))); }
+  else { if(acc.key) cands.push(acc.key); if(saved&&saved!==acc.key) cands.push(saved); }
+  for(const k of cands){ const prev=lcCrypto;
+    try{ lcCrypto=await crypto.subtle.importKey('raw',b64d(k),'AES-GCM',false,['decrypt']); await lcOpen(b64d(meta.check)); }catch(_){ lcCrypto=prev; continue; }
+    if(acc.admin){ try{ localStorage.setItem(LC_KEY,k); }catch(_){}
+      if(k!==acc.key){ const {error}=await sb.rpc('premium_set_key',{k}); if(error) console.warn('열쇠를 올리지 못했습니다',error); else premium.key=k; } }
+    return true; }
+  premium.failed=true; return false; }
+async function lcLoad(password){ if(LC) return true; if(lcBusy) return false; lcBusy=true; if(password!=null) premium.failed=false;
   try{ if(!lcCrypto&&!(await lcUnlock(password))) return false;
     const d=await lcFetch('index.bin'), names=d.companies;
     d.has6=d.problems.some(p=>p.rank6&&Object.keys(p.rank6).length);
@@ -758,7 +774,7 @@ function lcApply(d){ const names=d.companies; d.window={1:'30일',3:'3개월',6:
     d.all=d.problems.map(p=>mk(p,has(cur(p))?cur(p):has(p.rank6)?p.rank6:p.rank||{})); }   // 검색용: 기간과 상관없이 전부
 document.addEventListener('submit',async ev=>{ if(ev.target.id!=='lc-lock') return; ev.preventDefault();
   const pw=$('lc-pw').value; if(!pw) return; $('lc-msg').className=''; $('lc-msg').textContent='여는 중…';
-  const ok=await lcLoad(pw); render(); if(!ok){ const m=$('lc-msg'); if(m){ m.className='bad'; m.textContent='비밀번호가 맞지 않습니다.'; } } });
+  const ok=await lcLoad(pw); render(); if(!ok){ const m=$('lc-msg'); if(m){ m.className='bad'; m.textContent='비밀번호가 문제 파일과 맞지 않습니다.'; } } });
 function lcCmp(){ const D={E:0,M:1,H:2}, s=state.lcSort, sel=Object.keys(LC.companies).filter(c=>state.f.co.has(LC.companies[c]));
   const freq=e=>sel.length?Math.min(...sel.map(c=>e.rank[c]||1e9)):e.best;
   const tie=(a,b)=>b.overlap-a.overlap||a.avg-b.avg||a.n-b.n;
