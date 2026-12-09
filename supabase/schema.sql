@@ -67,6 +67,17 @@ begin
   on conflict (id) do update set key = excluded.key, updated_at = now();
 end $$;
 
+-- 프리미엄 비밀번호를 아는 사람이 스스로 허용 목록에 오른다: 페이지가 비밀번호로 만든 열쇠가 DB 의 열쇠와 같으면 통과
+create or replace function public.premium_claim(k text) returns boolean
+language plpgsql security definer set search_path = '' as $$
+declare me text := public.current_username();
+begin
+  if me is null then return false; end if;
+  if not exists (select 1 from public.premium_key pk where pk.id = 1 and pk.key = k) then return false; end if;
+  insert into public.premium_users (username, note) values (me, '비밀번호로 등록') on conflict (username) do nothing;
+  return true;
+end $$;
+
 create or replace function public.premium_users_check() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
@@ -80,5 +91,5 @@ drop trigger if exists premium_users_check on public.premium_users;
 create trigger premium_users_check before insert or update on public.premium_users
   for each row execute function public.premium_users_check();
 
-revoke execute on function public.current_username(), public.premium_access(), public.premium_set_key(text), public.premium_users_check() from public, anon, authenticated;
-grant execute on function public.premium_access(), public.premium_set_key(text) to authenticated;
+revoke execute on function public.current_username(), public.premium_access(), public.premium_set_key(text), public.premium_claim(text), public.premium_users_check() from public, anon, authenticated;
+grant execute on function public.premium_access(), public.premium_set_key(text), public.premium_claim(text) to authenticated;

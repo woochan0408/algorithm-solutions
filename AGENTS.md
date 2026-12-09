@@ -110,6 +110,7 @@ python3 scripts/add.py --file solutions/DP/문제이름_1234.md --title "문제 
 - 문제 본문은 `private/lc/raw/p<번호>.txt`에 받아 둔 것을 쓴다(Chrome에서 읽어 온 원문). 지수 표기는 글로 읽어 오면 `2^n - 1`처럼 풀려 있을 수 있으니 제한사항을 옮길 때 확인한다.
 - **볼 수 있는 사람**: DB의 `premium_users` 표에 있는 아이디로 로그인한 사람만 본다. 그 밖에는 목록도 보이지 않는다. 문제 파일은 지금처럼 암호화해 저장소에 올리고, 그것을 푸는 열쇠만 DB(`premium_key`)에 두어 허용된 아이디에게만 준다(`premium_access()`).
 - **권한 주기·빼기**: Supabase 대시보드 → Table Editor → `premium_users`에서 아이디(`username`)를 한 줄 추가하거나 지운다. 그 사람이 가입한 뒤에만 넣을 수 있다. `admin`이 참인 줄은 주인이다.
+- **비밀번호로 권한 받기**: 로그인한 사람이 프리미엄 탭에서 프리미엄 비밀번호(`password.txt`)를 입력하면 스스로 허용 목록에 오른다(`premium_claim`, `note`가 "비밀번호로 등록"). 비밀번호를 아는 사람은 누구나 권한을 얻으므로, 막으려면 비밀번호를 바꿔 다시 빌드한다.
 - **열쇠**: 주인이 로그인한 브라우저에서 프리미엄을 열면 열쇠가 DB에 올라간다. `password.txt`를 바꿔 다시 빌드하면 열쇠가 달라지므로, 주인이 프리미엄 탭에 나오는 칸에 새 비밀번호를 한 번 입력한다. 권한을 뺀 사람이 예전 열쇠를 빼내 두었을 수 있으면 이렇게 열쇠를 바꾼다.
 - 프리미엄 문제의 풀이 글은 `--source 리트코드 --url https://leetcode.com/problems/<slug>/description/ --tier Medium --practice lc-<번호>`로 등록한다. 그러면 문제 화면의 "개발자 풀이"가 그 글을 연다.
 - 문제를 같이 풀고 정리하는 흐름(힌트 규칙·벨로그·등록·커밋)은 `solve` 스킬(`~/.agents/skills/solve`)에 있다.

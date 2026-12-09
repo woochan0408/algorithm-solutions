@@ -739,25 +739,29 @@ async function premiumAccess(){ await authReady; const uid=sbUser?sbUser.id:null
   premium={known:true,uid,...acc}; return premium; }
 function lcLockHtml(){ if(lcBusy||!premium.known) return '<div class="empty">여는 중…</div>';
   if(!sbUser) return '<div class="lock"><b>프리미엄</b><p>허용된 아이디로 로그인한 사람만 볼 수 있습니다. 왼쪽 위에서 로그인해 주세요.</p></div>';
-  if(!premium.allowed) return `<div class="lock"><b>프리미엄</b><p>이 아이디(${esc(sbName())})에는 프리미엄 권한이 없습니다.</p></div>`;
+  if(!premium.allowed) return `<form class="lock" id="lc-lock"><b>프리미엄</b><p>이 아이디(${esc(sbName())})에는 아직 프리미엄 권한이 없습니다. 프리미엄 비밀번호를 알고 있으면 한 번 입력하세요. 이 아이디에 권한이 생기고, 다음부터는 로그인만 하면 열립니다.</p><input type="password" id="lc-pw" autocomplete="off" placeholder="프리미엄 비밀번호"><button class="btn" type="submit">권한 받기</button><p id="lc-msg"></p></form>`;
   if(premium.admin) return '<form class="lock" id="lc-lock"><b>프리미엄 열쇠</b><p>DB에 열쇠가 없거나 문제 파일과 맞지 않습니다. 빌드에 쓴 비밀번호를 한 번 입력하면 열쇠를 DB에 올립니다.</p><input type="password" id="lc-pw" autocomplete="off" placeholder="비밀번호"><button class="btn" type="submit">열기</button><p id="lc-msg"></p></form>';
   return '<div class="lock"><b>프리미엄</b><p>열쇠가 아직 준비되지 않았습니다. 관리자에게 알려 주세요.</p></div>'; }
-// password(주인만)로 열쇠를 만들거나, DB 가 준 열쇠로 연다. 주인의 브라우저에는 열쇠를 남겨 두고, DB 의 것과 다르면 DB 에 올린다
+// DB 가 준 열쇠로 연다. password 를 넣으면 그것으로 열쇠를 만든다: 권한이 없는 아이디는 그 열쇠가 DB 의 것과 같을 때 허용 목록에 오르고(premium_claim),
+// 주인은 DB 의 열쇠를 그것으로 바꾼다. 주인의 브라우저에는 열쇠를 남겨 둔다
 async function lcUnlock(password){
-  const acc=await premiumAccess(); if(!acc.allowed) return false;
+  let acc=await premiumAccess(), pk=null;
+  const meta=await (await fetch('lc/key.json')).json();
+  if(password!=null){ const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(password.trim()),'PBKDF2',false,['deriveBits']);
+    pk=btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:b64d(meta.salt),iterations:meta.iter,hash:'SHA-256'},base,256)))); }
+  const tryKey=async k=>{ const prev=lcCrypto; try{ lcCrypto=await crypto.subtle.importKey('raw',b64d(k),'AES-GCM',false,['decrypt']); await lcOpen(b64d(meta.check)); return true; }catch(_){ lcCrypto=prev; return false; } };
+  if(!acc.allowed){ if(!pk||!sb||!sbUser||!(await tryKey(pk))) return false;
+    const {data,error}=await sb.rpc('premium_claim',{k:pk});
+    if(error||!data){ lcCrypto=null; premium.msg='비밀번호는 맞지만 아직 이 방법으로 권한을 줄 수 없습니다. 관리자에게 알려 주세요.'; return false; }
+    premium.known=false; acc=await premiumAccess(); if(!acc.allowed){ lcCrypto=null; return false; } return true; }
   let saved=null; if(acc.admin){ try{ saved=localStorage.getItem(LC_KEY); }catch(_){} }
-  const meta=await (await fetch('lc/key.json')).json(), cands=[];
-  if(password!=null){ if(!acc.admin) return false;
-    const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(password.trim()),'PBKDF2',false,['deriveBits']);
-    cands.push(btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:b64d(meta.salt),iterations:meta.iter,hash:'SHA-256'},base,256))))); }
-  else { if(acc.key) cands.push(acc.key); if(saved&&saved!==acc.key) cands.push(saved); }
-  for(const k of cands){ const prev=lcCrypto;
-    try{ lcCrypto=await crypto.subtle.importKey('raw',b64d(k),'AES-GCM',false,['decrypt']); await lcOpen(b64d(meta.check)); }catch(_){ lcCrypto=prev; continue; }
+  const cands=pk?[pk]:[acc.key,saved!==acc.key?saved:null].filter(Boolean);
+  for(const k of cands){ if(!(await tryKey(k))) continue;
     if(acc.admin){ try{ localStorage.setItem(LC_KEY,k); }catch(_){}
       if(k!==acc.key){ const {error}=await sb.rpc('premium_set_key',{k}); if(error) console.warn('열쇠를 올리지 못했습니다',error); else premium.key=k; } }
     return true; }
   premium.failed=true; return false; }
-async function lcLoad(password){ if(LC) return true; if(lcBusy) return false; lcBusy=true; if(password!=null) premium.failed=false;
+async function lcLoad(password){ if(LC) return true; if(lcBusy) return false; lcBusy=true; if(password!=null){ premium.failed=false; premium.msg=''; }
   try{ if(!lcCrypto&&!(await lcUnlock(password))) return false;
     const d=await lcFetch('index.bin'), names=d.companies;
     d.has6=d.problems.some(p=>p.rank6&&Object.keys(p.rank6).length);
@@ -774,7 +778,7 @@ function lcApply(d){ const names=d.companies; d.window={1:'30일',3:'3개월',6:
     d.all=d.problems.map(p=>mk(p,has(cur(p))?cur(p):has(p.rank6)?p.rank6:p.rank||{})); }   // 검색용: 기간과 상관없이 전부
 document.addEventListener('submit',async ev=>{ if(ev.target.id!=='lc-lock') return; ev.preventDefault();
   const pw=$('lc-pw').value; if(!pw) return; $('lc-msg').className=''; $('lc-msg').textContent='여는 중…';
-  const ok=await lcLoad(pw); render(); if(!ok){ const m=$('lc-msg'); if(m){ m.className='bad'; m.textContent='비밀번호가 문제 파일과 맞지 않습니다.'; } } });
+  const ok=await lcLoad(pw); render(); if(!ok){ const m=$('lc-msg'); if(m){ m.className='bad'; m.textContent=premium.msg||'비밀번호가 맞지 않습니다.'; } } });
 function lcCmp(){ const D={E:0,M:1,H:2}, s=state.lcSort, sel=Object.keys(LC.companies).filter(c=>state.f.co.has(LC.companies[c]));
   const freq=e=>sel.length?Math.min(...sel.map(c=>e.rank[c]||1e9)):e.best;
   const tie=(a,b)=>b.overlap-a.overlap||a.avg-b.avg||a.n-b.n;
