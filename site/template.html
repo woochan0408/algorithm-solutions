@@ -379,6 +379,7 @@ let bodies = null, shown = [];
 function score(e){ const t=e.tier; if(!t) return 0; if(t.kind==='boj') return t.level; if(t.kind==='prog') return [0,5,9,13,17,21][t.level]||0; return 8; }
 function tierChip(e){
   if(e.kind!=='algo') return '';
+  const lcd={Easy:'E',Medium:'M',Hard:'H'}[e.tierText]; if(lcd) return lcDiffChip(lcd,false,true);   // 리트코드 난이도는 프리미엄 탭과 같은 칩(Easy·Med·Hard)
   const g=e.tierGroup, cls = TIER_KO[g] ? g : (g.startsWith('Lv') ? 'lv lv'+g.replace(/\D/g,'') : 'etc');
   return `<span class="tier ${cls}" title="${esc(TIER_KO[g]||g)}">${esc(e.tierText)}</span>`;
 }
