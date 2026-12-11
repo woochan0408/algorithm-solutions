@@ -1,0 +1,418 @@
+#!/usr/bin/env python3
+"""문제 풀이 기록 도구 — solve 스킬이 쓴다.
+
+풀이 한 번에 필요한 정보(문제 정보, 시작 시각, 받은 코드, 힌트·제출 횟수, 사용자가 한 말)를
+private/solve/<키>.json 한 파일에 모은다. 세션이 바뀌어도 이 파일만 읽으면 이어 갈 수 있고,
+리뷰 글 뼈대(시간 표·실패한 코드·성공한 코드)를 기록에서 바로 만든다.
+
+  solve.py start <키> [--title T --tier G4 --url U]   시작. 키: 121 | lc-121 | boj-1234 | prog-42584 | <자작 id>
+  solve.py desc                                       문제 설명만 출력 (해설·정답은 읽지 않는다)
+  solve.py code [--file F] [--note 메모] [--examples] [--submit ok|wrong|syntax|runtime]
+                                                      받은 코드를 기록 (--file 없으면 표준 입력)
+  solve.py hint | answer                              힌트 요청 / 정답 요청 횟수 +1
+  solve.py submit ok|wrong|syntax|runtime             제출 결과 기록
+  solve.py say "사용자가 한 말"                        느낀점 재료
+  solve.py miss "틀린 것" "올바른 것"                  실수 표 한 줄
+  solve.py status [--codes]                           경과 시간과 셈 한 줄
+  solve.py info                                       제목·링크·난이도·파일 경로
+  solve.py draft --category Greedy --emoji 📈 [--failed 1,2] [--comment 메모]
+                                                      리뷰 글 뼈대를 private/solve/<키>.md 에 쓴다
+  solve.py copy                                       리뷰 글을 클립보드에 넣고 벨로그 제목을 출력
+  solve.py pull <글 주소>                              벨로그 최종본을 받아 초안과 다른 줄만 출력
+  solve.py save [--retry]                             풀이 글 저장 + 목록 등록 + 검사
+
+키를 생략한 명령은 마지막에 start 한 문제를 쓴다. 다른 문제를 가리키려면 --key 를 붙인다.
+"""
+import argparse
+import datetime
+import difflib
+import html
+import json
+import re
+import subprocess
+import sys
+import time
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+STATE_DIR = ROOT / "private" / "solve"   # private/ 는 gitignore — 풀이 기록은 저장소에 올리지 않는다
+CURRENT = STATE_DIR / "current"
+PAGE = "https://woochan0408.github.io/algorithm-solutions/#solve/"
+LC_DIFF = {"E": "Easy", "M": "Medium", "H": "Hard"}
+SUBMIT_LABELS = {"syntax": "문법 에러", "runtime": "실행 에러", "wrong": "오답"}
+
+
+def die(message):
+    sys.exit(f"오류: {message}")
+
+
+def clock(seconds):
+    seconds = int(seconds)
+    return f"{seconds // 60}분 {seconds % 60}초"
+
+
+# ───────── 문제 정보 ─────────
+
+def resolve(key, title=None, tier=None, url=None):
+    """키에서 사이트·번호를 읽고, 저장소에 있는 정보(리트코드·자작)는 찾아서 채운다."""
+    if re.fullmatch(r"(lc-)?\d+", key):
+        number = int(key.removeprefix("lc-"))
+        listing = json.loads((ROOT / "private/lc/lists.json").read_text(encoding="utf-8"))["problems"]
+        entry = next((p for p in listing if p["id"] == number), None) or die(f"리트코드 {number}번이 목록에 없다")
+        problem_file = ROOT / f"private/lc/problems/p{number:04d}.py"
+        korean = entry["title"]
+        if problem_file.exists():
+            match = re.search(r'^TITLE = "(.*)"$', problem_file.read_text(encoding="utf-8"), re.M)
+            korean = match.group(1) if match else korean
+        return {
+            "key": f"lc-{number}", "site": "리트코드", "number": str(number), "title": korean,
+            "link_title": entry["title"], "tier": LC_DIFF.get(entry["diff"], entry["diff"]),
+            "url": f"https://leetcode.com/problems/{entry['slug']}/description/", "practice": f"lc-{number}",
+        }
+    for prefix, site in (("boj-", "백준"), ("prog-", "프로그래머스")):
+        if key.startswith(prefix):
+            number = key.removeprefix(prefix)
+            if site == "백준":
+                url = url or f"https://boj.kr/{number}"
+            return {"key": key, "site": site, "number": number, "title": title, "link_title": title,
+                    "tier": tier, "url": url, "practice": None}
+    problem_file = ROOT / f"practice/problems/{key}.json"
+    if not problem_file.exists():
+        die(f"키를 알 수 없다: {key} (121 | lc-121 | boj-1234 | prog-42584 | 자작 id)")
+    problem = json.loads(problem_file.read_text(encoding="utf-8"))
+    return {"key": key, "site": "자작", "number": "자작", "title": problem["title"], "link_title": problem["title"],
+            "tier": problem.get("level", "").replace(" ", ""), "url": PAGE + key, "practice": key}
+
+
+def missing_info(state):
+    return [name for name in ("title", "tier", "url") if not state.get(name)]
+
+
+def description(state):
+    if state["site"] == "리트코드":
+        source = (ROOT / f"private/lc/problems/p{int(state['number']):04d}.py").read_text(encoding="utf-8")
+        match = re.search(r'^DESCRIPTION = """\n(.*?)\n"""', source, re.M | re.S) or die("DESCRIPTION 이 없다")
+        raw = match.group(1)
+    elif state["site"] == "자작":
+        raw = json.loads((ROOT / f"practice/problems/{state['key']}.json").read_text(encoding="utf-8"))["description"]
+    else:
+        die("백준·프로그래머스 문제 본문은 저장소에 없다. 사용자가 붙여 준 내용을 쓴다")
+    text = re.sub(r"</(p|li|h\d|tr|pre)>|<br\s*/?>", "\n", raw)
+    text = re.sub(r"<li>", "- ", text)
+    text = html.unescape(re.sub(r"<[^>]+>", "", text))
+    return re.sub(r"\n{3,}", "\n\n", text).strip()
+
+
+# ───────── 기록 ─────────
+
+def state_path(key):
+    return STATE_DIR / f"{key}.json"
+
+
+def load(args):
+    key = getattr(args, "key", None) or (CURRENT.read_text(encoding="utf-8").strip() if CURRENT.exists() else None)
+    if not key:
+        die("진행 중인 문제가 없다. solve.py start <키> 로 시작한다")
+    path = state_path(key)
+    if not path.exists():
+        die(f"기록이 없다: {path}")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def save_state(state):
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+    state_path(state["key"]).write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def elapsed(state):
+    return (state.get("finished") or time.time()) - state["started"]
+
+
+def status_line(state):
+    submits = state["submits"]
+    failed = sum(1 for result in submits if result != "ok")
+    return f"⏱ {clock(elapsed(state))} · 힌트 {state['hints']} · 제출 {len(submits)}(실패 {failed})" + (
+        f" · 정답 요청 {state['answers']}" if state["answers"] else "")
+
+
+def cmd_start(args):
+    info = resolve(args.problem, args.title, args.tier, args.url)
+    path = state_path(info["key"])
+    if path.exists() and not args.restart:
+        state = json.loads(path.read_text(encoding="utf-8"))
+        for name in ("title", "tier", "url"):
+            if getattr(args, name):
+                state[name] = getattr(args, name)
+                state["link_title"] = state["title"] if name == "title" else state.get("link_title")
+        save_state(state)
+        note = "이어서"
+    else:
+        state = {**info, "started": time.time(), "finished": None, "hints": 0, "answers": 0,
+                 "submits": [], "examples_at": None, "codes": [], "says": [], "misses": []}
+        save_state(state)
+        note = "시작"
+    CURRENT.write_text(state["key"], encoding="utf-8")
+    began = datetime.datetime.fromtimestamp(state["started"]).strftime("%H:%M:%S")
+    label = f"{state['site']} {state['number']} {state['title'] or ''} ({state['tier'] or '난이도 미정'})"
+    print(f"{note} {began} · {label}")
+    if missing_info(state):
+        print("나중에 필요: " + ", ".join(missing_info(state)) + " (start 에 --title/--tier/--url 로 다시 넣는다)")
+
+
+def cmd_desc(args):
+    print(description(load(args)))
+
+
+def cmd_code(args):
+    state = load(args)
+    code = Path(args.file).read_text(encoding="utf-8") if args.file else sys.stdin.read()
+    code = code.strip("\n")
+    if not code.strip():
+        die("코드가 비어 있다")
+    at = elapsed(state)
+    if not state["codes"] or state["codes"][-1]["code"] != code:
+        state["codes"].append({"at": at, "code": code, "note": args.note or ""})
+    elif args.note:
+        state["codes"][-1]["note"] = args.note
+    if args.examples and state["examples_at"] is None:
+        state["examples_at"] = at
+    if args.submit:
+        state["submits"].append(args.submit)
+        if args.submit == "ok":
+            state["finished"] = time.time()
+    save_state(state)
+    print(f"코드 {len(state['codes'])}번 기록 · {status_line(state)}")
+
+
+def cmd_count(args):
+    state = load(args)
+    if args.command == "hint":
+        state["hints"] += 1
+    elif args.command == "answer":
+        state["answers"] += 1
+    else:
+        state["submits"].append(args.result)
+        if args.result == "ok":
+            state["finished"] = time.time()
+    save_state(state)
+    print(status_line(state))
+
+
+def cmd_say(args):
+    state = load(args)
+    state["says"].append(args.text)
+    save_state(state)
+
+
+def cmd_miss(args):
+    state = load(args)
+    state["misses"].append([args.wrong, args.right])
+    save_state(state)
+
+
+def cmd_status(args):
+    state = load(args)
+    print(status_line(state))
+    if args.codes:
+        for index, snapshot in enumerate(state["codes"], 1):
+            lines = snapshot["code"].count("\n") + 1
+            print(f"  코드 {index}: {clock(snapshot['at'])} · {lines}줄 · {snapshot['note'] or '메모 없음'}")
+
+
+# ───────── 리뷰 글 ─────────
+
+def names(state, emoji):
+    title = state["title"]
+    if state["site"] == "자작":
+        return (f"자작 문제 {emoji} {title} 파이썬", f"자작 문제 {emoji} {title}", f"{title.replace(' ', '')}_자작.md")
+    return (f"{state['site']} {state['number']} {emoji} {title} 파이썬",
+            f"{state['site']} {state['number']} {emoji} {state.get('link_title') or title}",
+            f"{title.replace(' ', '')}_{state['number']}.md")
+
+
+def cmd_info(args):
+    state = load(args)
+    print(json.dumps({k: state.get(k) for k in ("site", "number", "title", "tier", "url", "practice")},
+                     ensure_ascii=False))
+    if missing_info(state):
+        print("빠진 정보: " + ", ".join(missing_info(state)))
+    if state.get("draft"):
+        print(json.dumps(state["draft"], ensure_ascii=False))
+
+
+def code_block(code):
+    return f"```python\n{code}\n```"
+
+
+def cmd_draft(args):
+    state = load(args)
+    if missing_info(state):
+        die("빠진 정보가 있다: " + ", ".join(missing_info(state)))
+    if not state["codes"]:
+        die("기록된 코드가 없다. solve.py code 로 마지막 코드를 넣는다")
+    if state["finished"] is None:
+        state["finished"] = time.time()
+    velog_title, link_text, file_name = names(state, args.emoji)
+    failed = [int(n) for n in args.failed.split(",")] if args.failed else []
+    submits = state["submits"]
+    counts = ", ".join(f"{label} {submits.count(result)}번" for result, label in SUBMIT_LABELS.items())
+    examples = clock(state["examples_at"]) if state["examples_at"] is not None else "기록 없음"
+    out = [f"> 문제: [{link_text}]({state['url']})", "", "## 느낀점", ">"]
+    out += [f"- {line}" for line in state["says"]] or ["- "]
+    out += ["", "## 풀이 시간", "", "| 항목 | 기록 |", "|---|---|",
+            f"| 총 풀이 시간 | **{clock(elapsed(state))}** |", f"| 예제 첫 통과 | {examples} |",
+            f"| 제출 횟수 | {len(submits)}번 ({counts}) |", f"| 힌트 요청 | {state['hints']}번 |", ""]
+    if failed:
+        out.append("---")
+        for order, index in enumerate(failed, 1):
+            snapshot = state["codes"][index - 1]
+            suffix = f" {order}" if len(failed) > 1 else ""
+            out += ["", f"## 실패한 코드 흐름{suffix}", "TODO 접근 방식과 문제점을 번호 목록으로",
+                    "", f"## 실패한 코드{suffix}", code_block(snapshot["code"]), "",
+                    f"**문제점**: {snapshot['note'] or 'TODO 한 줄'}"]
+        out += ["", "---", "", "## 성공한 코드 흐름", "", "TODO 번호 목록", "", "## 성공한 코드"]
+    else:
+        out += ["## 흐름", "", "TODO 번호 목록", "", "## 코드"]
+    out += [code_block(state["codes"][-1]["code"]), ""] + (["---", ""] if failed else [])
+    out += ["## 질문 & 실수 정리", "",
+            "### 새로 배운 것", "", "TODO 처음 알게 된 알고리즘·문법 개념만. 없으면 이 소제목째 지운다", "",
+            "### 실수했던 부분", "", "|틀린 것|올바른 것|", "|---|---|"]
+    out += [f"|{wrong}|{right}|" for wrong, right in state["misses"]] or ["|TODO|TODO|"]
+    out += ["", "## AI 코드 리뷰", "", "### 개선할 점", "", "TODO 번호 목록", "", "## 수정된 코드",
+            code_block("TODO"), ""]
+    draft_path = STATE_DIR / f"{state['key']}.md"
+    draft_path.write_text("\n".join(out), encoding="utf-8")
+    state["draft"] = {"velog_title": velog_title, "category": args.category, "emoji": args.emoji,
+                      "file": f"solutions/{args.category}/{file_name}", "comment": args.comment or ""}
+    save_state(state)
+    print(f"뼈대: {draft_path}")
+    print(f"제목: {velog_title}")
+    print("채울 곳: TODO 가 있는 줄만 Edit 으로 채운다 (코드·시간 표는 이미 들어 있다)")
+
+
+def draft_file(state):
+    path = STATE_DIR / f"{state['key']}.md"
+    if not path.exists():
+        die("리뷰 글이 없다. solve.py draft 를 먼저 실행한다")
+    return path
+
+
+def cmd_copy(args):
+    state = load(args)
+    body = draft_file(state).read_text(encoding="utf-8")
+    if "TODO" in body:
+        die("아직 TODO 가 남아 있다: " + ", ".join(str(i) for i, line in enumerate(body.split("\n"), 1) if "TODO" in line))
+    subprocess.run(["pbcopy"], input=body.encode("utf-8"), check=True)
+    print(f"클립보드에 본문 {len(body)}자 · 제목: {state['draft']['velog_title']}")
+
+
+def cmd_pull(args):
+    state = load(args)
+    match = re.search(r"velog\.io/@([^/]+)/([^?#]+)", urllib.parse.unquote(args.url)) or die("벨로그 글 주소가 아니다")
+    query = {"variables": {"username": match.group(1), "url_slug": match.group(2)},
+             "query": "query($username:String,$url_slug:String){post(username:$username,url_slug:$url_slug){title body}}"}
+    request = urllib.request.Request("https://v2.velog.io/graphql", data=json.dumps(query).encode("utf-8"),
+                                     headers={"Content-Type": "application/json", "User-Agent": "Mozilla/5.0"})
+    post = (json.load(urllib.request.urlopen(request, timeout=20)).get("data") or {}).get("post") or die("글을 찾지 못했다")
+    final_path = STATE_DIR / f"{state['key']}.velog.md"
+    final_path.write_text(post["body"].rstrip("\n") + "\n", encoding="utf-8")
+    state["velog"] = {"url": args.url, "title": post["title"]}
+    save_state(state)
+    before = draft_file(state).read_text(encoding="utf-8").rstrip("\n").split("\n")
+    after = post["body"].rstrip("\n").split("\n")
+    changed = [line for line in difflib.unified_diff(before, after, "초안", "벨로그", n=0, lineterm="")][2:]
+    print(f"최종본: {final_path} · 제목: {post['title']}")
+    print("\n".join(changed) if changed else "초안과 같다")
+
+
+def cmd_save(args):
+    state = load(args)
+    draft = state.get("draft") or die("solve.py draft 를 먼저 실행한다")
+    final_path = STATE_DIR / f"{state['key']}.velog.md"
+    source = final_path if final_path.exists() else draft_file(state)
+    title = (state.get("velog") or {}).get("title") or draft["velog_title"]
+    target = ROOT / draft["file"]
+    if target.exists():
+        die(f"이미 있는 파일은 덮어쓰지 않는다: {draft['file']}")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(f"# {title}\n" + source.read_text(encoding="utf-8"), encoding="utf-8")
+    date = datetime.datetime.fromtimestamp(state["started"]).strftime("%Y-%m-%d")
+    command = [sys.executable, "scripts/add.py", "--file", draft["file"], "--title", state["title"],
+               "--emoji", draft["emoji"], "--url", state["url"], "--source", state["site"], "--tier", state["tier"],
+               "--date", date, "--comment", draft["comment"]]
+    command += ["--practice", state["practice"]] if state["practice"] else []
+    command += ["--retry"] if args.retry else []
+    for step in (command, [sys.executable, "scripts/build.py"], ["git", "diff", "--check"], ["git", "status", "--short"]):
+        result = subprocess.run(step, cwd=ROOT, capture_output=True, text=True)
+        tail = "\n".join((result.stdout + result.stderr).strip().split("\n")[-6:])
+        print(tail) if tail else None
+        if result.returncode:
+            die(f"실패: {' '.join(step[:3])}")
+    print(f"저장: {draft['file']} (출처: {'벨로그 최종본' if source == final_path else '초안'})")
+
+
+def main():
+    parser = argparse.ArgumentParser(description="문제 풀이 기록 도구", epilog=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--key", help="마지막에 시작한 문제 대신 가리킬 키")
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    start = commands.add_parser("start")
+    start.add_argument("problem")
+    start.add_argument("--title")
+    start.add_argument("--tier")
+    start.add_argument("--url")
+    start.add_argument("--restart", action="store_true", help="기존 기록을 버리고 새로 시작")
+    start.set_defaults(run=cmd_start)
+
+    commands.add_parser("desc").set_defaults(run=cmd_desc)
+
+    code = commands.add_parser("code")
+    code.add_argument("--file")
+    code.add_argument("--note", help="이 코드가 왜 틀렸는지 한 줄 (실패한 코드의 '문제점'으로 쓴다)")
+    code.add_argument("--examples", action="store_true", help="예제를 처음 통과한 코드")
+    code.add_argument("--submit", choices=["ok", *SUBMIT_LABELS])
+    code.set_defaults(run=cmd_code)
+
+    commands.add_parser("hint").set_defaults(run=cmd_count)
+    commands.add_parser("answer").set_defaults(run=cmd_count)
+    submit = commands.add_parser("submit")
+    submit.add_argument("result", choices=["ok", *SUBMIT_LABELS])
+    submit.set_defaults(run=cmd_count)
+
+    say = commands.add_parser("say")
+    say.add_argument("text")
+    say.set_defaults(run=cmd_say)
+    miss = commands.add_parser("miss")
+    miss.add_argument("wrong")
+    miss.add_argument("right")
+    miss.set_defaults(run=cmd_miss)
+
+    status = commands.add_parser("status")
+    status.add_argument("--codes", action="store_true")
+    status.set_defaults(run=cmd_status)
+    commands.add_parser("info").set_defaults(run=cmd_info)
+
+    draft = commands.add_parser("draft")
+    draft.add_argument("--category", required=True)
+    draft.add_argument("--emoji", required=True)
+    draft.add_argument("--failed", help="실패한 코드로 넣을 코드 번호 (예: 1,2)")
+    draft.add_argument("--comment", help="목록에 남길 한 줄 메모")
+    draft.set_defaults(run=cmd_draft)
+
+    commands.add_parser("copy").set_defaults(run=cmd_copy)
+    pull = commands.add_parser("pull")
+    pull.add_argument("url")
+    pull.set_defaults(run=cmd_pull)
+    save = commands.add_parser("save")
+    save.add_argument("--retry", action="store_true")
+    save.set_defaults(run=cmd_save)
+
+    args = parser.parse_args()
+    args.run(args)
+
+
+if __name__ == "__main__":
+    main()

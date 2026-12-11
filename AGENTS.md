@@ -6,6 +6,7 @@
 - `data/problems.json` · `data/sql.json` — **문제 목록의 원본.** 난이도·출처·날짜·메모가 여기에 있다. (다시 풀 문제 표시는 여기에 없다 — 아래 "기록 동기화")
 - `scripts/add.py` — 풀이를 목록에 등록
 - `scripts/build.py` — 목록 검사, `README.md` · `LIST.md` · `SQL/README.md` 생성, 찾아보기 페이지(`_site/`) 생성
+- `scripts/solve.py` — 풀이 한 번의 기록(시작 시각·코드·힌트·제출)과 리뷰 글 뼈대·벨로그 최종본 받기·등록. `solve` 스킬이 쓴다. 기록은 `private/solve/`에 두고 올리지 않는다.
 - `site/template.html` — 찾아보기 페이지 화면
 - `practice/problems/` · `practice/worker.js` — 자작 문제와 브라우저 채점기(예전 `coding-practice` 저장소의 연습장을 합친 것). 문제 파일은 `practice/tools/build_problems.py`가 만든다.
 - `practice/harness.py` — 파이썬 채점 하니스. 브라우저 채점기와 `scripts/lc_build.py`가 같은 파일을 쓴다.
