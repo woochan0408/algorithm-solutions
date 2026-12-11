@@ -11,7 +11,7 @@
 // 구현 문제(type code)는 자작 문제(#solve/<id>)에서 풀고, store.problems 의 통과한 제출을 보고 store.th 에 맞힌 것으로 적는다.
 // template.html 의 $, esc, state, store, saveStore, render, DATA, fmtClock, sb, sbUser 를 쓴다(부를 때 찾으므로 이 파일을 먼저 불러도 된다).
 const Theory = (() => {
-  const INTERVALS = [1, 3, 7, 14, 30, 60], KEY_LS = 'th:key', MODEL_LS = 'th:model', DEF_MODEL = 'gpt-4o-mini';
+  const INTERVALS = [1, 3, 7, 14, 30, 60], KEY_LS = 'th:key', MODEL_LS = 'th:model', DEF_MODEL = 'gpt-6-luna';
   const TYPE_KO = {short: '단답', calc: '계산', output: '코드·결과', essay: '서술', interview: '면접', mcq: '객관식', task: '실습', code: '구현'};
   const G_KO = ['틀림', '부분 정답', '정답'], G_CLS = ['tried', 'helped', 'solved'];
   const AUTO = new Set(['short', 'calc', 'output', 'mcq']);
