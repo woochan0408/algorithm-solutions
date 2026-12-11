@@ -1,0 +1,74 @@
+[
+ {
+  "id": "semi-basics",
+  "title": "반도체·공장자동화 기초",
+  "subtitle": "후공정 · MES · SECS/GEM · 지표 · 장애 처리",
+  "unit": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5",
+   "s6",
+   "s7"
+  ],
+  "lessons": [
+   {
+    "id": "backend-flow",
+    "title": "웨이퍼가 칩 한 개가 되기까지"
+   },
+   {
+    "id": "lot-tracking",
+    "title": "랏을 따라가면 불량의 원인이 보인다"
+   },
+   {
+    "id": "mes-role",
+    "title": "MES는 장부, EAP는 통역, 설비는 손"
+   },
+   {
+    "id": "secs-ii",
+    "title": "SECS-II: 번호로 된 메시지와 아이템 트리"
+   },
+   {
+    "id": "hsms-connection",
+    "title": "HSMS: 연결하고, 선택하고, 살아 있는지 묻는다"
+   },
+   {
+    "id": "hsms-timeouts",
+    "title": "타임아웃 다섯 개: 무엇을 기다리다 끝나는가"
+   },
+   {
+    "id": "gem-states",
+    "title": "GEM 상태: 통신이 되는가, 누가 조작하는가"
+   },
+   {
+    "id": "gem-events",
+    "title": "이벤트와 알람: 설비가 먼저 말하는 두 가지"
+   },
+   {
+    "id": "gem-control",
+    "title": "원격 명령과 레시피: 수락과 완료는 다르다"
+   },
+   {
+    "id": "e10-states",
+    "title": "SEMI E10: 설비의 시간을 여섯 칸으로 나눈다"
+   },
+   {
+    "id": "oee-metrics",
+    "title": "얼마나 잘 만들었나: 수율·OEE·UPH·사이클 타임"
+   },
+   {
+    "id": "reliability-spc",
+    "title": "얼마나 믿을 수 있나: MTBF·MTTR·관리도·Cpk"
+   },
+   {
+    "id": "fdc-rms",
+    "title": "FDC와 RMS: 도는 중의 이상, 도는 조건의 올바름"
+   },
+   {
+    "id": "comm-failure",
+    "title": "통신이 끊겼을 때: 감지·재연결·복구·중복 정리"
+   }
+  ]
+ }
+]

@@ -28,5 +28,65 @@
     "title": "길냥이의 귀가 본능",
     "type": "최단경로",
     "level": "Lv. 3"
+  },
+  {
+    "id": "semi-hsms-header",
+    "title": "패킷 캡처 속 HSMS 헤더",
+    "type": "구현",
+    "level": "Lv. 1"
+  },
+  {
+    "id": "semi-secs-decode",
+    "title": "SECS-II 아이템 풀어 읽기",
+    "type": "재귀",
+    "level": "Lv. 3"
+  },
+  {
+    "id": "semi-lot-time",
+    "title": "와이어 본더의 랏별 공정 시간",
+    "type": "해시",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "semi-e10-summary",
+    "title": "설비 상태 로그로 E10 시간 집계",
+    "type": "구현",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "semi-alarm-burst",
+    "title": "같은 알람이 자꾸 울린다",
+    "type": "구현",
+    "level": "Lv. 3"
+  },
+  {
+    "id": "semi-oee",
+    "title": "OEE 계산기와 입력 검증",
+    "type": "구현",
+    "level": "Lv. 1"
+  },
+  {
+    "id": "semi-genealogy",
+    "title": "불량 유닛의 족보 추적",
+    "type": "그래프",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "semi-hsms-timeout",
+    "title": "HSMS 연결과 T6·T7 타임아웃",
+    "type": "시뮬레이션",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "semi-spool-dedupe",
+    "title": "스풀에서 쏟아진 이벤트 정리",
+    "type": "해시",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "semi-spc-signals",
+    "title": "관리도에서 이상 신호 찾기",
+    "type": "구현",
+    "level": "Lv. 2"
   }
 ]

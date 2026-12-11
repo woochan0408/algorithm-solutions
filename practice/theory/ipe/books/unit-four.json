@@ -1,0 +1,854 @@
+{
+ "schema_version": 1,
+ "id": "unit-four",
+ "title": "4단원 · 시스템 연계",
+ "subtitle": "유리병 일기로 연결하는 개념과 실전 적용",
+ "updated": "2026-10-25",
+ "units": [
+  "4-1",
+  "4-2",
+  "4-3"
+ ],
+ "cover": "projects-cover.png",
+ "cover_alt": "프로젝트 학습 표지",
+ "intro": "먼저 Overview에서 분류를 보고 주제 탭을 고른다. 암기 단서의 뜻·연상 장면을 연결한 뒤 실전형 창작 문제로 확인한다.",
+ "scope_note": "기존 13개 개념을 재사용했다. 목록의 보충 용어는 새 핵심 카드가 아니다. 실제 프로젝트 발췌와 학습용 가정을 구분한다.",
+ "practice_note": "기출 유형 변형은 확인한 출처를 표시한다. 나머지는 실전형 창작이며, 빈출 횟수나 공식 채점 기준을 임의로 주장하지 않는다. 기존에 풀던 세트는 생성 시점의 문제·정답을 유지한다.",
+ "sources": [
+  {
+   "id": "V09",
+   "label": "연계 데이터 표준 원자료",
+   "kind": "기존 개념·암기 목록 재구성",
+   "url": "https://velog.io/@seeseal/%EC%A0%95%EB%B3%B4%EC%B2%98%EB%A6%AC%EA%B8%B0%EC%82%AC-%EC%8B%A4%EA%B8%B0-%EC%A0%95%EB%A6%AC-4-1",
+   "summary": "기존 notes와 concepts의 범위. 설명·예시·문항은 직접 재구성하고 교정 기준 적용."
+  },
+  {
+   "id": "V10",
+   "label": "연계 메커니즘 원자료",
+   "kind": "기존 개념·암기 목록 재구성",
+   "url": "https://velog.io/@seeseal/%EC%A0%95%EB%B3%B4%EC%B2%98%EB%A6%AC%EA%B8%B0%EC%82%AC-%EC%8B%A4%EA%B8%B0-%EC%A0%95%EB%A6%AC-4-2",
+   "summary": "기존 notes와 concepts의 범위. 설명·예시·문항은 직접 재구성하고 교정 기준 적용."
+  },
+  {
+   "id": "V11",
+   "label": "EAI·ESB·웹 서비스 원자료",
+   "kind": "기존 개념·암기 목록 재구성",
+   "url": "https://velog.io/@seeseal/%EC%A0%95%EB%B3%B4%EC%B2%98%EB%A6%AC%EA%B8%B0%EC%82%AC-%EC%8B%A4%EA%B8%B0-%EC%A0%95%EB%A6%AC-4-3",
+   "summary": "기존 notes와 concepts의 범위. 설명·예시·문항은 직접 재구성하고 교정 기준 적용."
+  },
+  {
+   "id": "diary-routing",
+   "label": "유리병 일기: 채팅 생성·저장 흐름",
+   "kind": "서비스 설계 기록",
+   "summary": "생성기 선택·생성 인터페이스·저장 서비스의 역할 관계를 학습용으로 단순화했다. 운영 배포 상태를 뜻하지 않는다."
+  },
+  {
+   "id": "diary-generation",
+   "label": "유리병 일기: 대화로 일기 생성",
+   "kind": "서비스 설계 기록",
+   "summary": "대화·언어 입력을 받아 일기 결과를 만드는 생성 인터페이스와 구현의 관계."
+  },
+  {
+   "id": "diary-encryption",
+   "label": "유리병 일기: 본문 암호화 기록",
+   "kind": "프로젝트 문서",
+   "summary": "응용 계층에서 대칭키로 암호화한 뒤 저장하고, 조회 후 복호화하는 책임 경계."
+  },
+  {
+   "id": "diary-fallback",
+   "label": "유리병 일기: AI 장애 대체 설계",
+   "kind": "서비스 설계 기록",
+   "summary": "외부 모델 장애 시 다른 모델로 재처리하고, 성공한 결과만 저장하는 큰 흐름. 운영 상태를 뜻하지 않는다."
+  },
+  {
+   "id": "diary-release",
+   "label": "유리병 일기: 배포 흐름 기록",
+   "kind": "프로젝트 문서",
+   "summary": "태그로 버전을 정하고 배포 결과를 남기는 흐름. 서버 수나 운영 설정은 예시에 옮기지 않음."
+  },
+  {
+   "id": "corrections",
+   "label": "교정 메모와 암기·풀이 연결",
+   "kind": "기존 프로젝트 학습 기준",
+   "summary": "원자료 오류를 그대로 암기하지 않도록 관계 대수·SQL·언어·스케줄링·보안 정의를 대조."
+  },
+  {
+   "id": "pg-tx",
+   "label": "PostgreSQL: Transactions",
+   "kind": "공식 문서",
+   "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html",
+   "summary": "트랜잭션의 전부/전무, 확정과 취소 기준."
+  },
+  {
+   "id": "pg-join",
+   "label": "PostgreSQL: Joins",
+   "kind": "공식 문서",
+   "url": "https://www.postgresql.org/docs/current/tutorial-join.html",
+   "summary": "매칭과 외부 조인의 불일치 행 보존."
+  },
+  {
+   "id": "http",
+   "label": "RFC 9110: HTTP Semantics",
+   "kind": "표준",
+   "url": "https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2",
+   "summary": "안전·멱등과 HTTP 메서드 의미."
+  },
+  {
+   "id": "python",
+   "label": "Python: Data Structures",
+   "kind": "공식 문서",
+   "url": "https://docs.python.org/3/tutorial/datastructures.html",
+   "summary": "리스트·집합·딕셔너리·얕은 복사."
+  },
+  {
+   "id": "java",
+   "label": "Java 언어 명세: Expressions",
+   "kind": "언어 명세",
+   "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html",
+   "summary": "단락 평가와 메서드 호출의 의미."
+  },
+  {
+   "id": "owasp-sql",
+   "label": "OWASP: SQL Injection Prevention",
+   "kind": "공식 보안 지침",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
+   "summary": "질의와 값 분리, 식별자 등 허용목록 검사."
+  }
+ ],
+ "lessons": [
+  {
+   "id": "contract",
+   "unit": "4-1",
+   "tab_title": "연계의 계약부터 맞추기",
+   "title": "연계의 계약부터 맞추기",
+   "hook": "누가 무엇을 어떤 형식·조건으로 주고받는지 계약을 작성한다.",
+   "goal": "누가 무엇을 어떤 형식·조건으로 주고받는지 계약을 작성한다.",
+   "category": "연계 데이터 표준",
+   "concepts": [
+    {
+     "id": "C120",
+     "name": "인터페이스 명세",
+     "key": "서로 주고받을 계약.",
+     "definition": "송수신 주체·항목·형식·조건·오류 처리 등 교환 계약을 문서화한다.",
+     "difference": "화면 배치만 기술하는 문서가 아니다.",
+     "mnemonic": "서로 주고받을 계약.",
+     "goal": "판별 기준: 서로 주고받을 계약."
+    },
+    {
+     "id": "C121",
+     "name": "데이터 표준화",
+     "key": "같은 이름, 같은 뜻과 형식.",
+     "definition": "이름·자료형·코드·길이·형식을 일관되게 정해 연계의 해석 차이를 줄인다.",
+     "difference": "동일한 필드명만 맞춘다고 완료되는 것은 아니다.",
+     "mnemonic": "같은 이름, 같은 뜻과 형식.",
+     "goal": "판별 기준: 같은 이름, 같은 뜻과 형식."
+    },
+    {
+     "id": "C122",
+     "name": "연계 요구사항 분석",
+     "key": "누가 무엇을 언제 어떻게.",
+     "definition": "연계할 데이터와 시스템·주기·보안·처리 조건을 파악한다.",
+     "difference": "데이터베이스 연결 계정만 정하는 작업이 아니다.",
+     "mnemonic": "누가 무엇을 언제 어떻게.",
+     "goal": "판별 기준: 누가 무엇을 언제 어떻게."
+    }
+   ],
+   "memory_aids": [
+    {
+     "cue": "인체설델브",
+     "scope": "연계 요구 수집 기법",
+     "meaning": "인터뷰 · 체크리스트 · 설문 · 델파이 · 브레인스토밍",
+     "association": "직접 묻기, 기준 확인, 여러 사람에게 질문, 익명 전문가 반복, 자유롭게 아이디어를 내기로 연결한다.",
+     "goal": "연계 요구 수집 기법의 항목과 구별 기준을 떠올린다.",
+     "kind": "두문자·의미 연결",
+     "note": "목록의 보충 용어는 원자료 범위이며 별도 핵심 개념 카드를 늘리지 않는다."
+    },
+    {
+     "cue": "코테응시",
+     "scope": "연계 분석 참고 문서",
+     "meaning": "코드 정의서 · 테이블 정의서 · 응용 프로그램 구성도 · 시스템 구성도",
+     "association": "값의 뜻 → 저장 열 → 앱의 기능 → 전체 시스템을 차례로 확인한다.",
+     "goal": "연계 분석 참고 문서의 항목과 구별 기준을 떠올린다.",
+     "kind": "두문자·의미 연결",
+     "note": "목록의 보충 용어는 원자료 범위이며 별도 핵심 개념 카드를 늘리지 않는다."
+    },
+    {
+     "cue": "인최 크시데",
+     "scope": "인터페이스 명세 구성",
+     "meaning": "인터페이스 ID · 최대 처리 횟수 · 데이터 크기 · 시스템 정보 · 데이터 정보",
+     "association": "연계 계약서에 식별번호·얼마나 자주·얼마나 크게·누구와·무엇을 주고받는지 적는다.",
+     "goal": "인터페이스 명세 구성의 항목과 구별 기준을 떠올린다.",
+     "kind": "두문자·의미 연결",
+     "note": "목록의 보충 용어는 원자료 범위이며 별도 핵심 개념 카드를 늘리지 않는다."
+    },
+    {
+     "cue": "공개종",
+     "scope": "교환 데이터의 구분",
+     "meaning": "공통부 · 개별부 · 종료부",
+     "association": "모든 메시지의 공통 봉투, 업무별 본문, 끝을 확인하는 부분으로 읽는다.",
+     "goal": "교환 데이터의 구분의 항목과 구별 기준을 떠올린다.",
+     "kind": "두문자·의미 연결",
+     "note": "개별 API가 반드시 이 이름의 세 필드를 갖는다는 뜻은 아니다."
+    }
+   ],
+   "example": "유리병 일기 앱과 서버가 날짜를 교환한다고 하자. 필드명이 date로 같아도 한쪽은 UTC 시각, 다른 쪽은 사용자 지역 날짜로 해석하면 결과가 어긋난다. 명세에 시간대·형식·필수 여부·실패 응답을 정하고 처리량과 데이터 크기도 확인해야 한다.",
+   "example_label": "유리병 일기 대입·학습용 조건 (실제 구조와 구분)",
+   "diagram": {
+    "src": "u4-contract.png",
+    "alt": "연계의 계약부터 맞추기 — 송신 시스템 필드 / 날짜 / 단위 / 인터페이스 계약 형식 / 조건 / 오류 / 수신 시스템 같은 의미로 해석"
+   },
+   "compare": [
+    [
+     "인터페이스 명세",
+     "데이터 표준화",
+     "누가 어떤 요청·응답·오류를 주고받는지 계약 ↔ 필드의 이름뿐 아니라 형식·단위·의미를 맞춤"
+    ]
+   ],
+   "recall": "누가 무엇을 어떤 형식·조건으로 주고받는지 계약을 작성한다. 화면을 가리고 대표 장면에 연결해 설명해보자.",
+   "source_ids": [
+    "V09",
+    "corrections"
+   ],
+   "questions": [
+    {
+     "id": "PB4-contract-1",
+     "unit": "4-1",
+     "concept_ids": [
+      "C120",
+      "C121"
+     ],
+     "type": "실전형 창작 · 단답·사례 판단",
+     "prompt": "앱은 diaryDate=\"2026-10-23\"을 사용자 지역의 날짜로 보내지만 서버는 UTC 날짜로 해석한다. 양쪽 필드명과 문자열 길이는 같다. 필요한 연계 활동과 명세에 추가할 사항 두 가지를 쓰시오.",
+     "answer": "데이터 표준화; 날짜의 의미·시간대·형식·기준 중 두 가지",
+     "accepted_answers": [
+      "데이터 표준화; 날짜의 의미·시간대·형식·기준 중 두 가지"
+     ],
+     "rubric": [
+      "데이터 표준화 또는 의미·표현 규칙의 합의를 답한다 (1/2).",
+      "시간대·날짜 기준·형식·업무 의미 중 두 가지를 구체적으로 쓴다 (각 1/4)."
+     ],
+     "explanation": "이름·길이만 맞아도 의미가 다르면 다른 날짜로 처리된다. 명세는 표현과 해석 규칙을 함께 정해야 한다.",
+     "mnemonic": "서로 주고받을 계약. / 같은 이름, 같은 뜻과 형식.",
+     "importance": 2,
+     "difficulty": "기초~중",
+     "source_ids": [
+      "V09",
+      "corrections"
+     ],
+     "origin": "창작",
+     "reference": null,
+     "variant": null,
+     "hints": [
+      "묻는 대상과 판단 기준을 먼저 나눈다.",
+      "분류·방향·계산 조건을 확인한다."
+     ],
+     "verification": "문항 조건·모범답·항목별 채점 기준을 대조했다. 학습용 부분 점수이며 공식 채점 기준은 아니다.",
+     "created_at": "2026-10-22",
+     "updated_at": "2026-10-23"
+    },
+    {
+     "id": "PB4-contract-2",
+     "unit": "4-1",
+     "concept_ids": [
+      "C122"
+     ],
+     "type": "실전형 창작·적용",
+     "prompt": "일기 동기화를 만들기 전에 송수신 시스템·데이터·주기·보안 조건을 조사한다. 이 활동은?",
+     "answer": "연계 요구사항 분석",
+     "accepted_answers": [
+      "연계 요구사항 분석"
+     ],
+     "rubric": [
+      "연계 요구사항 분석",
+      "핵심 용어와 이유를 의미로 판정한다. 표현 차이만으로 감점하지 않는다."
+     ],
+     "explanation": "연결 기술을 고르기 전에 교환 목적과 제약을 파악한다.",
+     "mnemonic": "누가 무엇을 언제 어떻게.",
+     "importance": 2,
+     "difficulty": "기초~중",
+     "source_ids": [
+      "V09",
+      "corrections"
+     ],
+     "origin": "창작",
+     "reference": null,
+     "variant": null,
+     "hints": [
+      "묻는 대상과 판단 기준을 먼저 나눈다.",
+      "분류·방향·계산 조건을 확인한다."
+     ],
+     "verification": "기존 개념 정의·교정 메모와 문항 조건을 대조하고 답과 해설의 일치 여부를 검토했다. 공식 기출 인증이 아닌 창작 문항 검토다.",
+     "created_at": "2026-10-22"
+    }
+   ],
+   "exam_focus": {
+    "priority": "핵심 구별",
+    "must_know": "누가 무엇을 어떤 형식·조건으로 주고받는지 계약을 작성한다.",
+    "steps": [
+     "누가 무엇을 어떤 형식·조건으로 주고받는지 계약을 작성한다. 화면을 가리고 대표 장면에 연결해 설명해보자."
+    ],
+    "trap": "누가 어떤 요청·응답·오류를 주고받는지 계약 ↔ 필드의 이름뿐 아니라 형식·단위·의미를 맞춤",
+    "stop_line": "프레임워크 설정값·제품별 옵션까지 확장하지 않는다.",
+    "pack_id": "design",
+    "evidence_ids": []
+   }
+  },
+  {
+   "id": "connections",
+   "unit": "4-2",
+   "tab_title": "어디와 무엇으로 연결하나",
+   "title": "어디와 무엇으로 연결하나",
+   "hook": "프로그램→DB, DB→DB, 프로그램 기능 호출을 구분한다.",
+   "goal": "프로그램→DB, DB→DB, 프로그램 기능 호출을 구분한다.",
+   "category": "연계 메커니즘",
+   "concepts": [
+    {
+     "id": "C123",
+     "name": "JDBC",
+     "key": "Java와 DB의 연결 창구.",
+     "definition": "Java 프로그램이 데이터베이스에 접근하는 표준 API다.",
+     "difference": "특정 DBMS 한 종류만의 프로토콜이 아니다.",
+     "mnemonic": "Java와 DB의 연결 창구.",
+     "goal": "판별 기준: Java와 DB의 연결 창구.",
+     "association": "Java 프로그램과 DB 사이 표준 접속 창구에 JDBC 이름을 붙인다.",
+     "english": {
+      "full": "Java Database Connectivity",
+      "meaning": "Java와 데이터베이스를 연결하는 표준 API다."
+     }
+    },
+    {
+     "id": "C124",
+     "name": "소켓",
+     "key": "통신의 양 끝.",
+     "definition": "통신 연결의 끝점으로 응용이 전송 계층 서비스를 사용하게 한다.",
+     "difference": "OSI의 별도 계층이나 DBMS 자체가 아니다.",
+     "mnemonic": "통신의 양 끝.",
+     "goal": "판별 기준: 통신의 양 끝."
+    },
+    {
+     "id": "C125",
+     "name": "DB 링크",
+     "key": "DB에서 다른 DB로.",
+     "definition": "다른 데이터베이스의 객체에 원격 접근하도록 연결한다.",
+     "difference": "웹 페이지의 하이퍼링크와 구분한다.",
+     "mnemonic": "DB에서 다른 DB로.",
+     "goal": "판별 기준: DB에서 다른 DB로.",
+     "association": "프로그램이 아닌 DB에서 다른 DB로 연결선을 그린다."
+    },
+    {
+     "id": "C126",
+     "name": "API",
+     "key": "기능을 부르는 약속.",
+     "definition": "다른 프로그램이 기능을 호출하고 결과를 받는 인터페이스 계약이다.",
+     "difference": "화면이 있어야만 API인 것은 아니다.",
+     "mnemonic": "기능을 부르는 약속.",
+     "goal": "판별 기준: 기능을 부르는 약속.",
+     "english": {
+      "full": "Application Programming Interface",
+      "meaning": "프로그램이 다른 기능을 사용하는 인터페이스다."
+     }
+    }
+   ],
+   "memory_aids": [],
+   "example": "Java 서버에서 DB를 읽는 표준 창구는 JDBC다. 앱이 일기 조회 기능을 호출하는 계약은 API다. DB 자체가 다른 DB 객체에 접근하는 DB 링크와도 구분한다. 소켓은 이와 다른 수준에서 통신 끝점을 제공한다.",
+   "example_label": "유리병 일기 대입·학습용 조건 (실제 구조와 구분)",
+   "diagram": {
+    "src": "u4-connections.png",
+    "alt": "어디와 무엇으로 연결하나 — Java → DB JDBC / DB → 다른 DB DB 링크 / 프로그램 → 기능 API"
+   },
+   "compare": [
+    [
+     "JDBC",
+     "소켓",
+     "Java 프로그램에서 DB에 접근하는 API ↔ 네트워크 통신의 끝점"
+    ]
+   ],
+   "recall": "프로그램→DB, DB→DB, 프로그램 기능 호출을 구분한다. 화면을 가리고 대표 장면에 연결해 설명해보자.",
+   "source_ids": [
+    "V10",
+    "corrections"
+   ],
+   "questions": [
+    {
+     "id": "PB4-connections-1",
+     "unit": "4-2",
+     "concept_ids": [
+      "C123",
+      "C125"
+     ],
+     "type": "실전형 창작·적용",
+     "prompt": "Java 프로그램의 DB 접근 표준 API와 DB에서 다른 DB 객체에 접근하는 연결을 각각 쓰시오.",
+     "answer": "JDBC, DB 링크",
+     "accepted_answers": [
+      "JDBC, DB 링크"
+     ],
+     "rubric": [
+      "JDBC, DB 링크",
+      "핵심 용어와 이유를 의미로 판정한다. 표현 차이만으로 감점하지 않는다."
+     ],
+     "explanation": "호출 주체가 프로그램인지 DB인지 구별한다.",
+     "mnemonic": "Java와 DB의 연결 창구. / DB에서 다른 DB로.",
+     "importance": 2,
+     "difficulty": "기초~중",
+     "source_ids": [
+      "V10",
+      "corrections"
+     ],
+     "origin": "창작",
+     "reference": null,
+     "variant": null,
+     "hints": [
+      "묻는 대상과 판단 기준을 먼저 나눈다.",
+      "분류·방향·계산 조건을 확인한다."
+     ],
+     "verification": "기존 개념 정의·교정 메모와 문항 조건을 대조하고 답과 해설의 일치 여부를 검토했다. 공식 기출 인증이 아닌 창작 문항 검토다.",
+     "created_at": "2026-10-22"
+    },
+    {
+     "id": "PB4-connections-2",
+     "unit": "4-2",
+     "concept_ids": [
+      "C124",
+      "C126"
+     ],
+     "type": "실전형 창작·적용",
+     "prompt": "앱이 서버의 일기 조회 기능을 호출할 때 따르는 계약과, 통신의 끝점을 나타내는 용어는?",
+     "answer": "API, 소켓",
+     "accepted_answers": [
+      "API, 소켓"
+     ],
+     "rubric": [
+      "API, 소켓",
+      "핵심 용어와 이유를 의미로 판정한다. 표현 차이만으로 감점하지 않는다."
+     ],
+     "explanation": "API는 기능 사용 약속, 소켓은 통신 끝점이다.",
+     "mnemonic": "통신의 양 끝. / 기능을 부르는 약속.",
+     "importance": 2,
+     "difficulty": "기초~중",
+     "source_ids": [
+      "V10",
+      "corrections"
+     ],
+     "origin": "창작",
+     "reference": null,
+     "variant": null,
+     "hints": [
+      "묻는 대상과 판단 기준을 먼저 나눈다.",
+      "분류·방향·계산 조건을 확인한다."
+     ],
+     "verification": "기존 개념 정의·교정 메모와 문항 조건을 대조하고 답과 해설의 일치 여부를 검토했다. 공식 기출 인증이 아닌 창작 문항 검토다.",
+     "created_at": "2026-10-22"
+    }
+   ],
+   "exam_focus": {
+    "priority": "핵심 구별",
+    "must_know": "프로그램→DB, DB→DB, 프로그램 기능 호출을 구분한다.",
+    "steps": [
+     "프로그램→DB, DB→DB, 프로그램 기능 호출을 구분한다. 화면을 가리고 대표 장면에 연결해 설명해보자."
+    ],
+    "trap": "Java 프로그램에서 DB에 접근하는 API ↔ 네트워크 통신의 끝점",
+    "stop_line": "프레임워크 설정값·제품별 옵션까지 확장하지 않는다.",
+    "pack_id": "design",
+    "evidence_ids": []
+   }
+  },
+  {
+   "id": "integration",
+   "unit": "4-3",
+   "tab_title": "시스템 연결 구조",
+   "title": "시스템 연결 구조",
+   "hook": "통합의 목적과 중앙 허브·공통 버스라는 연결 구조를 구별한다.",
+   "goal": "통합의 목적과 중앙 허브·공통 버스라는 연결 구조를 구별한다.",
+   "category": "EAI·ESB·웹 서비스",
+   "concepts": [
+    {
+     "id": "C127",
+     "name": "EAI",
+     "key": "Enterprise Application Integration.",
+     "definition": "기업 내 이기종 응용 시스템의 데이터와 업무를 통합한다.",
+     "difference": "각 시스템을 모두 동일한 제품으로 교체하는 뜻이 아니다.",
+     "mnemonic": "Enterprise Application Integration.",
+     "goal": "판별 기준: Enterprise Application Integration.",
+     "english": {
+      "full": "Enterprise Application Integration",
+      "meaning": "기업의 응용 시스템을 통합한다."
+     }
+    },
+    {
+     "id": "C128",
+     "name": "ESB",
+     "key": "서비스가 공통 버스를 탄다.",
+     "definition": "서비스 간 연결을 버스 기반 공통 인프라로 제공한다.",
+     "difference": "각 응용 쌍을 전부 직접 잇는 구조와 구분한다.",
+     "mnemonic": "서비스가 공통 버스를 탄다.",
+     "goal": "판별 기준: 서비스가 공통 버스를 탄다.",
+     "english": {
+      "full": "Enterprise Service Bus",
+      "meaning": "서비스 연결의 공통 기반을 버스에 비유한다."
+     }
+    },
+    {
+     "id": "C129",
+     "name": "허브 앤 스포크",
+     "key": "바퀴 중심과 살.",
+     "definition": "중앙 허브를 통해 여러 응용을 연결한다.",
+     "difference": "허브 장애 영향과 병목을 고려해야 한다.",
+     "mnemonic": "바퀴 중심과 살.",
+     "goal": "판별 기준: 바퀴 중심과 살."
+    }
+   ],
+   "memory_aids": [
+    {
+     "cue": "포허메하",
+     "scope": "EAI 연결 유형",
+     "meaning": "포인트 투 포인트 · 허브 앤 스포크 · 메시지 버스 · 하이브리드",
+     "association": "직접 연결선 → 중앙 허브 → 공통 버스 → 혼합 배치라는 네 구조를 그린다.",
+     "goal": "EAI 연결 유형의 항목과 구별 기준을 떠올린다.",
+     "kind": "두문자·의미 연결",
+     "note": "목록의 보충 용어는 원자료 범위이며 별도 핵심 개념 카드를 늘리지 않는다."
+    }
+   ],
+   "example": "일기·결제·알림 시스템을 연계한다고 가정하자. 시스템마다 직접 연결을 늘리거나, 중앙 허브가 변환·중개하도록 하거나, 공통 서비스 버스를 사용할 수 있다. 유리병 일기가 EAI·ESB를 실제 도입했다는 뜻은 아니며 연결 수와 장애 영향 범위를 비교하는 설계 예다.",
+   "example_label": "유리병 일기 대입·학습용 조건 (실제 구조와 구분)",
+   "diagram": {
+    "src": "u4-integration.png",
+    "alt": "시스템 연결 구조 — 직접 연결 시스템 쌍마다 연계 / 허브 앤 스포크 중앙 허브에서 중개 / 서비스 버스 공통 연계 기반 사용"
+   },
+   "compare": [
+    [
+     "EAI",
+     "ESB",
+     "기업 내 여러 응용을 통합하는 접근 ↔ 공통 버스를 통해 서비스를 연결하는 방식"
+    ]
+   ],
+   "recall": "통합의 목적과 중앙 허브·공통 버스라는 연결 구조를 구별한다. 화면을 가리고 대표 장면에 연결해 설명해보자.",
+   "source_ids": [
+    "V11",
+    "corrections"
+   ],
+   "questions": [
+    {
+     "id": "PB4-integration-1",
+     "unit": "4-3",
+     "concept_ids": [
+      "C127",
+      "C128"
+     ],
+     "type": "실전형 창작·적용",
+     "prompt": "기업의 이기종 응용 통합을 뜻하는 용어와 서비스 간 공통 버스 기반 연결을 제공하는 인프라는?",
+     "answer": "EAI, ESB",
+     "accepted_answers": [
+      "EAI, ESB"
+     ],
+     "rubric": [
+      "EAI, ESB",
+      "핵심 용어와 이유를 의미로 판정한다. 표현 차이만으로 감점하지 않는다."
+     ],
+     "explanation": "통합 목적과 그 구현 구조를 같은 층위의 단일 제품으로 보지 않는다.",
+     "mnemonic": "Enterprise Application Integration. / 서비스가 공통 버스를 탄다.",
+     "importance": 2,
+     "difficulty": "기초~중",
+     "source_ids": [
+      "V11",
+      "corrections"
+     ],
+     "origin": "창작",
+     "reference": null,
+     "variant": null,
+     "hints": [
+      "묻는 대상과 판단 기준을 먼저 나눈다.",
+      "분류·방향·계산 조건을 확인한다."
+     ],
+     "verification": "기존 개념 정의·교정 메모와 문항 조건을 대조하고 답과 해설의 일치 여부를 검토했다. 공식 기출 인증이 아닌 창작 문항 검토다.",
+     "created_at": "2026-10-22"
+    },
+    {
+     "id": "PB4-integration-2",
+     "unit": "4-3",
+     "concept_ids": [
+      "C129"
+     ],
+     "type": "실전형 창작·적용",
+     "prompt": "일기·알림·결제 시스템의 메시지 변환이 중앙 한곳에 모인다. 구조 이름과 중앙 장애 시 고려할 위험은?",
+     "answer": "허브 앤 스포크; 허브 병목·단일 장애 영향",
+     "accepted_answers": [
+      "허브 앤 스포크; 허브 병목·단일 장애 영향"
+     ],
+     "rubric": [
+      "허브 앤 스포크; 허브 병목·단일 장애 영향",
+      "핵심 용어와 이유를 의미로 판정한다. 표현 차이만으로 감점하지 않는다."
+     ],
+     "explanation": "바퀴살이 중심에 모이듯 연계가 집중된다.",
+     "mnemonic": "바퀴 중심과 살.",
+     "importance": 2,
+     "difficulty": "기초~중",
+     "source_ids": [
+      "V11",
+      "corrections"
+     ],
+     "origin": "창작",
+     "reference": null,
+     "variant": null,
+     "hints": [
+      "묻는 대상과 판단 기준을 먼저 나눈다.",
+      "분류·방향·계산 조건을 확인한다."
+     ],
+     "verification": "기존 개념 정의·교정 메모와 문항 조건을 대조하고 답과 해설의 일치 여부를 검토했다. 공식 기출 인증이 아닌 창작 문항 검토다.",
+     "created_at": "2026-10-22"
+    }
+   ],
+   "exam_focus": {
+    "priority": "핵심 구별",
+    "must_know": "통합의 목적과 중앙 허브·공통 버스라는 연결 구조를 구별한다.",
+    "steps": [
+     "통합의 목적과 중앙 허브·공통 버스라는 연결 구조를 구별한다. 화면을 가리고 대표 장면에 연결해 설명해보자."
+    ],
+    "trap": "기업 내 여러 응용을 통합하는 접근 ↔ 공통 버스를 통해 서비스를 연결하는 방식",
+    "stop_line": "프레임워크 설정값·제품별 옵션까지 확장하지 않는다.",
+    "pack_id": "design",
+    "evidence_ids": []
+   }
+  },
+  {
+   "id": "web-services",
+   "unit": "4-3",
+   "tab_title": "메시지·설명서·등록부",
+   "title": "메시지·설명서·등록부",
+   "hook": "SOAP·WSDL·UDDI를 전달물·계약·발견으로 구별한다.",
+   "goal": "SOAP·WSDL·UDDI를 전달물·계약·발견으로 구별한다.",
+   "category": "EAI·ESB·웹 서비스",
+   "concepts": [
+    {
+     "id": "C130",
+     "name": "SOAP",
+     "key": "XML 메시지 봉투.",
+     "definition": "XML 기반 메시지 교환 규약이다.",
+     "difference": "서비스 인터페이스를 기술하는 WSDL과 구분한다.",
+     "mnemonic": "XML 메시지 봉투.",
+     "goal": "판별 기준: XML 메시지 봉투.",
+     "association": "전달되는 XML 메시지 봉투를 생각한다.",
+     "english": {
+      "full": "Simple Object Access Protocol (초기 명칭)",
+      "meaning": "현재 SOAP라는 이름의 XML 메시지 규약이다. 이름의 Object만 보고 객체 생성 패턴과 혼동하지 않는다."
+     }
+    },
+    {
+     "id": "C131",
+     "name": "WSDL",
+     "key": "Web Service를 Description.",
+     "definition": "웹 서비스의 인터페이스·메시지·바인딩 등을 기술하는 XML 문서다.",
+     "difference": "서비스를 등록하고 검색하는 UDDI와 구분한다.",
+     "mnemonic": "Web Service를 Description.",
+     "goal": "판별 기준: Web Service를 Description.",
+     "association": "그 봉투의 입력·출력 규칙을 적은 계약서를 생각한다.",
+     "english": {
+      "full": "Web Services Description Language",
+      "meaning": "웹 서비스의 호출 계약을 기술하는 언어다."
+     }
+    },
+    {
+     "id": "C132",
+     "name": "UDDI",
+     "key": "서비스 등록 전화번호부.",
+     "definition": "웹 서비스 정보를 등록하고 발견하기 위한 체계다.",
+     "difference": "메시지 교환 형식 자체는 SOAP다.",
+     "mnemonic": "서비스 등록 전화번호부.",
+     "goal": "판별 기준: 서비스 등록 전화번호부.",
+     "association": "계약서를 찾기 위한 서비스 등록 명부를 생각한다.",
+     "english": {
+      "full": "Universal Description, Discovery and Integration",
+      "meaning": "서비스를 설명·발견·연계하기 위한 등록 체계다."
+     }
+    }
+   ],
+   "memory_aids": [],
+   "example": "외부 서비스와 연동하는 옛 웹 서비스 구성을 가정하자. 서비스 등록 정보를 찾는 곳은 UDDI, 어떤 연산과 메시지를 쓸지 읽는 설명서는 WSDL, 실제 XML 메시지 교환 규약은 SOAP다. 현재 유리병 일기의 REST/JSON API가 이 셋을 사용한다는 뜻은 아니다.",
+   "example_label": "유리병 일기 대입·학습용 조건 (실제 구조와 구분)",
+   "diagram": {
+    "src": "u4-web-services.png",
+    "alt": "메시지·설명서·등록부 — UDDI 서비스 발견 / WSDL 호출 계약 확인 / SOAP 메시지 교환"
+   },
+   "compare": [
+    [
+     "SOAP",
+     "WSDL",
+     "교환할 메시지의 형식·처리 규칙 ↔ 서비스 기능·메시지·접속 방법을 기술한 계약"
+    ]
+   ],
+   "recall": "SOAP·WSDL·UDDI를 전달물·계약·발견으로 구별한다. 화면을 가리고 대표 장면에 연결해 설명해보자.",
+   "source_ids": [
+    "V11",
+    "corrections"
+   ],
+   "questions": [
+    {
+     "id": "PB4-web-services-1",
+     "unit": "4-3",
+     "concept_ids": [
+      "C130",
+      "C131",
+      "C132"
+     ],
+     "type": "실전형 창작·적용",
+     "prompt": "XML 메시지 교환 규약, 서비스 인터페이스 기술 문서, 서비스 등록·발견 체계를 순서대로 쓰시오.",
+     "answer": "SOAP, WSDL, UDDI",
+     "accepted_answers": [
+      "SOAP, WSDL, UDDI"
+     ],
+     "rubric": [
+      "SOAP, WSDL, UDDI",
+      "핵심 용어와 이유를 의미로 판정한다. 표현 차이만으로 감점하지 않는다."
+     ],
+     "explanation": "메시지·설명서·등록부라는 역할이 다르다.",
+     "mnemonic": "XML 메시지 봉투. / Web Service를 Description. / 서비스 등록 전화번호부.",
+     "importance": 2,
+     "difficulty": "기초~중",
+     "source_ids": [
+      "V11",
+      "corrections"
+     ],
+     "origin": "창작",
+     "reference": null,
+     "variant": null,
+     "hints": [
+      "묻는 대상과 판단 기준을 먼저 나눈다.",
+      "분류·방향·계산 조건을 확인한다."
+     ],
+     "verification": "기존 개념 정의·교정 메모와 문항 조건을 대조하고 답과 해설의 일치 여부를 검토했다. 공식 기출 인증이 아닌 창작 문항 검토다.",
+     "created_at": "2026-10-22"
+    },
+    {
+     "id": "PB4-web-services-2",
+     "unit": "4-3",
+     "concept_ids": [
+      "C131"
+     ],
+     "type": "실전형 창작·적용",
+     "prompt": "연계 상대의 연산 이름·입출력 메시지·바인딩을 확인할 문서는 무엇인가?",
+     "answer": "WSDL",
+     "accepted_answers": [
+      "WSDL"
+     ],
+     "rubric": [
+      "WSDL",
+      "핵심 용어와 이유를 의미로 판정한다. 표현 차이만으로 감점하지 않는다."
+     ],
+     "explanation": "메시지 자체인 SOAP와 계약 문서를 구별한다.",
+     "mnemonic": "Web Service를 Description.",
+     "importance": 2,
+     "difficulty": "기초~중",
+     "source_ids": [
+      "V11",
+      "corrections"
+     ],
+     "origin": "창작",
+     "reference": null,
+     "variant": null,
+     "hints": [
+      "묻는 대상과 판단 기준을 먼저 나눈다.",
+      "분류·방향·계산 조건을 확인한다."
+     ],
+     "verification": "기존 개념 정의·교정 메모와 문항 조건을 대조하고 답과 해설의 일치 여부를 검토했다. 공식 기출 인증이 아닌 창작 문항 검토다.",
+     "created_at": "2026-10-22"
+    }
+   ],
+   "exam_focus": {
+    "priority": "핵심 구별",
+    "must_know": "SOAP·WSDL·UDDI를 전달물·계약·발견으로 구별한다.",
+    "steps": [
+     "SOAP·WSDL·UDDI를 전달물·계약·발견으로 구별한다. 화면을 가리고 대표 장면에 연결해 설명해보자."
+    ],
+    "trap": "교환할 메시지의 형식·처리 규칙 ↔ 서비스 기능·메시지·접속 방법을 기술한 계약",
+    "stop_line": "프레임워크 설정값·제품별 옵션까지 확장하지 않는다.",
+    "pack_id": "design",
+    "evidence_ids": []
+   }
+  }
+ ],
+ "overview": {
+  "title": "4단원 · 시스템 연계",
+  "subtitle": "시스템 연계",
+  "goal": "구조·목적·판단 기준을 연결하여 사례에서 용어를 꺼낸다.",
+  "note": "선은 분류와 관련 개념의 연결이다. 모든 개념 펼치기로 원래 범위를 확인한다. 연상은 회상 단서이며 정의를 대신하지 않는다.",
+  "branches": [
+   {
+    "unit": "4-1",
+    "title": "연계 데이터 표준",
+    "goal": "연계의 계약부터 맞추기",
+    "groups": [
+     {
+      "title": "연계의 계약부터 맞추기",
+      "goal": "누가 무엇을 어떤 형식·조건으로 주고받는지 계약을 작성한다.",
+      "lesson_ids": [
+       "contract"
+      ]
+     }
+    ]
+   },
+   {
+    "unit": "4-2",
+    "title": "연계 메커니즘",
+    "goal": "어디와 무엇으로 연결하나",
+    "groups": [
+     {
+      "title": "어디와 무엇으로 연결하나",
+      "goal": "프로그램→DB, DB→DB, 프로그램 기능 호출을 구분한다.",
+      "lesson_ids": [
+       "connections"
+      ]
+     }
+    ]
+   },
+   {
+    "unit": "4-3",
+    "title": "EAI·ESB·웹 서비스",
+    "goal": "시스템 연결 구조 / 메시지·설명서·등록부",
+    "groups": [
+     {
+      "title": "시스템 연결 구조",
+      "goal": "통합의 목적과 중앙 허브·공통 버스라는 연결 구조를 구별한다.",
+      "lesson_ids": [
+       "integration"
+      ]
+     },
+     {
+      "title": "메시지·설명서·등록부",
+      "goal": "SOAP·WSDL·UDDI를 전달물·계약·발견으로 구별한다.",
+      "lesson_ids": [
+       "web-services"
+      ]
+     }
+    ]
+   }
+  ],
+  "connections": [
+   {
+    "title": "무엇을 주고받는지 먼저 합의",
+    "concept_ids": [
+     "C120",
+     "C121",
+     "C123"
+    ],
+    "reason": "명세·데이터 표준은 연결 계약이다. JDBC 같은 연결 기술을 골라도 항목·자료형·오류 계약은 필요하다."
+   },
+   {
+    "title": "연계를 중재하는 통합 구조",
+    "concept_ids": [
+     "C127",
+     "C128",
+     "C129"
+    ],
+    "reason": "EAI는 애플리케이션 통합의 목적, ESB와 허브 앤 스포크는 서로 다른 연계 구조다. 공통 연결 기반과 중앙 허브의 의존성을 비교한다."
+   },
+   {
+    "title": "메시지·명세·탐색을 분리",
+    "concept_ids": [
+     "C130",
+     "C131",
+     "C132"
+    ],
+    "reason": "SOAP는 메시지 규약, WSDL은 서비스 명세, UDDI는 등록·탐색이다. 같은 웹서비스의 다른 역할이다."
+   }
+  ]
+ }
+}

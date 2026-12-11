@@ -1,0 +1,2253 @@
+{
+ "schema_version": 1,
+ "id": "unit-eleven",
+ "title": "11단원 · 운영체제와 네트워크",
+ "subtitle": "유리병 일기로 연결하는 개념과 실전 적용",
+ "updated": "2026-10-25",
+ "units": [
+  "11-1",
+  "11-2"
+ ],
+ "cover": "projects-cover.png",
+ "cover_alt": "프로젝트 학습 표지",
+ "intro": "먼저 Overview에서 분류를 보고 주제 탭을 고른다. 암기 단서의 뜻·연상 장면을 연결한 뒤 실전형 창작 문제로 확인한다.",
+ "scope_note": "기존 61개 개념을 재사용했다. 목록의 보충 용어는 새 핵심 카드가 아니다. 실제 프로젝트 발췌와 학습용 가정을 구분한다.",
+ "practice_note": "기출 유형 변형은 확인한 출처를 표시한다. 나머지는 실전형 창작이며, 빈출 횟수나 공식 채점 기준을 임의로 주장하지 않는다. 기존에 풀던 세트는 생성 시점의 문제·정답을 유지한다.",
+ "sources": [
+  {
+   "id": "V22",
+   "label": "운영체제·클라우드 원자료",
+   "kind": "기존 개념·암기 목록 재구성",
+   "url": "https://velog.io/@seeseal/%EC%A0%95%EB%B3%B4%EC%B2%98%EB%A6%AC%EA%B8%B0%EC%82%AC-%EC%8B%A4%EA%B8%B0-%EC%A0%95%EB%A6%AC-11-1",
+   "summary": "기존 notes와 concepts의 범위. 설명·예시·문항은 직접 재구성하고 교정 기준 적용."
+  },
+  {
+   "id": "V23",
+   "label": "네트워크 원자료",
+   "kind": "기존 개념·암기 목록 재구성",
+   "url": "https://velog.io/@seeseal/%EC%A0%95%EB%B3%B4%EC%B2%98%EB%A6%AC%EA%B8%B0%EC%82%AC-%EC%8B%A4%EA%B8%B0-%EC%A0%95%EB%A6%AC-11-2",
+   "summary": "기존 notes와 concepts의 범위. 설명·예시·문항은 직접 재구성하고 교정 기준 적용."
+  },
+  {
+   "id": "diary-routing",
+   "label": "유리병 일기: 채팅 생성·저장 흐름",
+   "kind": "서비스 설계 기록",
+   "summary": "생성기 선택·생성 인터페이스·저장 서비스의 역할 관계를 학습용으로 단순화했다. 운영 배포 상태를 뜻하지 않는다."
+  },
+  {
+   "id": "diary-generation",
+   "label": "유리병 일기: 대화로 일기 생성",
+   "kind": "서비스 설계 기록",
+   "summary": "대화·언어 입력을 받아 일기 결과를 만드는 생성 인터페이스와 구현의 관계."
+  },
+  {
+   "id": "diary-encryption",
+   "label": "유리병 일기: 본문 암호화 기록",
+   "kind": "프로젝트 문서",
+   "summary": "응용 계층에서 대칭키로 암호화한 뒤 저장하고, 조회 후 복호화하는 책임 경계."
+  },
+  {
+   "id": "diary-fallback",
+   "label": "유리병 일기: AI 장애 대체 설계",
+   "kind": "서비스 설계 기록",
+   "summary": "외부 모델 장애 시 다른 모델로 재처리하고, 성공한 결과만 저장하는 큰 흐름. 운영 상태를 뜻하지 않는다."
+  },
+  {
+   "id": "diary-release",
+   "label": "유리병 일기: 배포 흐름 기록",
+   "kind": "프로젝트 문서",
+   "summary": "태그로 버전을 정하고 배포 결과를 남기는 흐름. 서버 수나 운영 설정은 예시에 옮기지 않음."
+  },
+  {
+   "id": "corrections",
+   "label": "교정 메모와 암기·풀이 연결",
+   "kind": "기존 프로젝트 학습 기준",
+   "summary": "원자료 오류를 그대로 암기하지 않도록 관계 대수·SQL·언어·스케줄링·보안 정의를 대조."
+  },
+  {
+   "id": "pg-tx",
+   "label": "PostgreSQL: Transactions",
+   "kind": "공식 문서",
+   "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html",
+   "summary": "트랜잭션의 전부/전무, 확정과 취소 기준."
+  },
+  {
+   "id": "pg-join",
+   "label": "PostgreSQL: Joins",
+   "kind": "공식 문서",
+   "url": "https://www.postgresql.org/docs/current/tutorial-join.html",
+   "summary": "매칭과 외부 조인의 불일치 행 보존."
+  },
+  {
+   "id": "http",
+   "label": "RFC 9110: HTTP Semantics",
+   "kind": "표준",
+   "url": "https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2",
+   "summary": "안전·멱등과 HTTP 메서드 의미."
+  },
+  {
+   "id": "python",
+   "label": "Python: Data Structures",
+   "kind": "공식 문서",
+   "url": "https://docs.python.org/3/tutorial/datastructures.html",
+   "summary": "리스트·집합·딕셔너리·얕은 복사."
+  },
+  {
+   "id": "java",
+   "label": "Java 언어 명세: Expressions",
+   "kind": "언어 명세",
+   "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html",
+   "summary": "단락 평가와 메서드 호출의 의미."
+  },
+  {
+   "id": "owasp-sql",
+   "label": "OWASP: SQL Injection Prevention",
+   "kind": "공식 보안 지침",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
+   "summary": "질의와 값 분리, 식별자 등 허용목록 검사."
+  },
+  {
+   "id": "rfc-tcp",
+   "label": "RFC 9293 · TCP 연결 수립",
+   "kind": "인터넷 표준",
+   "url": "https://datatracker.ietf.org/doc/html/rfc9293#section-3.5",
+   "summary": "기본 3-way handshake와 SYN의 시퀀스 번호 사용을 확인하여 새 수치로 도식을 작성."
+  }
+ ],
+ "lessons": [
+  {
+   "id": "os",
+   "unit": "11-1",
+   "tab_title": "명령과 자원 관리",
+   "title": "명령과 자원 관리",
+   "hook": "사용자 명령 해석과 하드웨어 자원 관리를 구분한다.",
+   "goal": "사용자 명령 해석과 하드웨어 자원 관리를 구분한다.",
+   "category": "운영체제·클라우드",
+   "concepts": [
+    {
+     "id": "C319",
+     "name": "운영체제",
+     "key": "컴퓨터 자원 관리자.",
+     "definition": "프로세스·메모리·파일·장치 등 자원을 관리하고 응용 실행 서비스를 제공한다.",
+     "difference": "하나의 사용자 응용 프로그램만을 뜻하지 않는다.",
+     "mnemonic": "컴퓨터 자원 관리자.",
+     "goal": "판별 기준: 컴퓨터 자원 관리자."
+    },
+    {
+     "id": "C320",
+     "name": "커널",
+     "key": "자원 관리의 핵심.",
+     "definition": "운영체제의 핵심으로 자원과 하드웨어 접근을 관리한다.",
+     "difference": "사용자 명령 해석기인 셸과 구분한다.",
+     "mnemonic": "자원 관리의 핵심.",
+     "goal": "판별 기준: 자원 관리의 핵심."
+    },
+    {
+     "id": "C321",
+     "name": "셸",
+     "key": "명령을 받아 연결.",
+     "definition": "사용자 명령을 해석하여 프로그램 실행 등 시스템 사용을 돕는다.",
+     "difference": "커널과 동일 구성요소로 보지 않는다.",
+     "mnemonic": "명령을 받아 연결.",
+     "goal": "판별 기준: 명령을 받아 연결."
+    }
+   ],
+   "memory_aids": [
+    {
+     "cue": "지선자 오",
+     "scope": "원자료의 Windows 특징",
+     "meaning": "GUI · 선점형 멀티태스킹 · 자동감지 · OLE",
+     "association": "화면으로 조작하고 작업을 나눠 실행하며 장치를 감지하고 문서 객체를 연결하는 장면이다.",
+     "goal": "원자료의 Windows 특징의 항목과 구별 기준을 떠올린다.",
+     "kind": "두문자·의미 연결",
+     "note": "GUI=Graphical User Interface, OLE=Object Linking and Embedding. 제품 비교 전체가 아닌 원자료 목록이다."
+    },
+    {
+     "cue": "대다 사이계",
+     "scope": "원자료의 Unix 특징",
+     "meaning": "대화식 · 다중 작업 · 다중 사용자 · 이식성 · 계층 파일 시스템",
+     "association": "명령을 주고받고 여러 작업·사람을 지원하며 환경을 옮기고 폴더 트리를 탐색한다.",
+     "goal": "원자료의 Unix 특징의 항목과 구별 기준을 떠올린다.",
+     "kind": "두문자·의미 연결",
+     "note": "목록의 보충 용어는 원자료 범위이며 별도 핵심 개념 카드를 늘리지 않는다."
+    }
+   ],
+   "example": "일기 서버에서 셸에 실행 명령을 입력하면 셸이 명령을 해석하고 프로그램을 실행하도록 연결한다. CPU·메모리·파일·장치의 자원 관리는 운영체제의 핵심인 커널이 담당한다. 컨테이너도 이 자원 관리 계층 위에서 동작한다.",
+   "example_label": "유리병 일기 대입·학습용 조건 (실제 구조와 구분)",
+   "diagram": {
+    "src": "u11-os.png",
+    "alt": "명령과 자원 관리 — 운영자 명령 / 셸 명령 해석 / 커널 자원·시스템 호출 / 하드웨어"
+   },
+   "compare": [
+    [
+     "커널",
+     "셸",
+     "자원 관리·시스템 기능을 수행하는 핵심 ↔ 사용자 명령을 해석하는 접점"
+    ]
+   ],
+   "recall": "사용자 명령 해석과 하드웨어 자원 관리를 구분한다. 화면을 가리고 대표 장면에 연결해 설명해보자.",
+   "source_ids": [
+    "V22",
+    "corrections"
+   ],
+   "questions": [
+    {
+     "id": "PB11-os-1",
+     "unit": "11-1",
+     "concept_ids": [
+      "C320",
+      "C321"
+     ],
+     "type": "실전형 창작·적용",
+     "prompt": "사용자 명령 해석기와 운영체제의 핵심 자원 관리 부분은?",
+     "answer": "셸, 커널",
+     "accepted_answers": [
+      "셸, 커널"
+     ],
+     "rubric": [
+      "셸, 커널",
+      "핵심 용어와 이유를 의미로 판정한다. 표현 차이만으로 감점하지 않는다."
+     ],
+     "explanation": "명령을 받는 창구와 자원을 관리하는 핵심을 구분한다.",
+     "mnemonic": "자원 관리의 핵심. / 명령을 받아 연결.",
+     "importance": 2,
+     "difficulty": "기초~중",
+     "source_ids": [
+      "V22",
+      "corrections"
+     ],
+     "origin": "창작",
+     "reference": null,
+     "variant": null,
+     "hints": [
+      "묻는 대상과 판단 기준을 먼저 나눈다.",
+      "분류·방향·계산 조건을 확인한다."
+     ],
+     "verification": "기존 개념 정의·교정 메모와 문항 조건을 대조하고 답과 해설의 일치 여부를 검토했다. 공식 기출 인증이 아닌 창작 문항 검토다.",
+     "created_at": "2026-10-22"
+    },
+    {
+     "id": "PB11-os-2",
+     "unit": "11-1",
+     "concept_ids": [
+      "C319"
+     ],
+     "type": "실전형 창작·적용",
+     "prompt": "일기 서버 프로세스에 CPU·메모리·파일 서비스를 제공하는 기반 소프트웨어는?",
+     "answer": "운영체제",
+     "accepted_answers": [
+      "운영체제"
+     ],
+     "rubric": [
+      "운영체제",
+      "핵심 용어와 이유를 의미로 판정한다. 표현 차이만으로 감점하지 않는다."
+     ],
+     "explanation": "응용의 일기 생성 알고리즘 자체와 다르다.",
+     "mnemonic": "컴퓨터 자원 관리자.",
+     "importance": 2,
+     "difficulty": "기초~중",
+     "source_ids": [
+      "V22",
+      "corrections"
+     ],
+     "origin": "창작",
+     "reference": null,
+     "variant": null,
+     "hints": [
+      "묻는 대상과 판단 기준을 먼저 나눈다.",
+      "분류·방향·계산 조건을 확인한다."
+     ],
+     "verification": "기존 개념 정의·교정 메모와 문항 조건을 대조하고 답과 해설의 일치 여부를 검토했다. 공식 기출 인증이 아닌 창작 문항 검토다.",
+     "created_at": "2026-10-22"
+    }
+   ],
+   "exam_focus": {
+    "priority": "핵심 구별",
+    "must_know": "사용자 명령 해석과 하드웨어 자원 관리를 구분한다.",
+    "steps": [
+     "사용자 명령 해석과 하드웨어 자원 관리를 구분한다. 화면을 가리고 대표 장면에 연결해 설명해보자."
+    ],
+    "trap": "자원 관리·시스템 기능을 수행하는 핵심 ↔ 사용자 명령을 해석하는 접점",
+    "stop_line": "구형 장비 제품명이나 포트 번호 전체를 추가하지 않는다.",
+    "pack_id": "network",
+    "evidence_ids": []
+   }
+  },
+  {
+   "id": "memory-layout",
+   "unit": "11-1",
+   "tab_title": "메모리 빈 공간의 위치",
+   "title": "메모리 빈 공간의 위치",
+   "hook": "배치 선택과 고정/가변 분할, 내부/외부 낭비를 구별한다.",
+   "goal": "배치 선택과 고정/가변 분할, 내부/외부 낭비를 구별한다.",
+   "category": "운영체제·클라우드",
+   "concepts": [
+    {
+     "id": "C322",
+     "name": "최초 적합",
+     "key": "처음 맞는 자리.",
+     "definition": "순서대로 조사해 요청 크기를 담을 수 있는 첫 빈 공간을 선택한다.",
+     "difference": "가장 작은 충분한 공간을 찾는 최적 적합과 구분한다.",
+     "mnemonic": "처음 맞는 자리.",
+     "goal": "판별 기준: 처음 맞는 자리."
+    },
+    {
+     "id": "C323",
+     "name": "최적 적합",
+     "key": "남는 공간을 작게.",
+     "definition": "요청을 수용하는 빈 공간 중 가장 작은 공간을 선택한다.",
+     "difference": "가장 큰 공간을 선택하는 최악 적합과 반대다.",
+     "mnemonic": "남는 공간을 작게.",
+     "goal": "판별 기준: 남는 공간을 작게."
+    },
+    {
+     "id": "C324",
+     "name": "최악 적합",
+     "key": "가장 큰 자리에.",
+     "definition": "가장 큰 빈 공간을 선택해 할당한다.",
+     "difference": "가장 작은 적합 공간을 찾는 방식이 아니다.",
+     "mnemonic": "가장 큰 자리에.",
+     "goal": "판별 기준: 가장 큰 자리에."
+    },
+    {
+     "id": "C325",
+     "name": "페이징",
+     "key": "같은 크기로 쪼개기.",
+     "definition": "고정 크기 페이지와 프레임으로 메모리를 관리한다.",
+     "difference": "가변 크기 논리 단위를 사용하는 세그먼테이션과 구분한다.",
+     "mnemonic": "같은 크기로 쪼개기.",
+     "goal": "판별 기준: 같은 크기로 쪼개기.",
+     "association": "같은 크기의 칸에 페이지를 나눠 넣는다."
+    },
+    {
+     "id": "C326",
+     "name": "세그먼테이션",
+     "key": "의미 단위로 나누기.",
+     "definition": "코드·데이터 등 논리 단위의 가변 크기 영역으로 관리한다.",
+     "difference": "모든 세그먼트 크기가 같아야 하는 것은 아니다.",
+     "mnemonic": "의미 단위로 나누기.",
+     "goal": "판별 기준: 의미 단위로 나누기.",
+     "association": "코드·데이터라는 의미별로 크기가 다른 구역을 만든다."
+    },
+    {
+     "id": "C327",
+     "name": "내부 단편화",
+     "key": "배정된 방 안의 빈자리.",
+     "definition": "할당받은 영역 안에 쓰지 못하는 남는 공간이 생긴다.",
+     "difference": "빈 공간이 여러 곳에 흩어지는 외부 단편화와 구분한다.",
+     "mnemonic": "배정된 방 안의 빈자리.",
+     "goal": "판별 기준: 배정된 방 안의 빈자리.",
+     "association": "이미 받은 방 안에 빈 자리가 남는다."
+    },
+    {
+     "id": "C328",
+     "name": "외부 단편화",
+     "key": "방 밖 빈 공간이 조각조각.",
+     "definition": "가용 공간이 흩어져 연속된 큰 공간을 확보하기 어렵다.",
+     "difference": "배정된 블록 내부 낭비와 구분한다.",
+     "mnemonic": "방 밖 빈 공간이 조각조각.",
+     "goal": "판별 기준: 방 밖 빈 공간이 조각조각.",
+     "association": "방 사이 빈틈 합계는 충분해도 큰 연속 방이 없다."
+    }
+   ],
+   "memory_aids": [
+    {
+     "cue": "반배할교",
+     "scope": "메모리 관리의 네 질문",
+     "meaning": "반입 · 배치 · 할당 · 교체",
+     "association": "언제 가져오나, 어디 놓나, 어떤 방식으로 공간을 주나, 무엇을 내보내나를 묻는다.",
+     "goal": "메모리 관리의 네 질문의 항목과 구별 기준을 떠올린다.",
+     "kind": "두문자·의미 연결",
+     "note": "메모리 배치는 주기억장치 위치다. 원문의 디스크 위치 표현은 교정했다."
+    },
+    {
+     "cue": "초적악",
+     "scope": "메모리 배치 선택",
+     "meaning": "최초 적합 · 최적 적합 · 최악 적합",
+     "association": "첫 맞는 칸, 가장 딱 맞는 칸, 가장 큰 칸에 같은 요청을 놓아본다.",
+     "goal": "메모리 배치 선택의 항목과 구별 기준을 떠올린다.",
+     "kind": "두문자·의미 연결",
+     "note": "목록의 보충 용어는 원자료 범위이며 별도 핵심 개념 카드를 늘리지 않는다."
+    }
+   ],
+   "example": "빈 공간이 순서대로 100·500·200·300KB이고 요청이 180KB라고 하자. 최초 적합은 500, 최적 적합은 200, 최악 적합은 500을 고른다. 고정 크기 프레임 안의 남는 자리와 빈 영역 사이에 흩어진 공간은 서로 다른 단편화다.",
+   "example_label": "유리병 일기 대입·학습용 조건 (실제 구조와 구분)",
+   "diagram": {
+    "src": "u11-memory-layout.png",
+    "alt": "메모리 빈 공간의 위치 — First Fit 첫 충분한 공간 / Best Fit 가장 작은 충분한 공간 / Worst Fit 가장 큰 공간"
+   },
+   "compare": [
+    [
+     "최초 적합",
+     "최적 적합",
+     "가장 작은 충분한 공간을 찾는 최적 적합과 구분한다. 가장 큰 공간을 선택하는 최악 적합과 반대다."
+    ]
+   ],
+   "recall": "배치 선택과 고정/가변 분할, 내부/외부 낭비를 구별한다. 화면을 가리고 대표 장면에 연결해 설명해보자.",
+   "source_ids": [
+    "V22",
+    "corrections"
+   ],
+   "questions": [
+    {
+     "id": "PB11-memory-layout-1",
+     "unit": "11-1",
+     "concept_ids": [
+      "C322",
+      "C323",
+      "C324"
+     ],
+     "type": "실전형 창작·적용",
+     "prompt": "빈 공간 100·500·200·300KB, 요청 180KB일 때 최초·최적·최악 적합의 선택 크기는?",
+     "answer": "500KB, 200KB, 500KB",
+     "accepted_answers": [
+      "500KB, 200KB, 500KB"
+     ],
+     "rubric": [
+      "500KB, 200KB, 500KB",
+      "핵심 용어와 이유를 의미로 판정한다. 표현 차이만으로 감점하지 않는다."
+     ],
+     "explanation": "주소 순서와 크기 순서 중 어떤 기준인지 구분한다.",
+     "mnemonic": "처음 맞는 자리. / 남는 공간을 작게. / 가장 큰 자리에.",
+     "importance": 2,
+     "difficulty": "기초~중",
+     "source_ids": [
+      "V22",
+      "corrections"
+     ],
+     "origin": "창작",
+     "reference": null,
+     "variant": null,
+     "hints": [
+      "묻는 대상과 판단 기준을 먼저 나눈다.",
+      "분류·방향·계산 조건을 확인한다."
+     ],
+     "verification": "주어진 빈 공간 목록으로 최초·최소·최대 적합을 실행 검산.",
+     "created_at": "2026-10-22"
+    },
+    {
+     "id": "PB11-memory-layout-2",
+     "unit": "11-1",
+     "concept_ids": [
+      "C325",
+      "C326",
+      "C327",
+      "C328"
+     ],
+     "type": "실전형 창작·적용",
+     "prompt": "고정 크기 단위와 논리적 가변 단위 메모리 기법은? 배정된 영역 안의 낭비는 어떤 단편화인가?",
+     "answer": "페이징, 세그먼테이션; 내부 단편화",
+     "accepted_answers": [
+      "페이징, 세그먼테이션; 내부 단편화"
+     ],
+     "rubric": [
+      "페이징, 세그먼테이션; 내부 단편화",
+      "핵심 용어와 이유를 의미로 판정한다. 표현 차이만으로 감점하지 않는다."
+     ],
+     "explanation": "할당 영역 바깥에 흩어진 빈 공간은 외부 단편화다.",
+     "mnemonic": "같은 크기로 쪼개기. / 의미 단위로 나누기. / 배정된 방 안의 빈자리. / 방 밖 빈 공간이 조각조각.",
+     "importance": 2,
+     "difficulty": "기초~중",
+     "source_ids": [
+      "V22",
+      "corrections"
+     ],
+     "origin": "창작",
+     "reference": null,
+     "variant": null,
+     "hints": [
+      "묻는 대상과 판단 기준을 먼저 나눈다.",
+      "분류·방향·계산 조건을 확인한다."
+     ],
+     "verification": "기존 개념 정의·교정 메모와 문항 조건을 대조하고 답과 해설의 일치 여부를 검토했다. 공식 기출 인증이 아닌 창작 문항 검토다.",
+     "created_at": "2026-10-22"
+    }
+   ],
+   "exam_focus": {
+    "priority": "핵심 구별",
+    "must_know": "배치 선택과 고정/가변 분할, 내부/외부 낭비를 구별한다.",
+    "steps": [
+     "배치 선택과 고정/가변 분할, 내부/외부 낭비를 구별한다. 화면을 가리고 대표 장면에 연결해 설명해보자."
+    ],
+    "trap": "가장 작은 충분한 공간을 찾는 최적 적합과 구분한다. 가장 큰 공간을 선택하는 최악 적합과 반대다.",
+    "stop_line": "구형 장비 제품명이나 포트 번호 전체를 추가하지 않는다.",
+    "pack_id": "network",
+    "evidence_ids": []
+   }
+  },
+  {
+   "id": "page-replacement",
+   "unit": "11-1",
+   "tab_title": "최근 사용과 최초 적재",
+   "title": "최근 사용과 최초 적재",
+   "hook": "LRU·FIFO의 기준 시각을 구분하고 스래싱 원인을 설명한다.",
+   "goal": "LRU·FIFO의 기준 시각을 구분하고 스래싱 원인을 설명한다.",
+   "category": "운영체제·클라우드",
+   "concepts": [
+    {
+     "id": "C329",
+     "name": "LRU",
+     "key": "최근 사용에서 가장 멀다.",
+     "definition": "가장 오랫동안 사용되지 않은 페이지를 교체한다.",
+     "difference": "가장 먼저 적재된 것을 고르는 FIFO와 구분한다.",
+     "mnemonic": "최근 사용에서 가장 멀다.",
+     "goal": "판별 기준: 최근 사용에서 가장 멀다.",
+     "association": "최근 쓴 물건은 책상 앞, 오래 안 쓴 것은 뒤. 자리가 모자라면 가장 오래 안 쓴 것을 뺀다.",
+     "english": {
+      "full": "Least Recently Used",
+      "meaning": "가장 오랫동안 사용하지 않은 것을 고른다."
+     }
+    },
+    {
+     "id": "C330",
+     "name": "FIFO",
+     "key": "먼저 들어온 것을 내보낸다.",
+     "definition": "가장 먼저 적재된 페이지를 먼저 교체한다.",
+     "difference": "최근 사용 시점이 아니라 들어온 순서가 기준이다.",
+     "mnemonic": "먼저 들어온 것을 내보낸다.",
+     "goal": "판별 기준: 먼저 들어온 것을 내보낸다.",
+     "association": "먼저 들어온 사람이 먼저 나가는 대기 줄. 다시 썼다고 줄 순서를 바꾸지 않는다.",
+     "english": {
+      "full": "First In, First Out",
+      "meaning": "처음 들어온 것이 먼저 나간다."
+     }
+    },
+    {
+     "id": "C331",
+     "name": "스래싱",
+     "key": "교체하느라 일을 못 한다.",
+     "definition": "페이지 교체가 지나치게 자주 발생하여 유용한 실행이 줄어드는 현상이다.",
+     "difference": "페이지 교체가 있다는 이유만으로 스래싱은 아니다.",
+     "mnemonic": "교체하느라 일을 못 한다.",
+     "goal": "판별 기준: 교체하느라 일을 못 한다.",
+     "association": "자료를 책상에 올리고 내리기만 하느라 일을 못 한다."
+    },
+    {
+     "id": "C332",
+     "name": "워킹 세트",
+     "key": "최근 실제 쓰는 페이지 묶음.",
+     "definition": "최근 일정 구간에 프로세스가 사용한 페이지 집합이다.",
+     "difference": "전체 가상 주소 공간과 동일하지 않다.",
+     "mnemonic": "최근 실제 쓰는 페이지 묶음.",
+     "goal": "판별 기준: 최근 실제 쓰는 페이지 묶음."
+    },
+    {
+     "id": "C333",
+     "name": "지역성",
+     "key": "다시 쓰고 가까이 쓰기.",
+     "definition": "최근 사용한 데이터나 가까운 주소를 다시 참조하는 경향이다.",
+     "difference": "완전히 무작위 참조를 뜻하지 않는다.",
+     "mnemonic": "다시 쓰고 가까이 쓰기.",
+     "goal": "판별 기준: 다시 쓰고 가까이 쓰기."
+    }
+   ],
+   "memory_aids": [],
+   "example": "서버 작업이 참조하는 페이지를 책상 위 자료로 생각하자. 오래전에 들여온 것을 내보내는 FIFO와 가장 오랫동안 안 본 것을 내보내는 LRU는 다르다. 최근 자주 쓰는 페이지 묶음을 담지 못해 교체만 반복하면 실제 일 처리가 줄어든다.",
+   "example_label": "유리병 일기 대입·학습용 조건 (실제 구조와 구분)",
+   "diagram": {
+    "src": "detail-pages.png",
+    "alt": "같은 참조열에서 FIFO와 LRU의 마지막 교체 대상 비교"
+   },
+   "compare": [
+    [
+     "LRU",
+     "FIFO",
+     "가장 먼저 적재된 것을 고르는 FIFO와 구분한다. 최근 사용 시점이 아니라 들어온 순서가 기준이다."
+    ]
+   ],
+   "recall": "LRU·FIFO의 기준 시각을 구분하고 스래싱 원인을 설명한다. 화면을 가리고 대표 장면에 연결해 설명해보자.",
+   "source_ids": [
+    "V22",
+    "corrections"
+   ],
+   "questions": [
+    {
+     "id": "PB11-page-replacement-1",
+     "unit": "11-1",
+     "concept_ids": [
+      "C329",
+      "C330"
+     ],
+     "type": "실전형 창작·적용",
+     "prompt": "3프레임에 참조열 1,2,3,1 후 4가 들어온다. FIFO와 LRU가 내보낼 페이지는?",
+     "answer": "FIFO 1, LRU 2",
+     "accepted_answers": [
+      "FIFO 1, LRU 2"
+     ],
+     "rubric": [
+      "FIFO 1, LRU 2",
+      "핵심 용어와 이유를 의미로 판정한다. 표현 차이만으로 감점하지 않는다."
+     ],
+     "explanation": "1은 가장 먼저 적재됐지만 최근 재사용됐다.",
+     "mnemonic": "최근 사용에서 가장 멀다. / 먼저 들어온 것을 내보낸다.",
+     "importance": 2,
+     "difficulty": "기초~중",
+     "source_ids": [
+      "V22",
+      "corrections"
+     ],
+     "origin": "창작",
+     "reference": null,
+     "variant": null,
+     "hints": [
+      "묻는 대상과 판단 기준을 먼저 나눈다.",
+      "분류·방향·계산 조건을 확인한다."
+     ],
+     "verification": "참조열의 입장 순서·최종 사용 순서를 추적하여 FIFO 1·LRU 2 확인.",
+     "created_at": "2026-10-22"
+    },
+    {
+     "id": "PB11-page-replacement-2",
+     "unit": "11-1",
+     "concept_ids": [
+      "C331",
+      "C332"
+     ],
+     "type": "실전형 창작·적용",
+     "prompt": "페이지 교체가 너무 잦아 유용한 실행이 줄어드는 현상과 최근 사용 페이지 집합은?",
+     "answer": "스래싱, 워킹 세트",
+     "accepted_answers": [
+      "스래싱, 워킹 세트"
+     ],
+     "rubric": [
+      "스래싱, 워킹 세트",
+      "핵심 용어와 이유를 의미로 판정한다. 표현 차이만으로 감점하지 않는다."
+     ],
+     "explanation": "최근 필요한 집합을 충분히 유지할 수 있는지가 중요하다.",
+     "mnemonic": "교체하느라 일을 못 한다. / 최근 실제 쓰는 페이지 묶음.",
+     "importance": 2,
+     "difficulty": "기초~중",
+     "source_ids": [
+      "V22",
+      "corrections"
+     ],
+     "origin": "창작",
+     "reference": null,
+     "variant": null,
+     "hints": [
+      "묻는 대상과 판단 기준을 먼저 나눈다.",
+      "분류·방향·계산 조건을 확인한다."
+     ],
+     "verification": "기존 개념 정의·교정 메모와 문항 조건을 대조하고 답과 해설의 일치 여부를 검토했다. 공식 기출 인증이 아닌 창작 문항 검토다.",
+     "created_at": "2026-10-22"
+    }
+   ],
+   "exam_focus": {
+    "priority": "풀이 우선",
+    "must_know": "FIFO는 적재 순서, LRU는 마지막 참조 시점.",
+    "steps": [
+     "프레임을 참조마다 한 열씩 기록",
+     "빈 프레임을 먼저 채우기",
+     "적중 시 LRU 최근성만 갱신"
+    ],
+    "trap": "초기 빈 프레임 적재도 부재 횟수에 포함.",
+    "stop_line": "짧은 참조열을 정확히 계산한 뒤 작업세트·스래싱 의미 연결.",
+    "pack_id": "os",
+    "evidence_ids": [
+     "R252"
+    ]
+   }
+  },
+  {
+   "id": "cpu-scheduling",
+   "unit": "11-1",
+   "tab_title": "CPU 순서와 시간 계산",
+   "title": "CPU 순서와 시간 계산",
+   "hook": "선점 여부·선택 기준을 구분하고 반환·대기·최초 응답을 계산한다.",
+   "goal": "선점 여부·선택 기준을 구분하고 반환·대기·최초 응답을 계산한다.",
+   "category": "운영체제·클라우드",
+   "concepts": [
+    {
+     "id": "C334",
+     "name": "디스패치",
+     "key": "준비에서 실행으로.",
+     "definition": "준비 상태의 프로세스에 CPU를 할당하여 실행 상태로 옮긴다.",
+     "difference": "입출력 완료로 대기에서 준비로 이동하는 것과 구분한다.",
+     "mnemonic": "준비에서 실행으로.",
+     "goal": "판별 기준: 준비에서 실행으로.",
+     "association": "준비 줄의 작업이 CPU 실행 자리로 이동한다."
+    },
+    {
+     "id": "C335",
+     "name": "라운드 로빈",
+     "key": "시간 조각을 돌아가며.",
+     "definition": "준비 큐의 프로세스에 시간 할당량을 순환 배분하는 선점형 CPU 스케줄링이다.",
+     "difference": "디스크 헤드 이동을 계산하는 알고리즘이 아니다.",
+     "mnemonic": "시간 조각을 돌아가며.",
+     "goal": "판별 기준: 시간 조각을 돌아가며.",
+     "association": "시간 조각이 끝나면 CPU 차례를 다음 작업에 넘긴다.",
+     "english": {
+      "full": "Round Robin (RR)",
+      "meaning": "시간 할당량을 순환해서 배분한다."
+     }
+    },
+    {
+     "id": "C336",
+     "name": "FCFS",
+     "key": "먼저 온 순서.",
+     "definition": "도착 순서로 실행하는 비선점형 CPU 스케줄링이다.",
+     "difference": "실행 시간이 가장 짧은 것을 고르는 SJF와 구분한다.",
+     "mnemonic": "먼저 온 순서.",
+     "goal": "판별 기준: 먼저 온 순서.",
+     "english": {
+      "full": "First Come, First Served",
+      "meaning": "먼저 도착한 순서로 서비스한다."
+     }
+    },
+    {
+     "id": "C337",
+     "name": "SJF",
+     "key": "짧은 작업 먼저, 선점 안 함.",
+     "definition": "실행 가능한 작업 중 CPU 서비스 시간이 짧은 것을 선택하는 비선점형 방식이다.",
+     "difference": "새 짧은 작업이 오면 즉시 선점하는 SRT와 구분한다.",
+     "mnemonic": "짧은 작업 먼저, 선점 안 함.",
+     "goal": "판별 기준: 짧은 작업 먼저, 선점 안 함.",
+     "english": {
+      "full": "Shortest Job First",
+      "meaning": "가장 짧은 작업부터 수행한다."
+     }
+    },
+    {
+     "id": "C338",
+     "name": "SRT",
+     "key": "남은 시간이 짧으면 바꾼다.",
+     "definition": "남은 CPU 시간이 가장 짧은 작업을 선택하는 선점형 방식이다.",
+     "difference": "처음 정한 작업이 끝날 때까지 유지하는 SJF와 구분한다.",
+     "mnemonic": "남은 시간이 짧으면 바꾼다.",
+     "goal": "판별 기준: 남은 시간이 짧으면 바꾼다.",
+     "english": {
+      "full": "Shortest Remaining Time",
+      "meaning": "남은 처리 시간이 가장 짧은 작업을 고른다."
+     },
+     "association": "새 일이 오면 전체 길이가 아니라 남은 작업량을 비교한다."
+    },
+    {
+     "id": "C339",
+     "name": "HRN",
+     "key": "기다릴수록 비율이 커진다.",
+     "definition": "대기시간과 서비스 시간을 이용한 응답률이 가장 큰 작업을 선택한다.",
+     "difference": "응답률이 가장 작은 작업을 선택하지 않는다.",
+     "mnemonic": "R = (W + S) / S",
+     "goal": "판별 기준: 기다릴수록 비율이 커진다.",
+     "english": {
+      "full": "Highest Response Ratio Next",
+      "meaning": "응답률이 가장 큰 작업을 다음으로 고른다. HRN이라는 교재 약칭을 사용한다."
+     },
+     "formula": {
+      "expression": "R = (W + S) / S",
+      "symbols": "R: 응답률 · W: 대기시간 · S: 서비스 시간",
+      "note": "R이 가장 큰 작업을 선택한다. S > 0."
+     }
+    }
+   ],
+   "memory_aids": [
+    {
+     "cue": "생준 실대완",
+     "scope": "프로세스 상태",
+     "meaning": "생성 · 준비 · 실행 · 대기 · 완료",
+     "association": "대기 줄에서 CPU를 받았다가 I/O 때문에 빠지고, 완료되면 다시 준비 줄로 돌아오는 구조를 그린다.",
+     "goal": "프로세스 상태의 항목과 구별 기준을 떠올린다.",
+     "kind": "두문자·의미 연결",
+     "note": "항상 다섯 상태를 한 번씩 순서대로 통과하지 않는다."
+    },
+    {
+     "cue": "디타 블웨",
+     "scope": "프로세스 상태 전이",
+     "meaning": "디스패치 · 타이머 만료 · 블록 · 웨이크업",
+     "association": "준비→실행, 실행→준비, 실행→대기, 대기→준비의 네 화살표를 먼저 그린다.",
+     "goal": "프로세스 상태 전이의 항목과 구별 기준을 떠올린다.",
+     "kind": "두문자·의미 연결",
+     "note": "목록의 보충 용어는 원자료 범위이며 별도 핵심 개념 카드를 늘리지 않는다."
+    },
+    {
+     "cue": "SMMR",
+     "scope": "원자료의 선점형 스케줄링 목록",
+     "meaning": "SRT · Multilevel Queue · Multilevel Feedback Queue · Round Robin",
+     "association": "남은 시간 비교, 큐 우선순위, 피드백으로 큐 이동, 시간 조각 순환을 각각 그린다.",
+     "goal": "원자료의 선점형 스케줄링 목록의 항목과 구별 기준을 떠올린다.",
+     "kind": "두문자·의미 연결",
+     "note": "다단계 큐의 선점 여부는 큐 사이·큐 내부 정책에 따라 정해진다."
+    },
+    {
+     "cue": "우기 HFS",
+     "scope": "원자료의 비선점형 목록",
+     "meaning": "우선순위 · 기한부 · HRN · FCFS · SJF",
+     "association": "중요도, 마감, 기다림 비율, 도착 순서, 짧은 작업을 선택 기준으로 붙인다.",
+     "goal": "원자료의 비선점형 목록의 항목과 구별 기준을 떠올린다.",
+     "kind": "두문자·의미 연결",
+     "note": "우선순위 방식은 선점형도 가능하다. 비선점 여부는 구체적인 정책 조건으로 판단한다."
+    },
+    {
+     "cue": "시간 계산 공식",
+     "scope": "스케줄링 시간 계산",
+     "meaning": "반환·대기·최초 응답 시간을 구별한다.",
+     "goal": "도착·실행·완료 시각으로 시간을 계산한다.",
+     "kind": "계산 공식",
+     "note": "I/O 대기와 문맥 전환은 문제의 조건을 따른다.",
+     "formula": {
+      "expression": "T = C − A\nW = T − B\nR = F − A",
+      "symbols": "T: 반환시간 · C: 완료시각 · A: 도착시각 · W: 대기시간 · B: CPU 실행시간 · R: 최초 응답시간 · F: 첫 실행시각",
+      "note": "W = T − B는 I/O 대기를 별도로 고려하지 않는 CPU 스케줄링 문제 기준이다."
+     }
+    }
+   ],
+   "example": "서버 내부 CPU 스케줄링의 학습용 모형이다. A·B·C가 모두 0에 도착하고 CPU 시간이 3·5·2이며 FCFS 순서가 A,B,C라고 하자. 실행은 0~3, 3~8, 8~10이다. 대기시간은 0·3·8이고 평균은 11/3이다. 네트워크·I/O·문맥 전환 비용은 제외한다.",
+   "example_label": "유리병 일기 대입·학습용 조건 (실제 구조와 구분)",
+   "diagram": {
+    "src": "detail-cpu.png",
+    "alt": "FCFS 간트 차트와 각 작업의 대기·반환시간 계산"
+   },
+   "compare": [
+    [
+     "FCFS",
+     "라운드 로빈",
+     "도착 순서대로 CPU 사용 ↔ 정해진 시간 할당량씩 번갈아 사용"
+    ]
+   ],
+   "recall": "선점 여부·선택 기준을 구분하고 반환·대기·최초 응답을 계산한다. 화면을 가리고 대표 장면에 연결해 설명해보자.",
+   "source_ids": [
+    "V22",
+    "corrections"
+   ],
+   "questions": [
+    {
+     "id": "PB11-cpu-scheduling-1",
+     "unit": "11-1",
+     "concept_ids": [
+      "C336"
+     ],
+     "type": "실전형 창작 · 스케줄링 계산",
+     "prompt": "다음 프로세스는 모두 시각 0에 도착했다. 비선점 FCFS로 A→B→C 순서대로 실행할 때 각 대기시간과 평균 대기시간을 쓰시오. I/O와 문맥 전환 비용은 없다.\n| 프로세스 | CPU 실행 시간 |\n|---|---|\n| A | 3 |\n| B | 5 |\n| C | 2 |",
+     "answer": "A=0, B=3, C=8; 평균 11/3(약 3.67)",
+     "accepted_answers": [
+      "A=0, B=3, C=8; 평균 11/3(약 3.67)"
+     ],
+     "rubric": [
+      "실행 시작 0·3·8로부터 대기 0·3·8 계산 (각 1/6).",
+      "평균 (0+3+8)/3=11/3 (1/2). 단위는 제시되지 않았으므로 임의 단위 강제하지 않음."
+     ],
+     "explanation": "A는 바로 시작하고 B는 A의 3만큼, C는 A+B의 8만큼 기다린다. 종료시간 평균과 혼동하지 않는다.",
+     "mnemonic": "먼저 온 순서.",
+     "importance": 2,
+     "difficulty": "기초~중",
+     "source_ids": [
+      "V22",
+      "corrections"
+     ],
+     "origin": "창작",
+     "reference": null,
+     "variant": null,
+     "hints": [
+      "묻는 대상과 판단 기준을 먼저 나눈다.",
+      "분류·방향·계산 조건을 확인한다."
+     ],
+     "verification": "문항 조건·모범답·항목별 채점 기준을 대조했다. 학습용 부분 점수이며 공식 채점 기준은 아니다.",
+     "created_at": "2026-10-22",
+     "updated_at": "2026-10-23"
+    },
+    {
+     "id": "PB11-cpu-scheduling-2",
+     "unit": "11-1",
+     "concept_ids": [
+      "C337",
+      "C338",
+      "C339"
+     ],
+     "type": "실전형 창작·적용",
+     "prompt": "SJF와 SRT의 선점 차이를 쓰고, 대기 6·서비스 3인 HRN 응답률을 구하시오.",
+     "answer": "SJF 비선점, SRT 선점; 응답률 3",
+     "accepted_answers": [
+      "SJF 비선점, SRT 선점; 응답률 3"
+     ],
+     "rubric": [
+      "SJF 비선점, SRT 선점; 응답률 3",
+      "핵심 용어와 이유를 의미로 판정한다. 표현 차이만으로 감점하지 않는다."
+     ],
+     "explanation": "HRN은 (6+3)/3이다. 비율이 큰 작업을 우선한다.",
+     "mnemonic": "짧은 작업 먼저, 선점 안 함. / 남은 시간이 짧으면 바꾼다. / 기다릴수록 비율이 커진다.",
+     "importance": 2,
+     "difficulty": "기초~중",
+     "source_ids": [
+      "V22",
+      "corrections"
+     ],
+     "origin": "창작",
+     "reference": null,
+     "variant": null,
+     "hints": [
+      "묻는 대상과 판단 기준을 먼저 나눈다.",
+      "분류·방향·계산 조건을 확인한다."
+     ],
+     "verification": "SJF/SRT 정의 대조 및 HRN (6+3)/3=3 산술 검산.",
+     "created_at": "2026-10-22"
+    }
+   ],
+   "exam_focus": {
+    "priority": "풀이 우선",
+    "must_know": "완료−도착=반환, 반환−CPU 실행=대기, 첫 실행−도착=응답.",
+    "steps": [
+     "도착 시각을 간트 차트에 먼저 표시",
+     "선점 여부·동률 규칙을 적용",
+     "프로세스별 완료시각으로 평균 계산"
+    ],
+    "trap": "SJF와 SRT, 대기와 응답을 섞지 않기.",
+    "stop_line": "FCFS/SJF/SRT/RR/HRN의 짧은 표 계산.",
+    "pack_id": "os",
+    "evidence_ids": [
+     "R252",
+     "R262"
+    ]
+   }
+  },
+  {
+   "id": "synchronization",
+   "unit": "11-1",
+   "tab_title": "서로 기다리는 자원",
+   "title": "서로 기다리는 자원",
+   "hook": "교착의 네 조건과 예방·회피·동기화 역할을 구별한다.",
+   "goal": "교착의 네 조건과 예방·회피·동기화 역할을 구별한다.",
+   "category": "운영체제·클라우드",
+   "concepts": [
+    {
+     "id": "C340",
+     "name": "교착상태",
+     "key": "서로 기다려 멈춤.",
+     "definition": "프로세스들이 서로 필요한 자원을 기다려 더 진행하지 못한다.",
+     "difference": "단지 오래 기다리는 기아와 구분한다.",
+     "mnemonic": "서로 기다려 멈춤.",
+     "goal": "판별 기준: 서로 기다려 멈춤.",
+     "association": "각 작업이 자원을 쥐고 상대 손의 자원을 기다리는 원이다."
+    },
+    {
+     "id": "C341",
+     "name": "교착상태 필요조건",
+     "key": "상점비순, 하나를 깨면 예방.",
+     "definition": "상호배제·점유대기·비선점·순환대기가 동시에 성립해야 한다.",
+     "difference": "어떤 한 조건만으로 반드시 교착이 발생하는 것은 아니다.",
+     "mnemonic": "상점비순, 하나를 깨면 예방.",
+     "goal": "판별 기준: 상점비순, 하나를 깨면 예방."
+    },
+    {
+     "id": "C342",
+     "name": "은행원 알고리즘",
+     "key": "빌려줘도 모두 끝낼 수 있나.",
+     "definition": "자원 할당 뒤 안전 상태를 유지하는지 확인하여 교착을 회피한다.",
+     "difference": "사후 탐지와 강제 복구만을 뜻하지 않는다.",
+     "mnemonic": "빌려줘도 모두 끝낼 수 있나.",
+     "goal": "판별 기준: 빌려줘도 모두 끝낼 수 있나.",
+     "association": "추가로 빌려줘도 모두 끝낼 순서가 남는지 계산한다."
+    },
+    {
+     "id": "C343",
+     "name": "세마포어",
+     "key": "자원 수만큼 입장권.",
+     "definition": "카운터와 원자적 연산을 이용하여 자원 접근과 동기화를 제어한다.",
+     "difference": "항상 자원 하나만 관리하는 것은 아니다.",
+     "mnemonic": "자원 수만큼 입장권.",
+     "goal": "판별 기준: 자원 수만큼 입장권.",
+     "association": "자원 개수만큼 입장권을 발급하고 반환한다."
+    }
+   ],
+   "memory_aids": [
+    {
+     "cue": "상점비순",
+     "scope": "교착의 필요조건",
+     "meaning": "상호배제 · 점유대기 · 비선점 · 순환대기",
+     "association": "각자 자원을 쥐고 뺏을 수 없어 원을 그리며 상대를 기다리는 그림이다.",
+     "goal": "교착의 필요조건의 항목과 구별 기준을 떠올린다.",
+     "kind": "두문자·의미 연결",
+     "note": "목록의 보충 용어는 원자료 범위이며 별도 핵심 개념 카드를 늘리지 않는다.",
+     "word_hook": {
+      "phrase": "상점 비상 순찰",
+      "mapping": "상=상호배제 · 점=점유대기 · 비=비선점 · 순=순환대기",
+      "note": "“상점에서 비상 순찰”이라는 장면으로 네 음절을 회상한다. 교착상태에는 네 조건이 함께 필요하다."
+     }
+    }
+   ],
+   "example": "두 작업이 각각 일기 잠금과 사용자 잠금을 하나씩 쥔 채 상대 잠금을 기다린다고 가정하자. 잠금 획득 순서를 통일하면 순환 대기를 막는 방향으로 설계할 수 있다. 은행원은 할당 후 모두 완료할 안전 순서가 있는지 따지고, 세마포어는 제한된 자원 접근을 조정한다.",
+   "example_label": "유리병 일기 대입·학습용 조건 (실제 구조와 구분)",
+   "diagram": {
+    "src": "detail-deadlock.png",
+    "alt": "두 저장 작업이 서로의 잠금을 기다리는 자원 할당 그래프 — 학습용 가정"
+   },
+   "compare": [
+    [
+     "교착상태",
+     "교착상태 필요조건",
+     "단지 오래 기다리는 기아와 구분한다. 어떤 한 조건만으로 반드시 교착이 발생하는 것은 아니다."
+    ]
+   ],
+   "recall": "교착의 네 조건과 예방·회피·동기화 역할을 구별한다. 화면을 가리고 대표 장면에 연결해 설명해보자.",
+   "source_ids": [
+    "V22",
+    "corrections"
+   ],
+   "questions": [
+    {
+     "id": "PB11-synchronization-1",
+     "unit": "11-1",
+     "concept_ids": [
+      "C341"
+     ],
+     "type": "실전형 창작·적용",
+     "prompt": "교착상태의 네 필요조건과 예방을 위해 해야 하는 일을 쓰시오.",
+     "answer": "상호배제·점유대기·비선점·순환대기; 하나 이상이 성립하지 않게 한다",
+     "accepted_answers": [
+      "상호배제·점유대기·비선점·순환대기; 하나 이상이 성립하지 않게 한다"
+     ],
+     "rubric": [
+      "상호배제·점유대기·비선점·순환대기; 하나 이상이 성립하지 않게 한다",
+      "핵심 용어와 이유를 의미로 판정한다. 표현 차이만으로 감점하지 않는다."
+     ],
+     "explanation": "네 조건 중 하나만으로 교착이 반드시 일어나는 것은 아니다.",
+     "mnemonic": "상점비순, 하나를 깨면 예방.",
+     "importance": 2,
+     "difficulty": "기초~중",
+     "source_ids": [
+      "V22",
+      "corrections"
+     ],
+     "origin": "창작",
+     "reference": null,
+     "variant": null,
+     "hints": [
+      "묻는 대상과 판단 기준을 먼저 나눈다.",
+      "분류·방향·계산 조건을 확인한다."
+     ],
+     "verification": "기존 개념 정의·교정 메모와 문항 조건을 대조하고 답과 해설의 일치 여부를 검토했다. 공식 기출 인증이 아닌 창작 문항 검토다.",
+     "created_at": "2026-10-22"
+    },
+    {
+     "id": "PB11-synchronization-2",
+     "unit": "11-1",
+     "concept_ids": [
+      "C342",
+      "C343"
+     ],
+     "type": "실전형 창작·적용",
+     "prompt": "할당 후 안전 순서를 확인하는 회피 알고리즘과 카운터로 자원 접근을 조정하는 동기화 도구는?",
+     "answer": "은행원 알고리즘, 세마포어",
+     "accepted_answers": [
+      "은행원 알고리즘, 세마포어"
+     ],
+     "rubric": [
+      "은행원 알고리즘, 세마포어",
+      "핵심 용어와 이유를 의미로 판정한다. 표현 차이만으로 감점하지 않는다."
+     ],
+     "explanation": "자원 수와 접근 순서를 다루는 목적을 구분한다.",
+     "mnemonic": "빌려줘도 모두 끝낼 수 있나. / 자원 수만큼 입장권.",
+     "importance": 2,
+     "difficulty": "기초~중",
+     "source_ids": [
+      "V22",
+      "corrections"
+     ],
+     "origin": "창작",
+     "reference": null,
+     "variant": null,
+     "hints": [
+      "묻는 대상과 판단 기준을 먼저 나눈다.",
+      "분류·방향·계산 조건을 확인한다."
+     ],
+     "verification": "기존 개념 정의·교정 메모와 문항 조건을 대조하고 답과 해설의 일치 여부를 검토했다. 공식 기출 인증이 아닌 창작 문항 검토다.",
+     "created_at": "2026-10-22"
+    }
+   ],
+   "exam_focus": {
+    "priority": "핵심 구별",
+    "must_know": "교착의 네 조건과 예방·회피·동기화 역할을 구별한다.",
+    "steps": [
+     "교착의 네 조건과 예방·회피·동기화 역할을 구별한다. 화면을 가리고 대표 장면에 연결해 설명해보자."
+    ],
+    "trap": "단지 오래 기다리는 기아와 구분한다. 어떤 한 조건만으로 반드시 교착이 발생하는 것은 아니다.",
+    "stop_line": "구형 장비 제품명이나 포트 번호 전체를 추가하지 않는다.",
+    "pack_id": "network",
+    "evidence_ids": []
+   }
+  },
+  {
+   "id": "cloud",
+   "unit": "11-1",
+   "tab_title": "어디까지 서비스로 받나",
+   "title": "어디까지 서비스로 받나",
+   "hook": "인프라·실행 플랫폼·완성 소프트웨어의 제공 범위를 구별한다.",
+   "goal": "인프라·실행 플랫폼·완성 소프트웨어의 제공 범위를 구별한다.",
+   "category": "운영체제·클라우드",
+   "concepts": [
+    {
+     "id": "C344",
+     "name": "IaaS",
+     "key": "Infrastructure 빌리기.",
+     "definition": "가상 서버·저장소·네트워크 등의 기반 자원을 서비스로 제공한다.",
+     "difference": "애플리케이션 자체 제공은 SaaS다.",
+     "mnemonic": "Infrastructure 빌리기.",
+     "goal": "판별 기준: Infrastructure 빌리기.",
+     "english": {
+      "full": "Infrastructure as a Service",
+      "meaning": "기반 자원을 서비스로 제공한다."
+     }
+    },
+    {
+     "id": "C345",
+     "name": "PaaS",
+     "key": "Platform에서 개발.",
+     "definition": "애플리케이션 개발·실행에 필요한 플랫폼을 제공한다.",
+     "difference": "물리 서버만 임대하는 것보다 범위가 넓다.",
+     "mnemonic": "Platform에서 개발.",
+     "goal": "판별 기준: Platform에서 개발.",
+     "english": {
+      "full": "Platform as a Service",
+      "meaning": "개발·실행 플랫폼을 서비스로 제공한다."
+     }
+    },
+    {
+     "id": "C346",
+     "name": "SaaS",
+     "key": "Software를 사용.",
+     "definition": "완성된 소프트웨어 기능을 서비스로 제공한다.",
+     "difference": "사용자가 운영체제까지 직접 관리하는 IaaS와 구분한다.",
+     "mnemonic": "Software를 사용.",
+     "goal": "판별 기준: Software를 사용.",
+     "english": {
+      "full": "Software as a Service",
+      "meaning": "완성 소프트웨어를 서비스로 제공한다."
+     }
+    }
+   ],
+   "memory_aids": [
+    {
+     "cue": "사클하",
+     "scope": "클라우드 배치 구분",
+     "meaning": "사설 · 공용 · 하이브리드",
+     "association": "우리 조직 전용, 여러 고객이 쓰는 제공 환경, 두 환경의 연결을 구분한다.",
+     "goal": "클라우드 배치 구분의 항목과 구별 기준을 떠올린다.",
+     "kind": "두문자·의미 연결",
+     "note": "서비스 제공 범위인 IaaS·PaaS·SaaS와 다른 분류 축이다."
+    }
+   ],
+   "example": "유리병 일기의 서버 운영을 이해할 때 가상 서버를 받아 OS부터 관리하는 범위와 실행 플랫폼에 앱만 올리는 범위를 구분한다. 완성된 도구를 기능으로 사용하는 것은 SaaS 관점이다. 제품마다 관리 책임은 계약에 따라 달라진다.",
+   "example_label": "유리병 일기 대입·학습용 조건 (실제 구조와 구분)",
+   "diagram": {
+    "src": "u11-cloud.png",
+    "alt": "어디까지 서비스로 받나 — IaaS 인프라 제공 / PaaS 개발·실행 플랫폼 / SaaS 완성 기능 사용"
+   },
+   "compare": [
+    [
+     "IaaS",
+     "PaaS",
+     "가상 서버·네트워크 등 기반 자원 제공 ↔ 앱 개발·실행을 위한 플랫폼 제공. 완성된 앱 제공은 SaaS다."
+    ]
+   ],
+   "recall": "인프라·실행 플랫폼·완성 소프트웨어의 제공 범위를 구별한다. 화면을 가리고 대표 장면에 연결해 설명해보자.",
+   "source_ids": [
+    "V22",
+    "corrections"
+   ],
+   "questions": [
+    {
+     "id": "PB11-cloud-1",
+     "unit": "11-1",
+     "concept_ids": [
+      "C344",
+      "C345",
+      "C346"
+     ],
+     "type": "실전형 창작·적용",
+     "prompt": "가상 서버·실행 플랫폼·완성 소프트웨어를 제공하는 클라우드 유형은?",
+     "answer": "IaaS, PaaS, SaaS",
+     "accepted_answers": [
+      "IaaS, PaaS, SaaS"
+     ],
+     "rubric": [
+      "IaaS, PaaS, SaaS",
+      "핵심 용어와 이유를 의미로 판정한다. 표현 차이만으로 감점하지 않는다."
+     ],
+     "explanation": "Infrastructure, Platform, Software의 제공 범위를 본다.",
+     "mnemonic": "Infrastructure 빌리기. / Platform에서 개발. / Software를 사용.",
+     "importance": 2,
+     "difficulty": "기초~중",
+     "source_ids": [
+      "V22",
+      "corrections"
+     ],
+     "origin": "창작",
+     "reference": null,
+     "variant": null,
+     "hints": [
+      "묻는 대상과 판단 기준을 먼저 나눈다.",
+      "분류·방향·계산 조건을 확인한다."
+     ],
+     "verification": "기존 개념 정의·교정 메모와 문항 조건을 대조하고 답과 해설의 일치 여부를 검토했다. 공식 기출 인증이 아닌 창작 문항 검토다.",
+     "created_at": "2026-10-22"
+    },
+    {
+     "id": "PB11-cloud-2",
+     "unit": "11-1",
+     "concept_ids": [
+      "C344",
+      "C345"
+     ],
+     "type": "실전형 창작·적용",
+     "prompt": "OS 운영까지 직접 맡는 가상 서버 이용과 런타임이 준비된 플랫폼에 앱 배포를 비교할 때 어느 유형인가?",
+     "answer": "IaaS, PaaS",
+     "accepted_answers": [
+      "IaaS, PaaS"
+     ],
+     "rubric": [
+      "IaaS, PaaS",
+      "핵심 용어와 이유를 의미로 판정한다. 표현 차이만으로 감점하지 않는다."
+     ],
+     "explanation": "관리 책임의 경계를 구분한다.",
+     "mnemonic": "Infrastructure 빌리기. / Platform에서 개발.",
+     "importance": 2,
+     "difficulty": "기초~중",
+     "source_ids": [
+      "V22",
+      "corrections"
+     ],
+     "origin": "창작",
+     "reference": null,
+     "variant": null,
+     "hints": [
+      "묻는 대상과 판단 기준을 먼저 나눈다.",
+      "분류·방향·계산 조건을 확인한다."
+     ],
+     "verification": "기존 개념 정의·교정 메모와 문항 조건을 대조하고 답과 해설의 일치 여부를 검토했다. 공식 기출 인증이 아닌 창작 문항 검토다.",
+     "created_at": "2026-10-22"
+    }
+   ],
+   "exam_focus": {
+    "priority": "핵심 구별",
+    "must_know": "인프라·실행 플랫폼·완성 소프트웨어의 제공 범위를 구별한다.",
+    "steps": [
+     "인프라·실행 플랫폼·완성 소프트웨어의 제공 범위를 구별한다. 화면을 가리고 대표 장면에 연결해 설명해보자."
+    ],
+    "trap": "가상 서버·네트워크 등 기반 자원 제공 ↔ 앱 개발·실행을 위한 플랫폼 제공. 완성된 앱 제공은 SaaS다.",
+    "stop_line": "구형 장비 제품명이나 포트 번호 전체를 추가하지 않는다.",
+    "pack_id": "network",
+    "evidence_ids": []
+   }
+  },
+  {
+   "id": "layers",
+   "unit": "11-2",
+   "tab_title": "패킷이 지나는 계층",
+   "title": "패킷이 지나는 계층",
+   "hook": "주소·PDU·장비를 올바른 계층과 연결한다.",
+   "goal": "주소·PDU·장비를 올바른 계층과 연결한다.",
+   "category": "네트워크",
+   "concepts": [
+    {
+     "id": "C347",
+     "name": "OSI 7계층",
+     "key": "물데네전세표응, 아래부터.",
+     "definition": "물리·데이터링크·네트워크·전송·세션·표현·응용 순서로 통신 기능을 구분한다.",
+     "difference": "응용 계층에 리피터를 대응시키는 것은 잘못이다.",
+     "mnemonic": "물데네전세표응, 아래부터.",
+     "goal": "판별 기준: 물데네전세표응, 아래부터.",
+     "english": {
+      "full": "Open Systems Interconnection",
+      "meaning": "개방형 시스템 간 상호 연결을 기능 계층으로 나눈 참조 모델이다."
+     }
+    },
+    {
+     "id": "C348",
+     "name": "데이터 링크 계층",
+     "key": "링크 안에서 프레임.",
+     "definition": "같은 링크에서 프레임 전송과 MAC 기반 전달 등을 담당한다.",
+     "difference": "IP 경로 결정 중심인 네트워크 계층과 구분한다.",
+     "mnemonic": "링크 안에서 프레임.",
+     "goal": "판별 기준: 링크 안에서 프레임."
+    },
+    {
+     "id": "C349",
+     "name": "네트워크 계층",
+     "key": "패킷의 경로.",
+     "definition": "IP 주소를 기반으로 다른 네트워크까지의 경로와 패킷 전달을 담당한다.",
+     "difference": "MAC 기반 링크 내 전달과 구분한다.",
+     "mnemonic": "패킷의 경로.",
+     "goal": "판별 기준: 패킷의 경로."
+    },
+    {
+     "id": "C350",
+     "name": "전송 계층",
+     "key": "응용 끝점 간 전송.",
+     "definition": "종단 응용 간 통신을 제공하며 TCP·UDP 등이 해당한다.",
+     "difference": "허브·리피터의 비트 재생과 구분한다.",
+     "mnemonic": "응용 끝점 간 전송.",
+     "goal": "판별 기준: 응용 끝점 간 전송."
+    },
+    {
+     "id": "C351",
+     "name": "표현 계층",
+     "key": "표현 형식을 맞춘다.",
+     "definition": "표현 형식 변환·압축·암호화 등의 기능을 모델링한다.",
+     "difference": "라우팅을 담당하는 계층이 아니다.",
+     "mnemonic": "표현 형식을 맞춘다.",
+     "goal": "판별 기준: 표현 형식을 맞춘다."
+    },
+    {
+     "id": "C352",
+     "name": "리피터",
+     "key": "약해진 신호 재생.",
+     "definition": "물리 계층에서 신호를 재생하여 전달 거리를 확장한다.",
+     "difference": "목적지 IP로 경로를 고르는 라우터가 아니다.",
+     "mnemonic": "약해진 신호 재생.",
+     "goal": "판별 기준: 약해진 신호 재생."
+    },
+    {
+     "id": "C353",
+     "name": "L2 스위치",
+     "key": "MAC으로 포트 선택.",
+     "definition": "MAC 주소를 학습하여 프레임을 적절한 포트로 전달한다.",
+     "difference": "일반 L2 스위치는 IP 라우팅을 기준으로 하지 않는다.",
+     "mnemonic": "MAC으로 포트 선택.",
+     "goal": "판별 기준: MAC으로 포트 선택."
+    },
+    {
+     "id": "C354",
+     "name": "라우터",
+     "key": "IP 길 안내.",
+     "definition": "서로 다른 네트워크 사이에서 IP 패킷의 경로를 선택한다.",
+     "difference": "모든 패킷을 모든 포트에 무조건 전달하는 허브와 구분한다.",
+     "mnemonic": "IP 길 안내.",
+     "goal": "판별 기준: IP 길 안내."
+    },
+    {
+     "id": "C355",
+     "name": "프로토콜 3요소",
+     "key": "무슨 형식, 무슨 뜻, 언제.",
+     "definition": "구문·의미·타이밍으로 데이터 형식과 해석·전송 시점을 정한다.",
+     "difference": "주소·속도·용량을 3요소로 혼동하지 않는다.",
+     "mnemonic": "무슨 형식, 무슨 뜻, 언제.",
+     "goal": "판별 기준: 무슨 형식, 무슨 뜻, 언제."
+    }
+   ],
+   "memory_aids": [
+    {
+     "cue": "아파서 티내다 피나다",
+     "scope": "OSI 위→아래",
+     "meaning": "Application · Presentation · Session · Transport · Network · Data Link · Physical",
+     "association": "A-P-S-T-N-D-P를 위에서 아래로 쌓는다. 반대 방향은 물데네전세표응이다.",
+     "goal": "OSI 위→아래의 항목과 구별 기준을 떠올린다.",
+     "kind": "두문자·의미 연결",
+     "note": "원문 발음 연상어다. 계층 번호는 물리=1, 응용=7로 붙인다."
+    },
+    {
+     "cue": "구의타",
+     "scope": "프로토콜의 세 요소",
+     "meaning": "구문 · 의미 · 타이밍",
+     "association": "문장의 문법, 그 문장이 뜻하는 것, 언제 말할 차례인지를 통신 약속에 대응한다.",
+     "goal": "프로토콜의 세 요소의 항목과 구별 기준을 떠올린다.",
+     "kind": "두문자·의미 연결",
+     "note": "목록의 보충 용어는 원자료 범위이며 별도 핵심 개념 카드를 늘리지 않는다."
+    }
+   ],
+   "example": "앱의 일기 요청을 계층으로 살펴보자. 응용 메시지는 전송 계층을 거치고, 네트워크는 IP 경로를, 데이터 링크는 같은 링크의 MAC 전달을 담당한다. 라우터를 일기 내용을 해석하는 장치로 보거나 리피터를 응용 계층에 두지 않는다.",
+   "example_label": "유리병 일기 대입·학습용 조건 (실제 구조와 구분)",
+   "diagram": {
+    "src": "u11-layers.png",
+    "alt": "패킷이 지나는 계층 — 응용 메시지 / 전송 TCP / UDP / 네트워크 IP / 라우터 / 데이터 링크 프레임 / MAC / 물리 비트 / 신호"
+   },
+   "compare": [
+    [
+     "데이터 링크 계층",
+     "네트워크 계층",
+     "인접 링크의 프레임 전달 ↔ IP 주소와 경로를 이용한 패킷 전달"
+    ]
+   ],
+   "recall": "주소·PDU·장비를 올바른 계층과 연결한다. 화면을 가리고 대표 장면에 연결해 설명해보자.",
+   "source_ids": [
+    "V23",
+    "corrections"
+   ],
+   "questions": [
+    {
+     "id": "PB11-layers-1",
+     "unit": "11-2",
+     "concept_ids": [
+      "C348",
+      "C349",
+      "C352",
+      "C353",
+      "C354"
+     ],
+     "type": "실전형 창작·적용",
+     "prompt": "리피터·L2스위치·라우터의 대표 계층은? MAC 기반 전달과 IP 경로는 각각 어느 계층인가?",
+     "answer": "1·2·3계층; 데이터 링크·네트워크",
+     "accepted_answers": [
+      "1·2·3계층; 데이터 링크·네트워크"
+     ],
+     "rubric": [
+      "1·2·3계층; 데이터 링크·네트워크",
+      "핵심 용어와 이유를 의미로 판정한다. 표현 차이만으로 감점하지 않는다."
+     ],
+     "explanation": "장비와 주소의 기준을 일치시킨다.",
+     "mnemonic": "링크 안에서 프레임. / 패킷의 경로. / 약해진 신호 재생. / MAC으로 포트 선택. / IP 길 안내.",
+     "importance": 2,
+     "difficulty": "기초~중",
+     "source_ids": [
+      "V23",
+      "corrections"
+     ],
+     "origin": "창작",
+     "reference": null,
+     "variant": null,
+     "hints": [
+      "묻는 대상과 판단 기준을 먼저 나눈다.",
+      "분류·방향·계산 조건을 확인한다."
+     ],
+     "verification": "기존 개념 정의·교정 메모와 문항 조건을 대조하고 답과 해설의 일치 여부를 검토했다. 공식 기출 인증이 아닌 창작 문항 검토다.",
+     "created_at": "2026-10-22"
+    },
+    {
+     "id": "PB11-layers-2",
+     "unit": "11-2",
+     "concept_ids": [
+      "C355"
+     ],
+     "type": "실전형 창작·적용",
+     "prompt": "일기 데이터 교환에서 필드 형식·값의 해석·전송 시점을 합의했다. 프로토콜 세 요소로 쓰시오.",
+     "answer": "구문·의미·타이밍",
+     "accepted_answers": [
+      "구문·의미·타이밍"
+     ],
+     "rubric": [
+      "구문·의미·타이밍",
+      "핵심 용어와 이유를 의미로 판정한다. 표현 차이만으로 감점하지 않는다."
+     ],
+     "explanation": "형식·뜻·언제라는 세 질문에 대응한다.",
+     "mnemonic": "무슨 형식, 무슨 뜻, 언제.",
+     "importance": 2,
+     "difficulty": "기초~중",
+     "source_ids": [
+      "V23",
+      "corrections"
+     ],
+     "origin": "창작",
+     "reference": null,
+     "variant": null,
+     "hints": [
+      "묻는 대상과 판단 기준을 먼저 나눈다.",
+      "분류·방향·계산 조건을 확인한다."
+     ],
+     "verification": "기존 개념 정의·교정 메모와 문항 조건을 대조하고 답과 해설의 일치 여부를 검토했다. 공식 기출 인증이 아닌 창작 문항 검토다.",
+     "created_at": "2026-10-22"
+    }
+   ],
+   "exam_focus": {
+    "priority": "핵심 구별",
+    "must_know": "주소·PDU·장비를 올바른 계층과 연결한다.",
+    "steps": [
+     "주소·PDU·장비를 올바른 계층과 연결한다. 화면을 가리고 대표 장면에 연결해 설명해보자."
+    ],
+    "trap": "인접 링크의 프레임 전달 ↔ IP 주소와 경로를 이용한 패킷 전달",
+    "stop_line": "구형 장비 제품명이나 포트 번호 전체를 추가하지 않는다.",
+    "pack_id": "network",
+    "evidence_ids": []
+   }
+  },
+  {
+   "id": "addresses",
+   "unit": "11-2",
+   "tab_title": "주소·진단·서브넷",
+   "title": "주소·진단·서브넷",
+   "hook": "IP와 MAC의 조회 방향, 주소 비트수, 호스트 범위를 구별한다.",
+   "goal": "IP와 MAC의 조회 방향, 주소 비트수, 호스트 범위를 구별한다.",
+   "category": "네트워크",
+   "concepts": [
+    {
+     "id": "C356",
+     "name": "ARP",
+     "key": "IP를 알면 MAC 질문.",
+     "definition": "IPv4 환경에서 IP 주소에 대응하는 링크 계층 주소를 알아낸다.",
+     "difference": "MAC으로 IP를 찾는 역사적 RARP와 반대다.",
+     "mnemonic": "IP를 알면 MAC 질문.",
+     "goal": "판별 기준: IP를 알면 MAC 질문.",
+     "association": "다음 홉 IP를 알고 그 링크 주소를 묻는 요청이다.",
+     "english": {
+      "full": "Address Resolution Protocol",
+      "meaning": "IP 주소에 대응하는 링크 계층 주소를 알아낸다."
+     }
+    },
+    {
+     "id": "C357",
+     "name": "RARP",
+     "key": "MAC에서 IP로.",
+     "definition": "자신의 MAC 주소를 이용하여 IP 주소를 얻는 역사적 프로토콜이다.",
+     "difference": "현재 주소 설정의 일반 수단인 DHCP와 시대·방식을 구분한다.",
+     "mnemonic": "MAC에서 IP로.",
+     "goal": "판별 기준: MAC에서 IP로.",
+     "english": {
+      "full": "Reverse Address Resolution Protocol",
+      "meaning": "역방향 주소 해석의 역사적 프로토콜이다."
+     }
+    },
+    {
+     "id": "C358",
+     "name": "ICMP",
+     "key": "IP 오류·진단 소식.",
+     "definition": "IP 처리 오류와 진단 정보를 전달한다.",
+     "difference": "사용자 파일 전송을 위한 FTP와 목적이 다르다.",
+     "mnemonic": "IP 오류·진단 소식.",
+     "goal": "판별 기준: IP 오류·진단 소식.",
+     "english": {
+      "full": "Internet Control Message Protocol",
+      "meaning": "IP 오류·진단 제어 메시지를 전달한다."
+     }
+    },
+    {
+     "id": "C359",
+     "name": "IGMP",
+     "key": "그룹 가입 관리.",
+     "definition": "IPv4 호스트와 인접 라우터가 멀티캐스트 그룹 멤버십을 관리한다.",
+     "difference": "유니캐스트 경로 전체를 계산하는 라우팅 프로토콜은 아니다.",
+     "mnemonic": "그룹 가입 관리.",
+     "goal": "판별 기준: 그룹 가입 관리.",
+     "english": {
+      "full": "Internet Group Management Protocol",
+      "meaning": "IPv4 멀티캐스트 그룹 가입을 관리한다."
+     }
+    },
+    {
+     "id": "C360",
+     "name": "IPv4",
+     "key": "4는 주소 32비트.",
+     "definition": "32비트 주소를 사용하는 IP 버전이다.",
+     "difference": "128비트 주소는 IPv6다.",
+     "mnemonic": "4는 주소 32비트.",
+     "goal": "판별 기준: 4는 주소 32비트.",
+     "association": "8비트짜리 주소 칸 네 개로 32비트를 만든다.",
+     "english": {
+      "full": "Internet Protocol version 4",
+      "meaning": "32비트 주소 체계다."
+     }
+    },
+    {
+     "id": "C361",
+     "name": "IPv6",
+     "key": "6는 주소 128비트.",
+     "definition": "128비트 주소를 사용하고 브로드캐스트 대신 멀티캐스트 등을 활용한다.",
+     "difference": "IPv4의 브로드캐스트를 그대로 지원한다고 외우지 않는다.",
+     "mnemonic": "6는 주소 128비트.",
+     "goal": "판별 기준: 6는 주소 128비트.",
+     "association": "16비트짜리 주소 묶음 여덟 개로 128비트를 만든다.",
+     "english": {
+      "full": "Internet Protocol version 6",
+      "meaning": "128비트 주소 체계다."
+     }
+    },
+    {
+     "id": "C362",
+     "name": "서브넷 마스크",
+     "key": "주소를 네트워크와 호스트로 자르기.",
+     "definition": "IP 주소에서 네트워크 부분과 호스트 부분을 구분하는 비트 마스크다.",
+     "difference": "호스트의 MAC 주소를 표시하는 값이 아니다.",
+     "mnemonic": "h = 32 − p\nA = 2^h\nH = 2^h − 2",
+     "goal": "판별 기준: 주소를 네트워크와 호스트로 자르기.",
+     "formula": {
+      "expression": "h = 32 − p\nA = 2^h\nH = 2^h − 2",
+      "symbols": "p: IPv4 프리픽스 길이 · h: 호스트 비트 수 · A: 전체 주소 수 · H: 사용 가능 호스트 수",
+      "note": "H는 네트워크·브로드캐스트 주소를 제외하는 일반 서브넷 기준. /31·/32는 별도다."
+     }
+    }
+   ],
+   "memory_aids": [],
+   "example": "일기 서버로 가는 IPv4 패킷도 같은 링크의 다음 홉으로 전달할 때 링크 주소가 필요하다. IP에 해당하는 MAC을 알아내는 것은 ARP다. /26 서브넷은 호스트 부분 6비트를 남기므로 주소 64개이며 일반적인 IPv4 서브넷에서는 네트워크·브로드캐스트를 빼고 62개를 사용한다.",
+   "example_label": "유리병 일기 대입·학습용 조건 (실제 구조와 구분)",
+   "diagram": {
+    "src": "detail-subnet.png",
+    "alt": "IPv4 /26의 비트 구분과 네트워크·브로드캐스트·호스트 계산"
+   },
+   "compare": [
+    [
+     "ARP",
+     "RARP",
+     "MAC으로 IP를 찾는 역사적 RARP와 반대다. 현재 주소 설정의 일반 수단인 DHCP와 시대·방식을 구분한다."
+    ]
+   ],
+   "recall": "IP와 MAC의 조회 방향, 주소 비트수, 호스트 범위를 구별한다. 화면을 가리고 대표 장면에 연결해 설명해보자.",
+   "source_ids": [
+    "V23",
+    "corrections"
+   ],
+   "questions": [
+    {
+     "id": "PB11-addresses-1",
+     "unit": "11-2",
+     "concept_ids": [
+      "C356",
+      "C357",
+      "C358",
+      "C359"
+     ],
+     "type": "실전형 창작·적용",
+     "prompt": "IP→MAC 조회, 역사적 MAC→IP 조회, IP 오류·진단, IPv4 멀티캐스트 가입 관리를 순서대로 쓰시오.",
+     "answer": "ARP, RARP, ICMP, IGMP",
+     "accepted_answers": [
+      "ARP, RARP, ICMP, IGMP"
+     ],
+     "rubric": [
+      "ARP, RARP, ICMP, IGMP",
+      "핵심 용어와 이유를 의미로 판정한다. 표현 차이만으로 감점하지 않는다."
+     ],
+     "explanation": "주소 해석·진단·그룹 관리의 목적이 다르다.",
+     "mnemonic": "IP를 알면 MAC 질문. / MAC에서 IP로. / IP 오류·진단 소식. / 그룹 가입 관리.",
+     "importance": 2,
+     "difficulty": "기초~중",
+     "source_ids": [
+      "V23",
+      "corrections"
+     ],
+     "origin": "창작",
+     "reference": null,
+     "variant": null,
+     "hints": [
+      "묻는 대상과 판단 기준을 먼저 나눈다.",
+      "분류·방향·계산 조건을 확인한다."
+     ],
+     "verification": "기존 개념 정의·교정 메모와 문항 조건을 대조하고 답과 해설의 일치 여부를 검토했다. 공식 기출 인증이 아닌 창작 문항 검토다.",
+     "created_at": "2026-10-22"
+    },
+    {
+     "id": "PB11-addresses-2",
+     "unit": "11-2",
+     "concept_ids": [
+      "C362"
+     ],
+     "type": "실전형 창작 · 주소 계산",
+     "prompt": "IPv4 네트워크 192.0.2.0/26에 대해 (가) 서브넷 마스크, (나) 브로드캐스트 주소, (다) 일반적으로 사용 가능한 호스트 주소 수를 쓰시오.",
+     "answer": "(가) 255.255.255.192, (나) 192.0.2.63, (다) 62",
+     "accepted_answers": [
+      "(가) 255.255.255.192, (나) 192.0.2.63, (다) 62"
+     ],
+     "rubric": [
+      "/26 마스크 255.255.255.192 (1/3).",
+      "끝 주소 192.0.2.63 (1/3).",
+      "6 호스트 비트의 64개에서 두 예약 주소를 뺀 62개 (1/3)."
+     ],
+     "explanation": "앞 26비트는 네트워크, 뒤 6비트는 호스트다. 마지막 옥텟의 블록 크기는 64다.",
+     "mnemonic": "주소를 네트워크와 호스트로 자르기.",
+     "importance": 2,
+     "difficulty": "기초~중",
+     "source_ids": [
+      "V23",
+      "corrections"
+     ],
+     "origin": "창작",
+     "reference": null,
+     "variant": null,
+     "hints": [
+      "묻는 대상과 판단 기준을 먼저 나눈다.",
+      "분류·방향·계산 조건을 확인한다."
+     ],
+     "verification": "문항 조건·모범답·항목별 채점 기준을 대조했다. 학습용 부분 점수이며 공식 채점 기준은 아니다.",
+     "created_at": "2026-10-22",
+     "updated_at": "2026-10-23"
+    }
+   ],
+   "exam_focus": {
+    "priority": "풀이 우선",
+    "must_know": "프리픽스는 네트워크 비트, 호스트 비트=32−p, 블록 크기=2^(32−p).",
+    "steps": [
+     "마스크의 경계 옥텟과 블록 크기 계산",
+     "IP가 속한 블록의 시작·끝 산출",
+     "일반 서브넷은 양끝 제외하여 호스트 범위 계산"
+    ],
+    "trap": "/23처럼 세 번째 옥텟 경계도 연습. /31·/32에 무조건 −2를 적용하지 않기.",
+    "stop_line": "주소 계산·ARP/ICMP 역할. 프리픽스만 새 카드로 늘리지 않음.",
+    "pack_id": "network",
+    "evidence_ids": [
+     "R261",
+     "R262"
+    ]
+   }
+  },
+  {
+   "id": "routing",
+   "unit": "11-2",
+   "tab_title": "누구에게 어느 경로로",
+   "title": "누구에게 어느 경로로",
+   "hook": "수신 대상 수와 경로 선택 알고리즘을 구별한다.",
+   "goal": "수신 대상 수와 경로 선택 알고리즘을 구별한다.",
+   "category": "네트워크",
+   "concepts": [
+    {
+     "id": "C363",
+     "name": "유니캐스트",
+     "key": "일대일.",
+     "definition": "하나의 송신자가 특정 하나의 수신자로 전송한다.",
+     "difference": "특정 그룹 전체에 보내는 멀티캐스트와 구분한다.",
+     "mnemonic": "일대일.",
+     "goal": "판별 기준: 일대일."
+    },
+    {
+     "id": "C364",
+     "name": "멀티캐스트",
+     "key": "그룹에게.",
+     "definition": "특정 수신자 그룹에 데이터를 전송한다.",
+     "difference": "서브넷 모두에게 보내는 브로드캐스트와 구분한다.",
+     "mnemonic": "그룹에게.",
+     "goal": "판별 기준: 그룹에게."
+    },
+    {
+     "id": "C365",
+     "name": "브로드캐스트",
+     "key": "영역 모두에게.",
+     "definition": "같은 브로드캐스트 영역의 모든 대상에게 전송한다.",
+     "difference": "IPv6가 동일 방식의 브로드캐스트를 사용한다고 보지 않는다.",
+     "mnemonic": "영역 모두에게.",
+     "goal": "판별 기준: 영역 모두에게."
+    },
+    {
+     "id": "C366",
+     "name": "애니캐스트",
+     "key": "여럿 중 가까운 하나.",
+     "definition": "동일 주소를 가진 여러 대상 중 라우팅상 선택된 하나에게 전송한다.",
+     "difference": "모든 대상에게 동시에 보내는 방식이 아니다.",
+     "mnemonic": "여럿 중 가까운 하나.",
+     "goal": "판별 기준: 여럿 중 가까운 하나.",
+     "association": "여러 후보 중 라우팅이 선택한 한곳으로만 선을 잇는다."
+    },
+    {
+     "id": "C367",
+     "name": "RIP",
+     "key": "거리 벡터, 15까지만.",
+     "definition": "홉 수를 기준으로 하는 거리 벡터 내부 라우팅 프로토콜이다.",
+     "difference": "최대 유효 홉 수는 15이고 16은 도달 불가다.",
+     "mnemonic": "거리 벡터, 15까지만.",
+     "goal": "판별 기준: 거리 벡터, 15까지만.",
+     "english": {
+      "full": "Routing Information Protocol",
+      "meaning": "거리 벡터 기반 내부 라우팅 프로토콜이다."
+     }
+    },
+    {
+     "id": "C368",
+     "name": "OSPF",
+     "key": "링크 상태로 최단 경로.",
+     "definition": "링크 상태를 공유하고 최단 경로를 계산하는 내부 라우팅 프로토콜이다.",
+     "difference": "AS 사이 경로 벡터인 BGP와 구분한다.",
+     "mnemonic": "링크 상태로 최단 경로.",
+     "goal": "판별 기준: 링크 상태로 최단 경로.",
+     "english": {
+      "full": "Open Shortest Path First",
+      "meaning": "링크 상태를 토대로 최단 경로를 계산한다."
+     }
+    },
+    {
+     "id": "C369",
+     "name": "BGP",
+     "key": "AS 사이 경로 정보.",
+     "definition": "자율 시스템 사이에서 경로 벡터와 정책으로 경로를 교환한다.",
+     "difference": "RIP처럼 홉 수만 비교하는 방식이 아니다.",
+     "mnemonic": "AS 사이 경로 정보.",
+     "goal": "판별 기준: AS 사이 경로 정보.",
+     "english": {
+      "full": "Border Gateway Protocol",
+      "meaning": "자율 시스템 경계 사이 경로·정책을 교환한다."
+     }
+    }
+   ],
+   "memory_aids": [
+    {
+     "cue": "유멀브 / 유멀애",
+     "scope": "IP 전달 대상",
+     "meaning": "유니캐스트·멀티캐스트·브로드캐스트 / 유니캐스트·멀티캐스트·애니캐스트",
+     "association": "하나, 그룹, 영역 전체를 그린 뒤 IPv6에서는 전체 방송 대신 선택된 하나를 구별한다.",
+     "goal": "IP 전달 대상의 항목과 구별 기준을 떠올린다.",
+     "kind": "두문자·의미 연결",
+     "note": "원자료의 대표 목록이며 실제 전달 모드의 모든 세부를 열거한 것은 아니다."
+    }
+   ],
+   "example": "한 대상은 유니캐스트, 특정 그룹은 멀티캐스트, 같은 영역 전체는 브로드캐스트다. 애니캐스트는 같은 주소를 가진 여러 대상 중 라우팅상 선택된 하나로 간다. 이런 전달 대상 분류와 RIP·OSPF·BGP의 경로 선택 방식은 다른 축이다.",
+   "example_label": "유리병 일기 대입·학습용 조건 (실제 구조와 구분)",
+   "diagram": {
+    "src": "u11-routing.png",
+    "alt": "누구에게 어느 경로로 — Unicast / Multicast 하나 / 특정 그룹 / Broadcast / Anycast 영역 전체 / 선택된 하나 / RIP / OSPF / BGP 거리 / 링크 상태 / 경로·정책"
+   },
+   "compare": [
+    [
+     "유니캐스트",
+     "멀티캐스트",
+     "특정 그룹 전체에 보내는 멀티캐스트와 구분한다. 서브넷 모두에게 보내는 브로드캐스트와 구분한다."
+    ]
+   ],
+   "recall": "수신 대상 수와 경로 선택 알고리즘을 구별한다. 화면을 가리고 대표 장면에 연결해 설명해보자.",
+   "source_ids": [
+    "V23",
+    "corrections"
+   ],
+   "questions": [
+    {
+     "id": "PB11-routing-1",
+     "unit": "11-2",
+     "concept_ids": [
+      "C363",
+      "C364",
+      "C365",
+      "C366"
+     ],
+     "type": "실전형 창작·적용",
+     "prompt": "한 수신자·특정 그룹·같은 영역 전체·동일 주소 중 선택된 하나로 전송하는 방식은?",
+     "answer": "유니캐스트·멀티캐스트·브로드캐스트·애니캐스트",
+     "accepted_answers": [
+      "유니캐스트·멀티캐스트·브로드캐스트·애니캐스트"
+     ],
+     "rubric": [
+      "유니캐스트·멀티캐스트·브로드캐스트·애니캐스트",
+      "핵심 용어와 이유를 의미로 판정한다. 표현 차이만으로 감점하지 않는다."
+     ],
+     "explanation": "여럿에게 동시에 보내는 것과 여럿 중 하나를 선택하는 것을 구별한다.",
+     "mnemonic": "일대일. / 그룹에게. / 영역 모두에게. / 여럿 중 가까운 하나.",
+     "importance": 2,
+     "difficulty": "기초~중",
+     "source_ids": [
+      "V23",
+      "corrections"
+     ],
+     "origin": "창작",
+     "reference": null,
+     "variant": null,
+     "hints": [
+      "묻는 대상과 판단 기준을 먼저 나눈다.",
+      "분류·방향·계산 조건을 확인한다."
+     ],
+     "verification": "기존 개념 정의·교정 메모와 문항 조건을 대조하고 답과 해설의 일치 여부를 검토했다. 공식 기출 인증이 아닌 창작 문항 검토다.",
+     "created_at": "2026-10-22"
+    },
+    {
+     "id": "PB11-routing-2",
+     "unit": "11-2",
+     "concept_ids": [
+      "C367",
+      "C368",
+      "C369"
+     ],
+     "type": "실전형 창작·적용",
+     "prompt": "거리 벡터로 유효 최대 15홉, 링크 상태 기반, AS 사이 경로 벡터·정책인 프로토콜은?",
+     "answer": "RIP, OSPF, BGP",
+     "accepted_answers": [
+      "RIP, OSPF, BGP"
+     ],
+     "rubric": [
+      "RIP, OSPF, BGP",
+      "핵심 용어와 이유를 의미로 판정한다. 표현 차이만으로 감점하지 않는다."
+     ],
+     "explanation": "RIP에서 16은 도달 불가다.",
+     "mnemonic": "거리 벡터, 15까지만. / 링크 상태로 최단 경로. / AS 사이 경로 정보.",
+     "importance": 2,
+     "difficulty": "기초~중",
+     "source_ids": [
+      "V23",
+      "corrections"
+     ],
+     "origin": "창작",
+     "reference": null,
+     "variant": null,
+     "hints": [
+      "묻는 대상과 판단 기준을 먼저 나눈다.",
+      "분류·방향·계산 조건을 확인한다."
+     ],
+     "verification": "기존 개념 정의·교정 메모와 문항 조건을 대조하고 답과 해설의 일치 여부를 검토했다. 공식 기출 인증이 아닌 창작 문항 검토다.",
+     "created_at": "2026-10-22"
+    }
+   ],
+   "exam_focus": {
+    "priority": "핵심 구별",
+    "must_know": "수신 대상 수와 경로 선택 알고리즘을 구별한다.",
+    "steps": [
+     "수신 대상 수와 경로 선택 알고리즘을 구별한다. 화면을 가리고 대표 장면에 연결해 설명해보자."
+    ],
+    "trap": "특정 그룹 전체에 보내는 멀티캐스트와 구분한다. 서브넷 모두에게 보내는 브로드캐스트와 구분한다.",
+    "stop_line": "구형 장비 제품명이나 포트 번호 전체를 추가하지 않는다.",
+    "pack_id": "network",
+    "evidence_ids": []
+   }
+  },
+  {
+   "id": "transport-services",
+   "unit": "11-2",
+   "tab_title": "전송과 응용 서비스",
+   "title": "전송과 응용 서비스",
+   "hook": "신뢰성·주소 안내·설정·메일·원격 실행의 역할을 나눠 설명한다.",
+   "goal": "신뢰성·주소 안내·설정·메일·원격 실행의 역할을 나눠 설명한다.",
+   "category": "네트워크",
+   "concepts": [
+    {
+     "id": "C370",
+     "name": "TCP",
+     "key": "연결하고 순서 있게.",
+     "definition": "연결 기반의 신뢰성 있는 순서 보장 바이트 스트림을 제공한다.",
+     "difference": "메시지 경계를 그대로 유지하는 데이터그램 서비스는 아니다.",
+     "mnemonic": "연결하고 순서 있게.",
+     "goal": "판별 기준: 연결하고 순서 있게.",
+     "english": {
+      "full": "Transmission Control Protocol",
+      "meaning": "연결 기반의 신뢰성 있는 바이트 스트림을 제공한다."
+     }
+    },
+    {
+     "id": "C371",
+     "name": "UDP",
+     "key": "가벼운 데이터그램.",
+     "definition": "연결 설정 없는 데이터그램을 제공하며 전송·순서를 자체 보장하지 않는다.",
+     "difference": "UDP 사용 응용이 별도로 신뢰성을 구현할 수는 있다.",
+     "mnemonic": "가벼운 데이터그램.",
+     "goal": "판별 기준: 가벼운 데이터그램.",
+     "english": {
+      "full": "User Datagram Protocol",
+      "meaning": "연결 설정 없는 데이터그램을 제공한다."
+     }
+    },
+    {
+     "id": "C372",
+     "name": "DNS",
+     "key": "이름의 주소 안내.",
+     "definition": "도메인 이름과 IP 주소 등 정보를 조회하는 체계다.",
+     "difference": "모든 DNS 통신이 UDP만 사용하는 것은 아니다.",
+     "mnemonic": "이름의 주소 안내.",
+     "goal": "판별 기준: 이름의 주소 안내.",
+     "english": {
+      "full": "Domain Name System",
+      "meaning": "도메인 이름에 관련된 주소 등 정보를 조회한다."
+     }
+    },
+    {
+     "id": "C373",
+     "name": "DHCP",
+     "key": "접속하면 설정을 빌린다.",
+     "definition": "IP 주소와 네트워크 설정을 동적으로 할당한다.",
+     "difference": "IP에 대한 MAC을 묻는 ARP와 구분한다.",
+     "mnemonic": "접속하면 설정을 빌린다.",
+     "goal": "판별 기준: 접속하면 설정을 빌린다.",
+     "english": {
+      "full": "Dynamic Host Configuration Protocol",
+      "meaning": "호스트의 IP 주소·설정을 동적으로 제공한다."
+     }
+    },
+    {
+     "id": "C374",
+     "name": "SMTP",
+     "key": "메일을 보낸다.",
+     "definition": "메일 전송을 위한 응용 계층 프로토콜이다.",
+     "difference": "메일함 동기화용 IMAP와 구분한다.",
+     "mnemonic": "메일을 보낸다.",
+     "goal": "판별 기준: 메일을 보낸다.",
+     "english": {
+      "full": "Simple Mail Transfer Protocol",
+      "meaning": "메일을 전송한다."
+     }
+    },
+    {
+     "id": "C375",
+     "name": "IMAP",
+     "key": "서버 메일함을 함께 관리.",
+     "definition": "서버의 메일함을 관리하고 동기화하며 메일을 읽는다.",
+     "difference": "메일을 송신하는 SMTP와 구분한다.",
+     "mnemonic": "서버 메일함을 함께 관리.",
+     "goal": "판별 기준: 서버 메일함을 함께 관리.",
+     "english": {
+      "full": "Internet Message Access Protocol",
+      "meaning": "서버 메일함에 접근하고 동기화한다."
+     }
+    },
+    {
+     "id": "C376",
+     "name": "SSH",
+     "key": "안전한 원격 셸.",
+     "definition": "암호화된 원격 접속과 명령 실행 등을 제공한다.",
+     "difference": "평문 접속 중심 Telnet과 보안성을 구분한다.",
+     "mnemonic": "안전한 원격 셸.",
+     "goal": "판별 기준: 안전한 원격 셸.",
+     "english": {
+      "full": "Secure Shell",
+      "meaning": "암호화된 원격 셸을 제공한다."
+     }
+    },
+    {
+     "id": "C377",
+     "name": "RPC",
+     "key": "멀리 있는 함수를 호출.",
+     "definition": "원격 시스템의 절차 호출을 로컬 호출과 유사하게 사용하게 한다.",
+     "difference": "원격 호출에서 네트워크 장애가 사라지는 것은 아니다.",
+     "mnemonic": "멀리 있는 함수를 호출.",
+     "goal": "판별 기준: 멀리 있는 함수를 호출.",
+     "english": {
+      "full": "Remote Procedure Call",
+      "meaning": "원격 절차를 호출한다."
+     }
+    },
+    {
+     "id": "C378",
+     "name": "VLAN",
+     "key": "논리적으로 LAN 나누기.",
+     "definition": "물리 연결과 별개로 논리적인 브로드캐스트 영역을 나눈다.",
+     "difference": "라우터 없이 모든 VLAN 사이가 자동 통신되는 것은 아니다.",
+     "mnemonic": "논리적으로 LAN 나누기.",
+     "goal": "판별 기준: 논리적으로 LAN 나누기.",
+     "english": {
+      "full": "Virtual Local Area Network",
+      "meaning": "물리 연결과 별개로 논리 LAN을 나눈다."
+     }
+    },
+    {
+     "id": "C379",
+     "name": "ARQ",
+     "key": "틀렸으면 다시 보내기.",
+     "definition": "오류 검출 후 확인 응답과 재전송으로 신뢰성을 높인다.",
+     "difference": "오류를 직접 정정하는 FEC와 구분한다.",
+     "mnemonic": "틀렸으면 다시 보내기.",
+     "goal": "판별 기준: 틀렸으면 다시 보내기.",
+     "association": "확인 응답이 없거나 오류이면 다시 보내는 되돌림 화살표다.",
+     "english": {
+      "full": "Automatic Repeat reQuest",
+      "meaning": "확인 응답과 재전송으로 오류에 대응한다."
+     }
+    }
+   ],
+   "memory_aids": [
+    {
+     "cue": "신연흐혼",
+     "scope": "TCP 제어 기능",
+     "meaning": "신뢰성 · 연결 · 흐름 제어 · 혼잡 제어",
+     "association": "보낸 것을 확인하고 연결을 관리하며, 수신자 처리 속도와 망의 혼잡을 따로 조절한다.",
+     "goal": "TCP 제어 기능의 항목과 구별 기준을 떠올린다.",
+     "kind": "두문자·의미 연결",
+     "note": "목록의 보충 용어는 원자료 범위이며 별도 핵심 개념 카드를 늘리지 않는다."
+    }
+   ],
+   "example": "일기 서버 도메인을 찾는 DNS와 클라이언트의 IP 설정을 받는 DHCP는 다르다. 원격 관리에는 SSH, 프로그램의 원격 절차 호출에는 RPC라는 개념을 쓴다. TCP는 순서 있는 바이트 스트림을 제공하고 UDP는 이를 자체 보장하지 않는 데이터그램을 제공한다.",
+   "example_label": "유리병 일기 대입·학습용 조건 (실제 구조와 구분)",
+   "diagram": {
+    "src": "detail-tcp.png",
+    "alt": "TCP 기본 연결 수립: SYN·SYN+ACK·ACK와 시퀀스 번호"
+   },
+   "compare": [
+    [
+     "TCP",
+     "UDP",
+     "연결 기반·신뢰성·순서 있는 바이트 스트림 ↔ 데이터그램 단위 전달. UDP 자체는 재전송·순서를 보장하지 않는다."
+    ]
+   ],
+   "recall": "신뢰성·주소 안내·설정·메일·원격 실행의 역할을 나눠 설명한다. 화면을 가리고 대표 장면에 연결해 설명해보자.",
+   "source_ids": [
+    "V23",
+    "corrections",
+    "rfc-tcp"
+   ],
+   "questions": [
+    {
+     "id": "PB11-transport-services-1",
+     "unit": "11-2",
+     "concept_ids": [
+      "C370",
+      "C371",
+      "C372",
+      "C373"
+     ],
+     "type": "실전형 창작·적용",
+     "prompt": "순서 있는 신뢰 바이트 스트림과 연결 설정 없는 데이터그램은? 이름 조회와 IP 설정 할당은?",
+     "answer": "TCP, UDP; DNS, DHCP",
+     "accepted_answers": [
+      "TCP, UDP; DNS, DHCP"
+     ],
+     "rubric": [
+      "TCP, UDP; DNS, DHCP",
+      "핵심 용어와 이유를 의미로 판정한다. 표현 차이만으로 감점하지 않는다."
+     ],
+     "explanation": "UDP 위 응용이 별도 신뢰성을 구현할 수는 있다.",
+     "mnemonic": "연결하고 순서 있게. / 가벼운 데이터그램. / 이름의 주소 안내. / 접속하면 설정을 빌린다.",
+     "importance": 2,
+     "difficulty": "기초~중",
+     "source_ids": [
+      "V23",
+      "corrections"
+     ],
+     "origin": "창작",
+     "reference": null,
+     "variant": null,
+     "hints": [
+      "묻는 대상과 판단 기준을 먼저 나눈다.",
+      "분류·방향·계산 조건을 확인한다."
+     ],
+     "verification": "기존 개념 정의·교정 메모와 문항 조건을 대조하고 답과 해설의 일치 여부를 검토했다. 공식 기출 인증이 아닌 창작 문항 검토다.",
+     "created_at": "2026-10-22"
+    },
+    {
+     "id": "PB11-transport-services-2",
+     "unit": "11-2",
+     "concept_ids": [
+      "C374",
+      "C375",
+      "C376",
+      "C379"
+     ],
+     "type": "실전형 창작·적용",
+     "prompt": "메일 전송, 서버 메일함 동기화, 암호화 원격 셸, 확인 응답·재전송 방식을 순서대로 쓰시오.",
+     "answer": "SMTP, IMAP, SSH, ARQ",
+     "accepted_answers": [
+      "SMTP, IMAP, SSH, ARQ"
+     ],
+     "rubric": [
+      "SMTP, IMAP, SSH, ARQ",
+      "핵심 용어와 이유를 의미로 판정한다. 표현 차이만으로 감점하지 않는다."
+     ],
+     "explanation": "각 프로토콜이 담당하는 기능을 구분한다.",
+     "mnemonic": "메일을 보낸다. / 서버 메일함을 함께 관리. / 안전한 원격 셸. / 틀렸으면 다시 보내기.",
+     "importance": 2,
+     "difficulty": "기초~중",
+     "source_ids": [
+      "V23",
+      "corrections"
+     ],
+     "origin": "창작",
+     "reference": null,
+     "variant": null,
+     "hints": [
+      "묻는 대상과 판단 기준을 먼저 나눈다.",
+      "분류·방향·계산 조건을 확인한다."
+     ],
+     "verification": "기존 개념 정의·교정 메모와 문항 조건을 대조하고 답과 해설의 일치 여부를 검토했다. 공식 기출 인증이 아닌 창작 문항 검토다.",
+     "created_at": "2026-10-22"
+    }
+   ],
+   "exam_focus": {
+    "priority": "핵심 구별",
+    "must_know": "신뢰성·주소 안내·설정·메일·원격 실행의 역할을 나눠 설명한다.",
+    "steps": [
+     "신뢰성·주소 안내·설정·메일·원격 실행의 역할을 나눠 설명한다. 화면을 가리고 대표 장면에 연결해 설명해보자."
+    ],
+    "trap": "연결 기반·신뢰성·순서 있는 바이트 스트림 ↔ 데이터그램 단위 전달. UDP 자체는 재전송·순서를 보장하지 않는다.",
+    "stop_line": "구형 장비 제품명이나 포트 번호 전체를 추가하지 않는다.",
+    "pack_id": "network",
+    "evidence_ids": []
+   }
+  }
+ ],
+ "overview": {
+  "title": "11단원 · 운영체제와 네트워크",
+  "subtitle": "운영체제와 네트워크",
+  "goal": "구조·목적·판단 기준을 연결하여 사례에서 용어를 꺼낸다.",
+  "note": "선은 분류와 관련 개념의 연결이다. 모든 개념 펼치기로 원래 범위를 확인한다. 연상은 회상 단서이며 정의를 대신하지 않는다.",
+  "branches": [
+   {
+    "unit": "11-1",
+    "title": "운영체제·클라우드",
+    "goal": "명령과 자원 관리 / 메모리 빈 공간의 위치 / 최근 사용과 최초 적재 / CPU 순서와 시간 계산 / 서로 기다리는 자원 / 어디까지 서비스로 받나",
+    "groups": [
+     {
+      "title": "명령과 자원 관리",
+      "goal": "사용자 명령 해석과 하드웨어 자원 관리를 구분한다.",
+      "lesson_ids": [
+       "os"
+      ]
+     },
+     {
+      "title": "메모리 빈 공간의 위치",
+      "goal": "배치 선택과 고정/가변 분할, 내부/외부 낭비를 구별한다.",
+      "lesson_ids": [
+       "memory-layout"
+      ]
+     },
+     {
+      "title": "최근 사용과 최초 적재",
+      "goal": "LRU·FIFO의 기준 시각을 구분하고 스래싱 원인을 설명한다.",
+      "lesson_ids": [
+       "page-replacement"
+      ]
+     },
+     {
+      "title": "CPU 순서와 시간 계산",
+      "goal": "선점 여부·선택 기준을 구분하고 반환·대기·최초 응답을 계산한다.",
+      "lesson_ids": [
+       "cpu-scheduling"
+      ]
+     },
+     {
+      "title": "서로 기다리는 자원",
+      "goal": "교착의 네 조건과 예방·회피·동기화 역할을 구별한다.",
+      "lesson_ids": [
+       "synchronization"
+      ]
+     },
+     {
+      "title": "어디까지 서비스로 받나",
+      "goal": "인프라·실행 플랫폼·완성 소프트웨어의 제공 범위를 구별한다.",
+      "lesson_ids": [
+       "cloud"
+      ]
+     }
+    ]
+   },
+   {
+    "unit": "11-2",
+    "title": "네트워크",
+    "goal": "패킷이 지나는 계층 / 주소·진단·서브넷 / 누구에게 어느 경로로 / 전송과 응용 서비스",
+    "groups": [
+     {
+      "title": "패킷이 지나는 계층",
+      "goal": "주소·PDU·장비를 올바른 계층과 연결한다.",
+      "lesson_ids": [
+       "layers"
+      ]
+     },
+     {
+      "title": "주소·진단·서브넷",
+      "goal": "IP와 MAC의 조회 방향, 주소 비트수, 호스트 범위를 구별한다.",
+      "lesson_ids": [
+       "addresses"
+      ]
+     },
+     {
+      "title": "누구에게 어느 경로로",
+      "goal": "수신 대상 수와 경로 선택 알고리즘을 구별한다.",
+      "lesson_ids": [
+       "routing"
+      ]
+     },
+     {
+      "title": "전송과 응용 서비스",
+      "goal": "신뢰성·주소 안내·설정·메일·원격 실행의 역할을 나눠 설명한다.",
+      "lesson_ids": [
+       "transport-services"
+      ]
+     }
+    ]
+   }
+  ],
+  "connections": [
+   {
+    "title": "페이지를 나누고 교체하며 과부하를 살핀다",
+    "concept_ids": [
+     "C325",
+     "C329",
+     "C330",
+     "C331",
+     "C332"
+    ],
+    "reason": "페이징된 메모리가 부족하면 페이지를 교체한다. 활발히 쓰는 집합을 확보하지 못해 교체가 과도해지면 스래싱이 생길 수 있다."
+   },
+   {
+    "title": "선택 정책과 실제 CPU 전환",
+    "concept_ids": [
+     "C334",
+     "C335",
+     "C336",
+     "C339"
+    ],
+    "reason": "스케줄링은 다음 실행 대상을 고르는 정책이다. 디스패치는 선택된 프로세스에 CPU를 넘기는 동작이다."
+   },
+   {
+    "title": "패킷 경로와 종단 간 전달",
+    "concept_ids": [
+     "C349",
+     "C350",
+     "C354",
+     "C370"
+    ],
+    "reason": "라우터는 네트워크 계층에서 경로를 선택한다. TCP는 전송 계층에서 종단 간 신뢰성 있는 바이트 스트림을 제공한다."
+   }
+  ]
+ }
+}

@@ -1,0 +1,2031 @@
+{
+ "schema_version": 1,
+ "id": "unit-nine",
+ "title": "9단원 · 보안 설계와 구현",
+ "subtitle": "유리병 일기로 연결하는 개념과 실전 적용",
+ "updated": "2026-10-25",
+ "units": [
+  "9-1",
+  "9-2"
+ ],
+ "cover": "projects-cover.png",
+ "cover_alt": "프로젝트 학습 표지",
+ "intro": "먼저 Overview에서 분류를 보고 주제 탭을 고른다. 암기 단서의 뜻·연상 장면을 연결한 뒤 실전형 창작 문제로 확인한다.",
+ "scope_note": "기존 61개 개념을 재사용했다. 목록의 보충 용어는 새 핵심 카드가 아니다. 실제 프로젝트 발췌와 학습용 가정을 구분한다.",
+ "practice_note": "기출 유형 변형은 확인한 출처를 표시한다. 나머지는 실전형 창작이며, 빈출 횟수나 공식 채점 기준을 임의로 주장하지 않는다. 기존에 풀던 세트는 생성 시점의 문제·정답을 유지한다.",
+ "sources": [
+  {
+   "id": "V17",
+   "label": "보안 설계·암호·접근 통제 원자료",
+   "kind": "기존 개념·암기 목록 재구성",
+   "url": "https://velog.io/@seeseal/%EC%A0%95%EB%B3%B4%EC%B2%98%EB%A6%AC%EA%B8%B0%EC%82%AC-%EC%8B%A4%EA%B8%B0-%EC%A0%95%EB%A6%AC-9-1",
+   "summary": "기존 notes와 concepts의 범위. 설명·예시·문항은 직접 재구성하고 교정 기준 적용."
+  },
+  {
+   "id": "V18",
+   "label": "보안 구현·업무 연속성 원자료",
+   "kind": "기존 개념·암기 목록 재구성",
+   "url": "https://velog.io/@seeseal/%EC%A0%95%EB%B3%B4%EC%B2%98%EB%A6%AC%EA%B8%B0%EC%82%AC-%EC%8B%A4%EA%B8%B0-%EC%A0%95%EB%A6%AC-9-2",
+   "summary": "기존 notes와 concepts의 범위. 설명·예시·문항은 직접 재구성하고 교정 기준 적용."
+  },
+  {
+   "id": "diary-routing",
+   "label": "유리병 일기: 채팅 생성·저장 흐름",
+   "kind": "서비스 설계 기록",
+   "summary": "생성기 선택·생성 인터페이스·저장 서비스의 역할 관계를 학습용으로 단순화했다. 운영 배포 상태를 뜻하지 않는다."
+  },
+  {
+   "id": "diary-generation",
+   "label": "유리병 일기: 대화로 일기 생성",
+   "kind": "서비스 설계 기록",
+   "summary": "대화·언어 입력을 받아 일기 결과를 만드는 생성 인터페이스와 구현의 관계."
+  },
+  {
+   "id": "diary-encryption",
+   "label": "유리병 일기: 본문 암호화 기록",
+   "kind": "프로젝트 문서",
+   "summary": "응용 계층에서 대칭키로 암호화한 뒤 저장하고, 조회 후 복호화하는 책임 경계."
+  },
+  {
+   "id": "diary-fallback",
+   "label": "유리병 일기: AI 장애 대체 설계",
+   "kind": "서비스 설계 기록",
+   "summary": "외부 모델 장애 시 다른 모델로 재처리하고, 성공한 결과만 저장하는 큰 흐름. 운영 상태를 뜻하지 않는다."
+  },
+  {
+   "id": "diary-release",
+   "label": "유리병 일기: 배포 흐름 기록",
+   "kind": "프로젝트 문서",
+   "summary": "태그로 버전을 정하고 배포 결과를 남기는 흐름. 서버 수나 운영 설정은 예시에 옮기지 않음."
+  },
+  {
+   "id": "corrections",
+   "label": "교정 메모와 암기·풀이 연결",
+   "kind": "기존 프로젝트 학습 기준",
+   "summary": "원자료 오류를 그대로 암기하지 않도록 관계 대수·SQL·언어·스케줄링·보안 정의를 대조."
+  },
+  {
+   "id": "pg-tx",
+   "label": "PostgreSQL: Transactions",
+   "kind": "공식 문서",
+   "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html",
+   "summary": "트랜잭션의 전부/전무, 확정과 취소 기준."
+  },
+  {
+   "id": "pg-join",
+   "label": "PostgreSQL: Joins",
+   "kind": "공식 문서",
+   "url": "https://www.postgresql.org/docs/current/tutorial-join.html",
+   "summary": "매칭과 외부 조인의 불일치 행 보존."
+  },
+  {
+   "id": "http",
+   "label": "RFC 9110: HTTP Semantics",
+   "kind": "표준",
+   "url": "https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2",
+   "summary": "안전·멱등과 HTTP 메서드 의미."
+  },
+  {
+   "id": "python",
+   "label": "Python: Data Structures",
+   "kind": "공식 문서",
+   "url": "https://docs.python.org/3/tutorial/datastructures.html",
+   "summary": "리스트·집합·딕셔너리·얕은 복사."
+  },
+  {
+   "id": "java",
+   "label": "Java 언어 명세: Expressions",
+   "kind": "언어 명세",
+   "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html",
+   "summary": "단락 평가와 메서드 호출의 의미."
+  },
+  {
+   "id": "owasp-sql",
+   "label": "OWASP: SQL Injection Prevention",
+   "kind": "공식 보안 지침",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
+   "summary": "질의와 값 분리, 식별자 등 허용목록 검사."
+  }
+ ],
+ "lessons": [
+  {
+   "id": "security-goals",
+   "unit": "9-1",
+   "tab_title": "정보 보호의 세 목표",
+   "title": "정보 보호의 세 목표",
+   "hook": "노출·변조·중단이 각각 어떤 보안 목표를 해치는지 판단한다.",
+   "goal": "노출·변조·중단이 각각 어떤 보안 목표를 해치는지 판단한다.",
+   "category": "보안 설계·암호·접근 통제",
+   "concepts": [
+    {
+     "id": "C224",
+     "name": "기밀성",
+     "key": "허락된 사람만 보기.",
+     "definition": "인가된 주체만 정보에 접근할 수 있도록 한다.",
+     "difference": "데이터가 바뀌지 않음을 보장하는 무결성과 구분한다.",
+     "mnemonic": "허락된 사람만 보기.",
+     "goal": "판별 기준: 허락된 사람만 보기.",
+     "association": "일기 내용을 볼 수 있는 사람의 문을 제한한다."
+    },
+    {
+     "id": "C225",
+     "name": "무결성",
+     "key": "내용이 함부로 변하지 않기.",
+     "definition": "정보가 허가되지 않게 변조되거나 훼손되지 않도록 한다.",
+     "difference": "사용 가능성을 뜻하는 가용성과 구분한다.",
+     "mnemonic": "내용이 함부로 변하지 않기.",
+     "goal": "판별 기준: 내용이 함부로 변하지 않기.",
+     "association": "허가 없는 손이 내용을 고치지 못하게 봉인한다."
+    },
+    {
+     "id": "C226",
+     "name": "가용성",
+     "key": "필요할 때 쓸 수 있기.",
+     "definition": "인가된 사용자가 필요한 때 서비스와 정보에 접근할 수 있도록 한다.",
+     "difference": "정보를 숨기는 기밀성과 구분한다.",
+     "mnemonic": "필요할 때 쓸 수 있기.",
+     "goal": "판별 기준: 필요할 때 쓸 수 있기.",
+     "association": "허가된 사용자가 필요할 때 열 수 있도록 경로를 유지한다."
+    }
+   ],
+   "memory_aids": [
+    {
+     "cue": "기무가",
+     "scope": "정보 보호 목표",
+     "meaning": "기밀성 · 무결성 · 가용성",
+     "association": "일기를 볼 권한, 바꿀 권한, 지금 열 수 있는지를 각각 묻는다.",
+     "goal": "정보 보호 목표의 항목과 구별 기준을 떠올린다.",
+     "kind": "두문자·의미 연결",
+     "note": "목록의 보충 용어는 원자료 범위이며 별도 핵심 개념 카드를 늘리지 않는다."
+    },
+    {
+     "cue": "자위취위",
+     "scope": "위험 분석 용어",
+     "meaning": "자산 · 위협 · 취약점 · 위험",
+     "association": "보호할 일기 데이터에, 위협이, 약한 부분을 이용하면, 손실 가능성이 생긴다는 문장으로 연결한다.",
+     "goal": "위험 분석 용어의 항목과 구별 기준을 떠올린다.",
+     "kind": "두문자·의미 연결",
+     "note": "목록의 보충 용어는 원자료 범위이며 별도 핵심 개념 카드를 늘리지 않는다."
+    },
+    {
+     "cue": "개망신 / 주여운외 / 분도유변훼",
+     "scope": "2022 원자료의 법령·정보 분류 참고",
+     "meaning": "개인정보 보호법·정보통신망법·신용정보법 / 주민등록·여권·운전면허·외국인등록 번호 / 분실·도난·유출·변조·훼손",
+     "association": "법 이름 묶음, 번호 묶음, 사고 유형 묶음이라는 세 서랍으로 나누고 서로 섞지 않는다.",
+     "goal": "2022 원자료의 법령·정보 분류 참고의 항목과 구별 기준을 떠올린다.",
+     "kind": "두문자·의미 연결",
+     "note": "과거 글의 목록을 설명하는 참고다. 현행 법령 의무·적용 범위를 확정하는 자료나 추가 필수 개념 카드로 사용하지 않는다."
+    }
+   ],
+   "example": "유리병 일기에서 다른 사람의 본문이 보이는 것은 기밀성, 감정 기록이 무단 변경되는 것은 무결성, 정당한 사용자가 일기를 읽지 못하는 것은 가용성의 문제다. 본문 암호화·수정 권한 검사·장애 대체는 서로 다른 목표와 연결된다.",
+   "example_label": "프로젝트 발췌 + 명시된 학습용 설계",
+   "diagram": {
+    "src": "u9-security-goals.png",
+    "alt": "정보 보호의 세 목표 — 기밀성 누가 읽는가 / 무결성 누가 바꾸는가 / 가용성 필요할 때 쓰는가"
+   },
+   "compare": [
+    [
+     "기밀성",
+     "무결성",
+     "데이터가 바뀌지 않음을 보장하는 무결성과 구분한다. 사용 가능성을 뜻하는 가용성과 구분한다."
+    ]
+   ],
+   "recall": "노출·변조·중단이 각각 어떤 보안 목표를 해치는지 판단한다. 화면을 가리고 대표 장면에 연결해 설명해보자.",
+   "source_ids": [
+    "V17",
+    "corrections",
+    "diary-encryption"
+   ],
+   "questions": [
+    {
+     "id": "PB9-security-goals-1",
+     "unit": "9-1",
+     "concept_ids": [
+      "C224",
+      "C225",
+      "C226"
+     ],
+     "type": "실전형 창작·적용",
+     "prompt": "무단 열람·무단 변조·서비스 이용 불가에 대응하는 보안 목표는?",
+     "answer": "기밀성·무결성·가용성",
+     "accepted_answers": [
+      "기밀성·무결성·가용성"
+     ],
+     "rubric": [
+      "기밀성·무결성·가용성",
+      "핵심 용어와 이유를 의미로 판정한다. 표현 차이만으로 감점하지 않는다."
+     ],
+     "explanation": "보호 대상이 열람·내용·이용 가능성으로 다르다.",
+     "mnemonic": "허락된 사람만 보기. / 내용이 함부로 변하지 않기. / 필요할 때 쓸 수 있기.",
+     "importance": 2,
+     "difficulty": "기초~중",
+     "source_ids": [
+      "V17",
+      "corrections",
+      "diary-encryption"
+     ],
+     "origin": "창작",
+     "reference": null,
+     "variant": null,
+     "hints": [
+      "묻는 대상과 판단 기준을 먼저 나눈다.",
+      "분류·방향·계산 조건을 확인한다."
+     ],
+     "verification": "기존 개념 정의·교정 메모와 문항 조건을 대조하고 답과 해설의 일치 여부를 검토했다. 공식 기출 인증이 아닌 창작 문항 검토다.",
+     "created_at": "2026-10-22"
+    },
+    {
+     "id": "PB9-security-goals-2",
+     "unit": "9-1",
+     "concept_ids": [
+      "C226"
+     ],
+     "type": "실전형 창작·적용",
+     "prompt": "외부 AI 장애 시 대체 경로로 답장을 계속 제공하려는 설계는 주로 어느 목표와 연결되는가?",
+     "answer": "가용성",
+     "accepted_answers": [
+      "가용성"
+     ],
+     "rubric": [
+      "가용성",
+      "핵심 용어와 이유를 의미로 판정한다. 표현 차이만으로 감점하지 않는다."
+     ],
+     "explanation": "지속적인 서비스 이용을 돕는 목적이다. 모든 장애가 자동 해결된다는 뜻은 아니다.",
+     "mnemonic": "필요할 때 쓸 수 있기.",
+     "importance": 2,
+     "difficulty": "기초~중",
+     "source_ids": [
+      "V17",
+      "corrections",
+      "diary-encryption"
+     ],
+     "origin": "창작",
+     "reference": null,
+     "variant": null,
+     "hints": [
+      "묻는 대상과 판단 기준을 먼저 나눈다.",
+      "분류·방향·계산 조건을 확인한다."
+     ],
+     "verification": "기존 개념 정의·교정 메모와 문항 조건을 대조하고 답과 해설의 일치 여부를 검토했다. 공식 기출 인증이 아닌 창작 문항 검토다.",
+     "created_at": "2026-10-22"
+    }
+   ],
+   "exam_focus": {
+    "priority": "핵심 구별",
+    "must_know": "노출·변조·중단이 각각 어떤 보안 목표를 해치는지 판단한다.",
+    "steps": [
+     "노출·변조·중단이 각각 어떤 보안 목표를 해치는지 판단한다. 화면을 가리고 대표 장면에 연결해 설명해보자."
+    ],
+    "trap": "데이터가 바뀌지 않음을 보장하는 무결성과 구분한다. 사용 가능성을 뜻하는 가용성과 구분한다.",
+    "stop_line": "신기술 이름을 무작정 늘리지 않는다. 원리와 기존 비교쌍부터.",
+    "pack_id": "security",
+    "evidence_ids": []
+   }
+  },
+  {
+   "id": "availability-attacks",
+   "unit": "9-1",
+   "tab_title": "서비스를 못 쓰게 하는 방식",
+   "title": "서비스를 못 쓰게 하는 방식",
+   "hook": "직접·분산·반사와 연결·헤더·본문 자원 점유를 구별한다.",
+   "goal": "직접·분산·반사와 연결·헤더·본문 자원 점유를 구별한다.",
+   "category": "보안 설계·암호·접근 통제",
+   "concepts": [
+    {
+     "id": "C227",
+     "name": "DoS",
+     "key": "서비스를 못 쓰게.",
+     "definition": "자원을 고갈시키거나 처리를 방해해 서비스 이용을 어렵게 한다.",
+     "difference": "반드시 여러 공격 호스트가 있어야 하는 것은 아니다.",
+     "mnemonic": "서비스를 못 쓰게.",
+     "goal": "판별 기준: 서비스를 못 쓰게.",
+     "english": {
+      "full": "Denial of Service",
+      "meaning": "서비스 이용을 방해한다."
+     }
+    },
+    {
+     "id": "C228",
+     "name": "DDoS",
+     "key": "분산된 공격원.",
+     "definition": "여러 분산된 호스트가 협력하여 서비스 거부 공격을 수행한다.",
+     "difference": "단일 출발지 공격과 분산 공격을 구분한다.",
+     "mnemonic": "분산된 공격원.",
+     "goal": "판별 기준: 분산된 공격원.",
+     "english": {
+      "full": "Distributed Denial of Service",
+      "meaning": "분산된 공격원에서 서비스 이용을 방해한다."
+     }
+    },
+    {
+     "id": "C229",
+     "name": "DRDoS",
+     "key": "제3자의 응답을 반사.",
+     "definition": "피해자 주소를 위조한 요청으로 제3자의 반사 응답을 피해자에게 집중시킨다.",
+     "difference": "직접 공격 트래픽만 전송하는 방식이 아니다.",
+     "mnemonic": "제3자의 응답을 반사.",
+     "goal": "판별 기준: 제3자의 응답을 반사.",
+     "english": {
+      "full": "Distributed Reflection Denial of Service",
+      "meaning": "제3자의 반사 응답을 이용한다."
+     }
+    },
+    {
+     "id": "C230",
+     "name": "SYN 플러딩",
+     "key": "SYN만 많고 연결 완료는 적다.",
+     "definition": "TCP 연결 시작 요청을 과도하게 보내 반열린 연결 자원을 소모시킨다.",
+     "difference": "완료된 연결의 정상 사용량 증가만을 뜻하지 않는다.",
+     "mnemonic": "SYN만 많고 연결 완료는 적다.",
+     "goal": "판별 기준: SYN만 많고 연결 완료는 적다.",
+     "english": {
+      "full": "SYN: Synchronize",
+      "meaning": "TCP 연결 시작 단계의 자원을 소모시키는 공격이다."
+     }
+    },
+    {
+     "id": "C231",
+     "name": "스머프",
+     "key": "여럿의 ping 응답이 피해자에게.",
+     "definition": "피해자 주소를 위조한 ICMP 요청과 브로드캐스트 응답으로 부하를 유발한다.",
+     "difference": "TCP SYN 연결 자원 고갈과 구분한다.",
+     "mnemonic": "여럿의 ping 응답이 피해자에게.",
+     "goal": "판별 기준: 여럿의 ping 응답이 피해자에게."
+    },
+    {
+     "id": "C232",
+     "name": "랜드 어택",
+     "key": "나에게서 나에게 오는 위조.",
+     "definition": "출발지와 목적지를 같은 피해자 주소로 위조한 패킷을 이용한다.",
+     "difference": "IP 단편 조각 중첩 중심인 티어드롭과 구분한다.",
+     "mnemonic": "나에게서 나에게 오는 위조.",
+     "goal": "판별 기준: 나에게서 나에게 오는 위조."
+    },
+    {
+     "id": "C233",
+     "name": "티어드롭",
+     "key": "찢어진 조각의 재조립 오류.",
+     "definition": "겹치거나 잘못된 IP 단편 정보를 악용하여 재조립 처리를 방해한다.",
+     "difference": "과도한 SYN 요청과 구분한다.",
+     "mnemonic": "찢어진 조각의 재조립 오류.",
+     "goal": "판별 기준: 찢어진 조각의 재조립 오류."
+    },
+    {
+     "id": "C234",
+     "name": "Slowloris",
+     "key": "헤더를 아주 천천히.",
+     "definition": "HTTP 헤더를 천천히 보내 연결을 오래 유지하고 서버 자원을 점유한다.",
+     "difference": "본문을 느리게 전송하는 RUDY와 구분한다.",
+     "mnemonic": "헤더를 아주 천천히.",
+     "goal": "판별 기준: 헤더를 아주 천천히."
+    },
+    {
+     "id": "C235",
+     "name": "RUDY",
+     "key": "POST 본문을 천천히.",
+     "definition": "HTTP POST 본문을 느리게 전송해 연결 자원을 점유한다.",
+     "difference": "Slowloris의 헤더 지연과 대상이 다르다.",
+     "mnemonic": "POST 본문을 천천히.",
+     "goal": "판별 기준: POST 본문을 천천히.",
+     "english": {
+      "full": "R-U-Dead-Yet",
+      "meaning": "이름보다 느린 HTTP POST 본문이라는 작동 위치를 기억한다."
+     }
+    }
+   ],
+   "memory_aids": [
+    {
+     "cue": "HAMAD(하마드)",
+     "scope": "DDoS 구성요소의 원문 목록",
+     "meaning": "Handler · Agent · Master · Attacker · Daemon",
+     "association": "명령 계층과 실제 트래픽을 내는 계층을 나눠 그린다.",
+     "goal": "DDoS 구성요소의 원문 목록의 항목과 구별 기준을 떠올린다.",
+     "kind": "두문자·의미 연결",
+     "note": "Handler·Master는 교재별로 겹치는 역할 명칭이다. H→A→M→A→D 호출 순서라고 외우지 않는다."
+    }
+   ],
+   "example": "일기 API가 느려졌다는 증상만으로 공격 종류를 결정할 수는 없다. 연결 시작 요청이 쌓이는지, HTTP 헤더가 끝나지 않는지, POST 본문이 계속 늦게 들어오는지에 따라 원인을 나눈다. 실제 서비스에서 공격이 발생했다는 사례가 아니라 방어 관측을 위한 분류다.",
+   "example_label": "유리병 일기 대입·학습용 조건 (실제 구조와 구분)",
+   "diagram": {
+    "src": "u9-availability-attacks.png",
+    "alt": "서비스를 못 쓰게 하는 방식 — SYN Flood 반열린 연결 / Slowloris 헤더 지연 / RUDY POST 본문 지연"
+   },
+   "compare": [
+    [
+     "DoS",
+     "DDoS",
+     "반드시 여러 공격 호스트가 있어야 하는 것은 아니다. 단일 출발지 공격과 분산 공격을 구분한다."
+    ]
+   ],
+   "recall": "직접·분산·반사와 연결·헤더·본문 자원 점유를 구별한다. 화면을 가리고 대표 장면에 연결해 설명해보자.",
+   "source_ids": [
+    "V17",
+    "corrections"
+   ],
+   "questions": [
+    {
+     "id": "PB9-availability-attacks-1",
+     "unit": "9-1",
+     "concept_ids": [
+      "C228",
+      "C229"
+     ],
+     "type": "실전형 창작·적용",
+     "prompt": "여러 호스트가 직접 서비스 거부를 수행하는 것과 제3자의 응답을 피해자로 반사시키는 공격은?",
+     "answer": "DDoS, DRDoS",
+     "accepted_answers": [
+      "DDoS, DRDoS"
+     ],
+     "rubric": [
+      "DDoS, DRDoS",
+      "핵심 용어와 이유를 의미로 판정한다. 표현 차이만으로 감점하지 않는다."
+     ],
+     "explanation": "분산 공격과 반사 구조의 차이를 본다.",
+     "mnemonic": "분산된 공격원. / 제3자의 응답을 반사.",
+     "importance": 2,
+     "difficulty": "기초~중",
+     "source_ids": [
+      "V17",
+      "corrections"
+     ],
+     "origin": "창작",
+     "reference": null,
+     "variant": null,
+     "hints": [
+      "묻는 대상과 판단 기준을 먼저 나눈다.",
+      "분류·방향·계산 조건을 확인한다."
+     ],
+     "verification": "기존 개념 정의·교정 메모와 문항 조건을 대조하고 답과 해설의 일치 여부를 검토했다. 공식 기출 인증이 아닌 창작 문항 검토다.",
+     "created_at": "2026-10-22"
+    },
+    {
+     "id": "PB9-availability-attacks-2",
+     "unit": "9-1",
+     "concept_ids": [
+      "C230",
+      "C234",
+      "C235"
+     ],
+     "type": "실전형 창작·적용",
+     "prompt": "반열린 TCP 연결 누적, 느린 HTTP 헤더, 느린 POST 본문에 대응하는 공격 이름을 쓰시오.",
+     "answer": "SYN 플러딩, Slowloris, RUDY",
+     "accepted_answers": [
+      "SYN 플러딩, Slowloris, RUDY"
+     ],
+     "rubric": [
+      "SYN 플러딩, Slowloris, RUDY",
+      "핵심 용어와 이유를 의미로 판정한다. 표현 차이만으로 감점하지 않는다."
+     ],
+     "explanation": "어떤 단계의 자원을 점유하는지가 핵심이다.",
+     "mnemonic": "SYN만 많고 연결 완료는 적다. / 헤더를 아주 천천히. / POST 본문을 천천히.",
+     "importance": 2,
+     "difficulty": "기초~중",
+     "source_ids": [
+      "V17",
+      "corrections"
+     ],
+     "origin": "창작",
+     "reference": null,
+     "variant": null,
+     "hints": [
+      "묻는 대상과 판단 기준을 먼저 나눈다.",
+      "분류·방향·계산 조건을 확인한다."
+     ],
+     "verification": "기존 개념 정의·교정 메모와 문항 조건을 대조하고 답과 해설의 일치 여부를 검토했다. 공식 기출 인증이 아닌 창작 문항 검토다.",
+     "created_at": "2026-10-22"
+    }
+   ],
+   "exam_focus": {
+    "priority": "핵심 구별",
+    "must_know": "직접·분산·반사와 연결·헤더·본문 자원 점유를 구별한다.",
+    "steps": [
+     "직접·분산·반사와 연결·헤더·본문 자원 점유를 구별한다. 화면을 가리고 대표 장면에 연결해 설명해보자."
+    ],
+    "trap": "반드시 여러 공격 호스트가 있어야 하는 것은 아니다. 단일 출발지 공격과 분산 공격을 구분한다.",
+    "stop_line": "신기술 이름을 무작정 늘리지 않는다. 원리와 기존 비교쌍부터.",
+    "pack_id": "security",
+    "evidence_ids": []
+   }
+  },
+  {
+   "id": "intrusion",
+   "unit": "9-1",
+   "tab_title": "침투 경로와 메모리 보호",
+   "title": "침투 경로와 메모리 보호",
+   "hook": "엿듣기·위조·경계 침범·공급 경로 침해를 구별한다.",
+   "goal": "엿듣기·위조·경계 침범·공급 경로 침해를 구별한다.",
+   "category": "보안 설계·암호·접근 통제",
+   "concepts": [
+    {
+     "id": "C236",
+     "name": "스니핑",
+     "key": "엿듣기.",
+     "definition": "네트워크 통신을 엿보아 정보를 수집한다.",
+     "difference": "신원이나 주소를 속이는 스푸핑과 구분한다.",
+     "mnemonic": "엿듣기.",
+     "goal": "판별 기준: 엿듣기."
+    },
+    {
+     "id": "C237",
+     "name": "ARP 스푸핑",
+     "key": "IP의 MAC 안내를 속인다.",
+     "definition": "거짓 ARP 정보를 보내 IP와 MAC의 대응을 공격자 방향으로 바꾼다.",
+     "difference": "단순 IP 헤더의 출발지 위조와 구분한다.",
+     "mnemonic": "IP의 MAC 안내를 속인다.",
+     "goal": "판별 기준: IP의 MAC 안내를 속인다.",
+     "english": {
+      "full": "Address Resolution Protocol Spoofing",
+      "meaning": "IP와 링크 주소의 대응을 속인다."
+     }
+    },
+    {
+     "id": "C238",
+     "name": "버퍼 오버플로우",
+     "key": "그릇의 경계를 넘었다.",
+     "definition": "버퍼 경계를 벗어나는 접근으로 메모리를 손상시키거나 동작을 바꾼다.",
+     "difference": "정상 범위 안 값 변경만을 뜻하지 않는다.",
+     "mnemonic": "그릇의 경계를 넘었다.",
+     "goal": "판별 기준: 그릇의 경계를 넘었다.",
+     "association": "정해진 메모리 그릇 밖까지 글씨가 넘치는 모습을 생각한다."
+    },
+    {
+     "id": "C239",
+     "name": "ASLR",
+     "key": "주소를 매번 다르게.",
+     "definition": "메모리 배치 주소를 무작위화해 공격의 주소 예측을 어렵게 한다.",
+     "difference": "모든 취약점을 자동 제거하는 기술은 아니다.",
+     "mnemonic": "주소를 매번 다르게.",
+     "goal": "판별 기준: 주소를 매번 다르게.",
+     "association": "그릇들의 주소 배치를 바꿔 위치 예측을 어렵게 만든다.",
+     "english": {
+      "full": "Address Space Layout Randomization",
+      "meaning": "주소 공간 배치를 무작위화한다."
+     }
+    },
+    {
+     "id": "C240",
+     "name": "랜섬웨어",
+     "key": "자료를 인질로.",
+     "definition": "데이터 암호화나 접근 방해를 수단으로 금전을 요구하는 악성코드다.",
+     "difference": "스스로 복제한다는 성질만으로 정의되는 웜과 구분한다.",
+     "mnemonic": "자료를 인질로.",
+     "goal": "판별 기준: 자료를 인질로."
+    },
+    {
+     "id": "C241",
+     "name": "웜",
+     "key": "스스로 퍼진다.",
+     "definition": "스스로 복제하고 네트워크 등을 통해 전파하는 악성코드다.",
+     "difference": "다른 실행 파일에 기생해야만 하는 바이러스와 구분한다.",
+     "mnemonic": "스스로 퍼진다.",
+     "goal": "판별 기준: 스스로 퍼진다."
+    },
+    {
+     "id": "C242",
+     "name": "APT",
+     "key": "지능적으로 오래 노린다.",
+     "definition": "특정 대상을 장기간 지속적으로 공격하며 침투를 유지한다.",
+     "difference": "일회성 무작위 공격만을 뜻하지 않는다.",
+     "mnemonic": "지능적으로 오래 노린다.",
+     "goal": "판별 기준: 지능적으로 오래 노린다.",
+     "english": {
+      "full": "Advanced Persistent Threat",
+      "meaning": "특정 대상에 대한 고도화된 지속 위협이다."
+     }
+    },
+    {
+     "id": "C243",
+     "name": "제로데이",
+     "key": "대응할 시간이 거의 없다.",
+     "definition": "방어 측의 대응이 충분히 마련되기 전 취약점을 악용하는 공격이다.",
+     "difference": "알려진 모든 오래된 취약점 공격을 뜻하지 않는다.",
+     "mnemonic": "대응할 시간이 거의 없다.",
+     "goal": "판별 기준: 대응할 시간이 거의 없다."
+    },
+    {
+     "id": "C244",
+     "name": "공급망 공격",
+     "key": "믿는 공급 경로를 타고.",
+     "definition": "개발·배포·업데이트 등 신뢰하는 공급 경로를 침해하여 대상에게 도달한다.",
+     "difference": "최종 사용자만 직접 공격하는 방식과 구분한다.",
+     "mnemonic": "믿는 공급 경로를 타고.",
+     "goal": "판별 기준: 믿는 공급 경로를 타고."
+    },
+    {
+     "id": "C245",
+     "name": "스피어 피싱",
+     "key": "특정 대상을 향한 창.",
+     "definition": "특정 개인이나 조직을 겨냥해 맞춤형 미끼로 정보를 탈취한다.",
+     "difference": "불특정 다수에게 같은 미끼를 보내는 일반 피싱과 구분한다.",
+     "mnemonic": "특정 대상을 향한 창.",
+     "goal": "판별 기준: 특정 대상을 향한 창."
+    }
+   ],
+   "memory_aids": [],
+   "example": "유리병 일기의 운영 계정으로 위장한 맞춤 메일은 스피어 피싱 관점, 신뢰한 배포 의존성이 변조되는 것은 공급망 공격 관점으로 살펴볼 수 있다. 로그를 읽을 때 정보 수집, 신원 위조, 메모리 경계 침범을 한 종류로 묶지 않는다.",
+   "example_label": "유리병 일기 대입·학습용 조건 (실제 구조와 구분)",
+   "diagram": {
+    "src": "u9-intrusion.png",
+    "alt": "침투 경로와 메모리 보호 — 통신 스니핑 / ARP 위조 / 메모리 버퍼 경계 / ASLR / 침투 경로 피싱 / 공급망 / APT"
+   },
+   "compare": [
+    [
+     "스니핑",
+     "ARP 스푸핑",
+     "신원이나 주소를 속이는 스푸핑과 구분한다. 단순 IP 헤더의 출발지 위조와 구분한다."
+    ]
+   ],
+   "recall": "엿듣기·위조·경계 침범·공급 경로 침해를 구별한다. 화면을 가리고 대표 장면에 연결해 설명해보자.",
+   "source_ids": [
+    "V17",
+    "corrections"
+   ],
+   "questions": [
+    {
+     "id": "PB9-intrusion-1",
+     "unit": "9-1",
+     "concept_ids": [
+      "C236",
+      "C237",
+      "C239"
+     ],
+     "type": "실전형 창작·적용",
+     "prompt": "통신 엿듣기, IP-MAC 대응 위조, 주소 배치 무작위화를 순서대로 쓰시오.",
+     "answer": "스니핑, ARP 스푸핑, ASLR",
+     "accepted_answers": [
+      "스니핑, ARP 스푸핑, ASLR"
+     ],
+     "rubric": [
+      "스니핑, ARP 스푸핑, ASLR",
+      "핵심 용어와 이유를 의미로 판정한다. 표현 차이만으로 감점하지 않는다."
+     ],
+     "explanation": "공격 행위와 방어 기법을 함께 구별한다.",
+     "mnemonic": "엿듣기. / IP의 MAC 안내를 속인다. / 주소를 매번 다르게.",
+     "importance": 2,
+     "difficulty": "기초~중",
+     "source_ids": [
+      "V17",
+      "corrections"
+     ],
+     "origin": "창작",
+     "reference": null,
+     "variant": null,
+     "hints": [
+      "묻는 대상과 판단 기준을 먼저 나눈다.",
+      "분류·방향·계산 조건을 확인한다."
+     ],
+     "verification": "기존 개념 정의·교정 메모와 문항 조건을 대조하고 답과 해설의 일치 여부를 검토했다. 공식 기출 인증이 아닌 창작 문항 검토다.",
+     "created_at": "2026-10-22"
+    },
+    {
+     "id": "PB9-intrusion-2",
+     "unit": "9-1",
+     "concept_ids": [
+      "C244",
+      "C245"
+     ],
+     "type": "실전형 창작·적용",
+     "prompt": "개발자가 신뢰한 패키지 업데이트를 변조하는 공격과 담당자에게 맞춤형 가짜 운영 알림을 보내는 공격은?",
+     "answer": "공급망 공격, 스피어 피싱",
+     "accepted_answers": [
+      "공급망 공격, 스피어 피싱"
+     ],
+     "rubric": [
+      "공급망 공격, 스피어 피싱",
+      "핵심 용어와 이유를 의미로 판정한다. 표현 차이만으로 감점하지 않는다."
+     ],
+     "explanation": "신뢰하는 공급 경로와 표적 맞춤 미끼를 각각 이용한다.",
+     "mnemonic": "믿는 공급 경로를 타고. / 특정 대상을 향한 창.",
+     "importance": 2,
+     "difficulty": "기초~중",
+     "source_ids": [
+      "V17",
+      "corrections"
+     ],
+     "origin": "창작",
+     "reference": null,
+     "variant": null,
+     "hints": [
+      "묻는 대상과 판단 기준을 먼저 나눈다.",
+      "분류·방향·계산 조건을 확인한다."
+     ],
+     "verification": "기존 개념 정의·교정 메모와 문항 조건을 대조하고 답과 해설의 일치 여부를 검토했다. 공식 기출 인증이 아닌 창작 문항 검토다.",
+     "created_at": "2026-10-22"
+    }
+   ],
+   "exam_focus": {
+    "priority": "핵심 구별",
+    "must_know": "엿듣기·위조·경계 침범·공급 경로 침해를 구별한다.",
+    "steps": [
+     "엿듣기·위조·경계 침범·공급 경로 침해를 구별한다. 화면을 가리고 대표 장면에 연결해 설명해보자."
+    ],
+    "trap": "신원이나 주소를 속이는 스푸핑과 구분한다. 단순 IP 헤더의 출발지 위조와 구분한다.",
+    "stop_line": "신기술 이름을 무작정 늘리지 않는다. 원리와 기존 비교쌍부터.",
+    "pack_id": "security",
+    "evidence_ids": []
+   }
+  },
+  {
+   "id": "access",
+   "unit": "9-1",
+   "tab_title": "신원과 권한의 결정",
+   "title": "신원과 권한의 결정",
+   "hook": "인증 후에도 자원별 인가가 필요하며 통제 모델의 기준을 구별한다.",
+   "goal": "인증 후에도 자원별 인가가 필요하며 통제 모델의 기준을 구별한다.",
+   "category": "보안 설계·암호·접근 통제",
+   "concepts": [
+    {
+     "id": "C246",
+     "name": "인증",
+     "key": "너는 누구인가.",
+     "definition": "주체가 주장하는 신원이 맞는지 확인한다.",
+     "difference": "접근 권한을 결정하는 인가와 구분한다.",
+     "mnemonic": "너는 누구인가.",
+     "goal": "판별 기준: 너는 누구인가.",
+     "association": "입구에서 신분증이 진짜인지 확인한다."
+    },
+    {
+     "id": "C247",
+     "name": "인가",
+     "key": "무엇을 해도 되는가.",
+     "definition": "인증된 주체가 어떤 자원과 동작을 사용할 수 있는지 결정한다.",
+     "difference": "암호를 확인하는 인증과 구분한다.",
+     "mnemonic": "무엇을 해도 되는가.",
+     "goal": "판별 기준: 무엇을 해도 되는가.",
+     "association": "신분 확인 뒤 어느 일기 방에 들어갈 수 있는지 확인한다."
+    },
+    {
+     "id": "C248",
+     "name": "DAC",
+     "key": "소유자가 정한다.",
+     "definition": "자원 소유자가 접근 권한을 설정하는 방식이다.",
+     "difference": "보안 등급과 중앙 정책 중심 MAC과 구분한다.",
+     "mnemonic": "소유자가 정한다.",
+     "goal": "판별 기준: 소유자가 정한다.",
+     "english": {
+      "full": "Discretionary Access Control",
+      "meaning": "소유자 재량에 기반한 접근 통제다."
+     }
+    },
+    {
+     "id": "C249",
+     "name": "MAC",
+     "key": "등급과 정책이 정한다.",
+     "definition": "보안 등급과 중앙 정책에 따라 접근을 강제한다.",
+     "difference": "역할 기반 RBAC와 같은 약어로 혼동하지 않는다.",
+     "mnemonic": "등급과 정책이 정한다.",
+     "goal": "판별 기준: 등급과 정책이 정한다.",
+     "english": {
+      "full": "Mandatory Access Control",
+      "meaning": "중앙 등급·정책을 강제하는 접근 통제다. 여기서 MAC은 네트워크 주소 약어가 아니다."
+     }
+    },
+    {
+     "id": "C250",
+     "name": "RBAC",
+     "key": "역할이 권한을 가진다.",
+     "definition": "역할에 권한을 부여하고 사용자에게 역할을 연결한다.",
+     "difference": "자원 소유자 임의 판단만으로 정의되는 DAC와 다르다.",
+     "mnemonic": "역할이 권한을 가진다.",
+     "goal": "판별 기준: 역할이 권한을 가진다.",
+     "english": {
+      "full": "Role-Based Access Control",
+      "meaning": "역할에 권한을 연결한다."
+     }
+    },
+    {
+     "id": "C251",
+     "name": "벨 라파듈라",
+     "key": "비밀은 위를 읽지 않고 아래로 쓰지 않기.",
+     "definition": "기밀성을 위해 상위 등급 읽기와 하위 등급 쓰기를 제한한다.",
+     "difference": "무결성을 위한 비바 모델과 방향이 반대다.",
+     "mnemonic": "비밀은 위를 읽지 않고 아래로 쓰지 않기.",
+     "goal": "판별 기준: 비밀은 위를 읽지 않고 아래로 쓰지 않기.",
+     "association": "비밀 등급 위를 읽거나 아래로 쓰면 정보가 샐 수 있어 막는다."
+    },
+    {
+     "id": "C252",
+     "name": "비바",
+     "key": "깨끗한 데이터는 아래를 읽지 않기.",
+     "definition": "무결성을 위해 하위 등급 읽기와 상위 등급 쓰기를 제한한다.",
+     "difference": "기밀성 모델의 규칙과 혼동하지 않는다.",
+     "mnemonic": "깨끗한 데이터는 아래를 읽지 않기.",
+     "goal": "판별 기준: 깨끗한 데이터는 아래를 읽지 않기.",
+     "association": "낮은 신뢰 자료를 읽거나 높은 신뢰 공간에 쓰는 오염 경로를 막는다."
+    }
+   ],
+   "memory_aids": [
+    {
+     "cue": "지소생특",
+     "scope": "인증에 쓰는 증거",
+     "meaning": "지식 · 소지 · 생체 · 특징 기반",
+     "association": "아는 비밀번호, 가진 기기, 생체 정보, 행동 특징처럼 신원을 입증하는 근거를 붙인다.",
+     "goal": "인증에 쓰는 증거의 항목과 구별 기준을 떠올린다.",
+     "kind": "두문자·의미 연결",
+     "note": "분류 체계에 따라 행동 특징을 생체 범주에 포함하기도 한다."
+    },
+    {
+     "cue": "벨기비무",
+     "scope": "접근 통제 모델의 목표",
+     "meaning": "벨 라파듈라: 기밀성 · 비바: 무결성",
+     "association": "벨은 비밀이 아래로 새지 않게, 비바는 낮은 신뢰 정보가 위를 오염시키지 않게 막는 방향을 그린다.",
+     "goal": "접근 통제 모델의 목표의 항목과 구별 기준을 떠올린다.",
+     "kind": "두문자·의미 연결",
+     "note": "목록의 보충 용어는 원자료 범위이며 별도 핵심 개념 카드를 늘리지 않는다.",
+     "word_hook": {
+      "phrase": "벨기에의 비무",
+      "mapping": "벨기=벨 라파듈라·기밀성 · 비무=비바·무결성",
+      "note": "벨기에라는 익숙한 소리와 무술 겨루기인 비무를 빌린다. 인물·국가에 대한 사실이 아닌 소리 연상이다."
+     }
+    }
+   ],
+   "example": "일기 API에서 로그인했다는 사실만으로 다른 사람의 비공개 일기를 읽을 수는 없다. 신원 확인 후 소유자·공유 정책을 검사해야 한다. 소유자가 권한을 정하는 DAC, 중앙 등급의 MAC, 역할의 RBAC는 정책을 결정하는 기준이 다르다.",
+   "example_label": "유리병 일기 대입·학습용 조건 (실제 구조와 구분)",
+   "diagram": {
+    "src": "u9-access.png",
+    "alt": "신원과 권한의 결정 — 인증 누구인가 / 인가 이 자원에 허용되는가 / 허용된 동작 실행"
+   },
+   "compare": [
+    [
+     "인증",
+     "인가",
+     "접근 권한을 결정하는 인가와 구분한다. 암호를 확인하는 인증과 구분한다."
+    ]
+   ],
+   "recall": "인증 후에도 자원별 인가가 필요하며 통제 모델의 기준을 구별한다. 화면을 가리고 대표 장면에 연결해 설명해보자.",
+   "source_ids": [
+    "V17",
+    "corrections"
+   ],
+   "questions": [
+    {
+     "id": "PB9-access-1",
+     "unit": "9-1",
+     "concept_ids": [
+      "C246",
+      "C247"
+     ],
+     "type": "실전형 창작·적용",
+     "prompt": "로그인은 성공했지만 남의 일기 조회가 거절되었다. 신원 확인과 권한 판단은 각각?",
+     "answer": "인증, 인가",
+     "accepted_answers": [
+      "인증, 인가"
+     ],
+     "rubric": [
+      "인증, 인가",
+      "핵심 용어와 이유를 의미로 판정한다. 표현 차이만으로 감점하지 않는다."
+     ],
+     "explanation": "인증 성공이 모든 자원 접근 허가를 의미하지 않는다.",
+     "mnemonic": "너는 누구인가. / 무엇을 해도 되는가.",
+     "importance": 2,
+     "difficulty": "기초~중",
+     "source_ids": [
+      "V17",
+      "corrections"
+     ],
+     "origin": "창작",
+     "reference": null,
+     "variant": null,
+     "hints": [
+      "묻는 대상과 판단 기준을 먼저 나눈다.",
+      "분류·방향·계산 조건을 확인한다."
+     ],
+     "verification": "기존 개념 정의·교정 메모와 문항 조건을 대조하고 답과 해설의 일치 여부를 검토했다. 공식 기출 인증이 아닌 창작 문항 검토다.",
+     "created_at": "2026-10-22"
+    },
+    {
+     "id": "PB9-access-2",
+     "unit": "9-1",
+     "concept_ids": [
+      "C248",
+      "C249",
+      "C250"
+     ],
+     "type": "실전형 창작·적용",
+     "prompt": "소유자 결정·중앙 보안 등급·역할별 권한에 대응하는 접근 통제 약어는?",
+     "answer": "DAC, MAC, RBAC",
+     "accepted_answers": [
+      "DAC, MAC, RBAC"
+     ],
+     "rubric": [
+      "DAC, MAC, RBAC",
+      "핵심 용어와 이유를 의미로 판정한다. 표현 차이만으로 감점하지 않는다."
+     ],
+     "explanation": "MAC을 역할 기반이라고 외우지 않는다.",
+     "mnemonic": "소유자가 정한다. / 등급과 정책이 정한다. / 역할이 권한을 가진다.",
+     "importance": 2,
+     "difficulty": "기초~중",
+     "source_ids": [
+      "V17",
+      "corrections"
+     ],
+     "origin": "창작",
+     "reference": null,
+     "variant": null,
+     "hints": [
+      "묻는 대상과 판단 기준을 먼저 나눈다.",
+      "분류·방향·계산 조건을 확인한다."
+     ],
+     "verification": "기존 개념 정의·교정 메모와 문항 조건을 대조하고 답과 해설의 일치 여부를 검토했다. 공식 기출 인증이 아닌 창작 문항 검토다.",
+     "created_at": "2026-10-22"
+    }
+   ],
+   "exam_focus": {
+    "priority": "핵심 구별",
+    "must_know": "인증 후에도 자원별 인가가 필요하며 통제 모델의 기준을 구별한다.",
+    "steps": [
+     "인증 후에도 자원별 인가가 필요하며 통제 모델의 기준을 구별한다. 화면을 가리고 대표 장면에 연결해 설명해보자."
+    ],
+    "trap": "접근 권한을 결정하는 인가와 구분한다. 암호를 확인하는 인증과 구분한다.",
+    "stop_line": "신기술 이름을 무작정 늘리지 않는다. 원리와 기존 비교쌍부터.",
+    "pack_id": "security",
+    "evidence_ids": []
+   }
+  },
+  {
+   "id": "cryptography",
+   "unit": "9-1",
+   "tab_title": "암호화·해시·서명",
+   "title": "암호화·해시·서명",
+   "hook": "복원·요약·서명 검증의 목적과 키의 역할을 구분한다.",
+   "goal": "복원·요약·서명 검증의 목적과 키의 역할을 구분한다.",
+   "category": "보안 설계·암호·접근 통제",
+   "concepts": [
+    {
+     "id": "C253",
+     "name": "대칭키 암호",
+     "key": "한 비밀키를 공유.",
+     "definition": "같은 비밀키로 암호화와 복호화를 수행한다.",
+     "difference": "공개키·개인키 쌍을 사용하는 방식과 구분한다.",
+     "mnemonic": "한 비밀키를 공유.",
+     "goal": "판별 기준: 한 비밀키를 공유.",
+     "association": "같은 비밀 열쇠로 잠그고 연다."
+    },
+    {
+     "id": "C254",
+     "name": "비대칭키 암호",
+     "key": "공개·개인의 두 열쇠.",
+     "definition": "연관된 공개키와 개인키를 구분해 사용한다.",
+     "difference": "양쪽이 동일 비밀키만 공유하는 방식은 아니다.",
+     "mnemonic": "공개·개인의 두 열쇠.",
+     "goal": "판별 기준: 공개·개인의 두 열쇠.",
+     "association": "서로 연관된 공개·개인 열쇠를 역할별로 나눈다."
+    },
+    {
+     "id": "C255",
+     "name": "AES",
+     "key": "블록은 128, 키는 세 선택.",
+     "definition": "128비트 블록과 128·192·256비트 키를 사용하는 대칭키 암호다.",
+     "difference": "키 길이와 블록 길이를 혼동하지 않는다.",
+     "mnemonic": "블록은 128, 키는 세 선택.",
+     "goal": "판별 기준: 블록은 128, 키는 세 선택.",
+     "association": "블록 상자 크기는 128로 고정하고 열쇠 크기만 128·192·256으로 바꾼다.",
+     "english": {
+      "full": "Advanced Encryption Standard",
+      "meaning": "대칭키 블록 암호 표준이다."
+     }
+    },
+    {
+     "id": "C256",
+     "name": "DES",
+     "key": "옛 암호, 키 56.",
+     "definition": "64비트 블록과 유효 56비트 키를 사용하는 과거 대칭키 암호다.",
+     "difference": "현대 실무에서 충분히 안전한 기본 선택으로 권하지 않는다.",
+     "mnemonic": "옛 암호, 키 56.",
+     "goal": "판별 기준: 옛 암호, 키 56.",
+     "english": {
+      "full": "Data Encryption Standard",
+      "meaning": "과거의 대칭키 블록 암호 표준 명칭이다."
+     }
+    },
+    {
+     "id": "C257",
+     "name": "RSA",
+     "key": "인수분해가 어렵다.",
+     "definition": "큰 수의 소인수분해 어려움을 기반으로 하는 공개키 암호 체계다.",
+     "difference": "AES 같은 대칭키 블록 암호가 아니다.",
+     "mnemonic": "인수분해가 어렵다.",
+     "goal": "판별 기준: 인수분해가 어렵다.",
+     "english": {
+      "full": "Rivest–Shamir–Adleman",
+      "meaning": "세 연구자의 이름에서 유래한다."
+     }
+    },
+    {
+     "id": "C258",
+     "name": "디피 헬만",
+     "key": "공유키를 합의.",
+     "definition": "공개 채널에서 공유 비밀을 합의하는 키 교환 방식이다.",
+     "difference": "그 자체만으로 상대 신원 인증이 완성되는 것은 아니다.",
+     "mnemonic": "공유키를 합의.",
+     "goal": "판별 기준: 공유키를 합의.",
+     "association": "공개 채널에서 공유 비밀을 합의하되 상대 신분 확인은 별도 선으로 남긴다."
+    },
+    {
+     "id": "C259",
+     "name": "해시",
+     "key": "원문 대신 지문.",
+     "definition": "임의 길이 입력을 고정 길이 요약값으로 변환하며 원문 복원을 목적으로 하지 않는다.",
+     "difference": "복호화 가능한 암호화와 동일하지 않다.",
+     "mnemonic": "원문 대신 지문.",
+     "goal": "판별 기준: 원문 대신 지문.",
+     "association": "문서를 지문으로 바꾼다고 지문에서 문서를 복원할 수는 없다."
+    },
+    {
+     "id": "C260",
+     "name": "전자서명",
+     "key": "개인키 서명, 공개키 검증.",
+     "definition": "개인키로 서명하고 공개키로 검증하여 무결성과 서명자 확인을 돕는다.",
+     "difference": "서명만으로 메시지 기밀성이 보장되지는 않는다.",
+     "mnemonic": "개인키 서명, 공개키 검증.",
+     "goal": "판별 기준: 개인키 서명, 공개키 검증.",
+     "association": "본인만 가진 키로 서명하고 공개된 키로 다른 사람이 확인한다."
+    }
+   ],
+   "memory_aids": [],
+   "example": "유리병 일기 본문은 나중에 읽어야 하므로 복호화 가능한 암호화가 필요하다. 응용 계층에서 대칭키로 암호화하는 방식이 그 예다. 반면 해시는 원문 복원이 목적이 아니다. 전자서명은 개인키로 서명하고 공개키로 검증하며, 내용 자체를 숨기는 기능과 구분한다.",
+   "example_label": "유리병 일기 대입·학습용 조건 (실제 구조와 구분)",
+   "diagram": {
+    "src": "detail-encryption.svg",
+    "alt": "유리병 일기 본문의 응용 계층 대칭키 암호화와 대응 키의 역할"
+   },
+   "compare": [
+    [
+     "대칭키 암호",
+     "비대칭키 암호",
+     "공개키·개인키 쌍을 사용하는 방식과 구분한다. 양쪽이 동일 비밀키만 공유하는 방식은 아니다."
+    ]
+   ],
+   "recall": "복원·요약·서명 검증의 목적과 키의 역할을 구분한다. 화면을 가리고 대표 장면에 연결해 설명해보자.",
+   "source_ids": [
+    "V17",
+    "corrections",
+    "diary-encryption"
+   ],
+   "questions": [
+    {
+     "id": "PB9-cryptography-1",
+     "unit": "9-1",
+     "concept_ids": [
+      "C255"
+     ],
+     "type": "실전형 창작·적용",
+     "prompt": "AES-256에서 블록 크기와 키 크기는 각각 몇 비트인가?",
+     "answer": "블록 128비트, 키 256비트",
+     "accepted_answers": [
+      "블록 128비트, 키 256비트"
+     ],
+     "rubric": [
+      "블록 128비트, 키 256비트",
+      "핵심 용어와 이유를 의미로 판정한다. 표현 차이만으로 감점하지 않는다."
+     ],
+     "explanation": "AES의 블록은 128비트이며 키 길이와 구별한다.",
+     "mnemonic": "블록은 128, 키는 세 선택.",
+     "importance": 2,
+     "difficulty": "기초~중",
+     "source_ids": [
+      "V17",
+      "corrections"
+     ],
+     "origin": "창작",
+     "reference": null,
+     "variant": null,
+     "hints": [
+      "묻는 대상과 판단 기준을 먼저 나눈다.",
+      "분류·방향·계산 조건을 확인한다."
+     ],
+     "verification": "기존 개념 정의·교정 메모와 문항 조건을 대조하고 답과 해설의 일치 여부를 검토했다. 공식 기출 인증이 아닌 창작 문항 검토다.",
+     "created_at": "2026-10-22"
+    },
+    {
+     "id": "PB9-cryptography-2",
+     "unit": "9-1",
+     "concept_ids": [
+      "C259",
+      "C260"
+     ],
+     "type": "실전형 창작 · 단답·사례 판단",
+     "prompt": "일기 원문에서 고정 길이 값을 구하되 원문 복원을 목적으로 하지 않는 함수는 (가)이다. 전자서명을 만들 때 서명자는 자신의 (나)를 사용하며 검증자는 서명자의 (다)를 사용한다. 세 빈칸을 쓰시오.",
+     "answer": "(가) 해시, (나) 개인키, (다) 공개키",
+     "accepted_answers": [
+      "(가) 해시, (나) 개인키, (다) 공개키"
+     ],
+     "rubric": [
+      "일방향 요약 함수인 해시 (1/3).",
+      "서명 생성에 개인키 (1/3).",
+      "검증에 서명자의 공개키 (1/3)."
+     ],
+     "explanation": "전자서명은 무결성과 서명자 확인에 쓰인다. 본문을 나중에 복원해야 하는 저장 암호화를 해시로 대체할 수는 없다.",
+     "mnemonic": "원문 대신 지문. / 개인키 서명, 공개키 검증.",
+     "importance": 2,
+     "difficulty": "기초~중",
+     "source_ids": [
+      "V17",
+      "corrections"
+     ],
+     "origin": "창작",
+     "reference": null,
+     "variant": null,
+     "hints": [
+      "묻는 대상과 판단 기준을 먼저 나눈다.",
+      "분류·방향·계산 조건을 확인한다."
+     ],
+     "verification": "문항 조건·모범답·항목별 채점 기준을 대조했다. 학습용 부분 점수이며 공식 채점 기준은 아니다.",
+     "created_at": "2026-10-22",
+     "updated_at": "2026-10-23"
+    }
+   ],
+   "exam_focus": {
+    "priority": "핵심 구별",
+    "must_know": "복원·요약·서명 검증의 목적과 키의 역할을 구분한다.",
+    "steps": [
+     "복원·요약·서명 검증의 목적과 키의 역할을 구분한다. 화면을 가리고 대표 장면에 연결해 설명해보자."
+    ],
+    "trap": "공개키·개인키 쌍을 사용하는 방식과 구분한다. 양쪽이 동일 비밀키만 공유하는 방식은 아니다.",
+    "stop_line": "신기술 이름을 무작정 늘리지 않는다. 원리와 기존 비교쌍부터.",
+    "pack_id": "security",
+    "evidence_ids": []
+   }
+  },
+  {
+   "id": "web-threats",
+   "unit": "9-2",
+   "tab_title": "입력이 해석되는 위치",
+   "title": "입력이 해석되는 위치",
+   "hook": "브라우저 스크립트·위조 요청·SQL 구조 변경을 나눠 대응한다.",
+   "goal": "브라우저 스크립트·위조 요청·SQL 구조 변경을 나눠 대응한다.",
+   "category": "보안 구현·업무 연속성",
+   "concepts": [
+    {
+     "id": "C261",
+     "name": "XSS",
+     "key": "브라우저에서 악성 스크립트.",
+     "definition": "공격자 스크립트가 신뢰된 웹 문맥에서 실행되도록 하는 취약점이다.",
+     "difference": "사용자 권한으로 요청을 위조하는 CSRF와 구분한다.",
+     "mnemonic": "브라우저에서 악성 스크립트.",
+     "goal": "판별 기준: 브라우저에서 악성 스크립트.",
+     "english": {
+      "full": "Cross-Site Scripting",
+      "meaning": "웹 문맥에서 공격자 스크립트가 실행되는 문제다."
+     }
+    },
+    {
+     "id": "C262",
+     "name": "CSRF",
+     "key": "사용자의 권한으로 요청 위조.",
+     "definition": "로그인된 사용자의 권한으로 원치 않는 요청이 전송되도록 유도한다.",
+     "difference": "악성 스크립트 실행 자체가 반드시 필요한 것은 아니다.",
+     "mnemonic": "사용자의 권한으로 요청 위조.",
+     "goal": "판별 기준: 사용자의 권한으로 요청 위조.",
+     "english": {
+      "full": "Cross-Site Request Forgery",
+      "meaning": "사용자의 권한으로 원치 않는 요청을 위조한다."
+     }
+    },
+    {
+     "id": "C263",
+     "name": "SQL 인젝션",
+     "key": "입력은 값으로, SQL은 구조로.",
+     "definition": "외부 입력이 SQL 구문에 섞여 질의의 의도를 바꾼다.",
+     "difference": "문자열을 그대로 이어 붙이고 비밀 URL만 쓰는 것은 충분한 방어가 아니다.",
+     "mnemonic": "입력은 값으로, SQL은 구조로.",
+     "goal": "판별 기준: 입력은 값으로, SQL은 구조로.",
+     "english": {
+      "full": "Structured Query Language Injection",
+      "meaning": "입력값이 질의 구조에 끼어들게 하는 문제다."
+     }
+    },
+    {
+     "id": "C264",
+     "name": "파라미터 바인딩",
+     "key": "구조와 값을 분리.",
+     "definition": "SQL 구조와 입력값을 분리해 값이 구문으로 해석되지 않게 한다.",
+     "difference": "테이블 이름 등 모든 동적 식별자를 매개변수로 처리할 수 있는 것은 아니다.",
+     "mnemonic": "구조와 값을 분리.",
+     "goal": "판별 기준: 구조와 값을 분리."
+    }
+   ],
+   "memory_aids": [
+    {
+     "cue": "입보시 에코캡아",
+     "scope": "시큐어 코딩 점검 영역",
+     "meaning": "입력 · 보안 기능 · 시간/상태 · 에러 · 코드 오류 · 캡슐화 · API 오용",
+     "association": "요청 입구부터 권한, 동시 상태, 실패 처리, 내부 노출, API 사용까지 경로를 따라 점검한다.",
+     "goal": "시큐어 코딩 점검 영역의 항목과 구별 기준을 떠올린다.",
+     "kind": "두문자·의미 연결",
+     "note": "목록의 보충 용어는 원자료 범위이며 별도 핵심 개념 카드를 늘리지 않는다."
+    }
+   ],
+   "example": "일기 공유를 웹으로 제공한다고 가정하자. 본문이 스크립트로 실행되면 XSS, 로그인 권한으로 원치 않는 변경 요청이 전송되면 CSRF, 검색어가 SQL 구조를 바꾸면 SQL 인젝션이다. SQL은 바인딩하고 화면 출력은 문맥에 맞게 인코딩하며 요청 진위도 별도로 확인한다.",
+   "example_label": "유리병 일기 대입·학습용 조건 (실제 구조와 구분)",
+   "diagram": {
+    "src": "u9-web-threats.png",
+    "alt": "입력이 해석되는 위치 — 브라우저 실행 XSS / 권한을 이용한 요청 CSRF / DB 질의 해석 SQL Injection"
+   },
+   "compare": [
+    [
+     "XSS",
+     "CSRF",
+     "사용자 권한으로 요청을 위조하는 CSRF와 구분한다. 악성 스크립트 실행 자체가 반드시 필요한 것은 아니다."
+    ]
+   ],
+   "recall": "브라우저 스크립트·위조 요청·SQL 구조 변경을 나눠 대응한다. 화면을 가리고 대표 장면에 연결해 설명해보자.",
+   "source_ids": [
+    "V18",
+    "corrections",
+    "owasp-sql"
+   ],
+   "questions": [
+    {
+     "id": "PB9-web-threats-1",
+     "unit": "9-2",
+     "concept_ids": [
+      "C261",
+      "C262"
+     ],
+     "type": "실전형 창작·적용",
+     "prompt": "웹 본문에 넣은 스크립트 실행과 로그인 사용자의 권한을 이용한 원치 않는 요청을 각각 무엇이라 하는가?",
+     "answer": "XSS, CSRF",
+     "accepted_answers": [
+      "XSS, CSRF"
+     ],
+     "rubric": [
+      "XSS, CSRF",
+      "핵심 용어와 이유를 의미로 판정한다. 표현 차이만으로 감점하지 않는다."
+     ],
+     "explanation": "실행 위치와 요청 권한 악용을 구별한다.",
+     "mnemonic": "브라우저에서 악성 스크립트. / 사용자의 권한으로 요청 위조.",
+     "importance": 2,
+     "difficulty": "기초~중",
+     "source_ids": [
+      "V18",
+      "corrections",
+      "owasp-sql"
+     ],
+     "origin": "창작",
+     "reference": null,
+     "variant": null,
+     "hints": [
+      "묻는 대상과 판단 기준을 먼저 나눈다.",
+      "분류·방향·계산 조건을 확인한다."
+     ],
+     "verification": "기존 개념 정의·교정 메모와 문항 조건을 대조하고 답과 해설의 일치 여부를 검토했다. 공식 기출 인증이 아닌 창작 문항 검토다.",
+     "created_at": "2026-10-22"
+    },
+    {
+     "id": "PB9-web-threats-2",
+     "unit": "9-2",
+     "concept_ids": [
+      "C263",
+      "C264"
+     ],
+     "type": "실전형 창작 · 코드·보안 판단",
+     "prompt": "다음 Java 유사 코드는 일기 검색의 입력값이 SQL 구조가 되지 않도록 바꾼 것이다. 적용한 방어 기법을 쓰고, 테이블 이름을 사용자 입력으로 받아야 할 때 추가로 필요한 처리를 한 가지 쓰시오.\n```java\nPreparedStatement s = connection.prepareStatement(\n  \"SELECT id FROM Diary WHERE title = ?\");\ns.setString(1, keyword);\n```",
+     "answer": "파라미터 바인딩(매개변수화 질의); 테이블 이름은 허용목록으로 검증·매핑",
+     "accepted_answers": [
+      "파라미터 바인딩(매개변수화 질의); 테이블 이름은 허용목록으로 검증·매핑"
+     ],
+     "rubric": [
+      "구조와 값을 나누는 바인딩/매개변수화 질의 (1/2).",
+      "식별자는 보통 값처럼 바인딩할 수 없으므로 허용목록 등 제한 (1/2)."
+     ],
+     "explanation": "PreparedStatement의 값 바인딩과 동적인 SQL 식별자 처리는 다르다. 인용부호 제거만으로 안전하다고 판단하지 않는다.",
+     "mnemonic": "입력은 값으로, SQL은 구조로. / 구조와 값을 분리.",
+     "importance": 2,
+     "difficulty": "기초~중",
+     "source_ids": [
+      "V18",
+      "corrections",
+      "owasp-sql"
+     ],
+     "origin": "창작",
+     "reference": null,
+     "variant": null,
+     "hints": [
+      "묻는 대상과 판단 기준을 먼저 나눈다.",
+      "분류·방향·계산 조건을 확인한다."
+     ],
+     "verification": "문항 조건·모범답·항목별 채점 기준을 대조했다. 학습용 부분 점수이며 공식 채점 기준은 아니다.",
+     "created_at": "2026-10-22",
+     "updated_at": "2026-10-23"
+    }
+   ],
+   "exam_focus": {
+    "priority": "핵심 구별",
+    "must_know": "브라우저 스크립트·위조 요청·SQL 구조 변경을 나눠 대응한다.",
+    "steps": [
+     "브라우저 스크립트·위조 요청·SQL 구조 변경을 나눠 대응한다. 화면을 가리고 대표 장면에 연결해 설명해보자."
+    ],
+    "trap": "사용자 권한으로 요청을 위조하는 CSRF와 구분한다. 악성 스크립트 실행 자체가 반드시 필요한 것은 아니다.",
+    "stop_line": "신기술 이름을 무작정 늘리지 않는다. 원리와 기존 비교쌍부터.",
+    "pack_id": "security",
+    "evidence_ids": []
+   }
+  },
+  {
+   "id": "security-controls",
+   "unit": "9-2",
+   "tab_title": "어디서 탐지하고 막나",
+   "title": "어디서 탐지하고 막나",
+   "hook": "네트워크 진입·웹 요청·침입·데이터 반출의 통제 지점을 구별한다.",
+   "goal": "네트워크 진입·웹 요청·침입·데이터 반출의 통제 지점을 구별한다.",
+   "category": "보안 구현·업무 연속성",
+   "concepts": [
+    {
+     "id": "C265",
+     "name": "방화벽",
+     "key": "통신 출입 규칙.",
+     "definition": "정책에 따라 네트워크 통신을 허용하거나 차단한다.",
+     "difference": "모든 웹 응용 취약점을 방화벽 하나로 해결하지 않는다.",
+     "mnemonic": "통신 출입 규칙.",
+     "goal": "판별 기준: 통신 출입 규칙."
+    },
+    {
+     "id": "C266",
+     "name": "WAF",
+     "key": "웹 요청을 살펴본다.",
+     "definition": "HTTP 등 웹 요청을 분석하여 응용 공격을 탐지·차단한다.",
+     "difference": "일반 패킷 필터만과 동일한 것은 아니다.",
+     "mnemonic": "웹 요청을 살펴본다.",
+     "goal": "판별 기준: 웹 요청을 살펴본다.",
+     "english": {
+      "full": "Web Application Firewall",
+      "meaning": "웹 응용 요청을 검사하는 방화벽이다."
+     }
+    },
+    {
+     "id": "C267",
+     "name": "IDS",
+     "key": "탐지하고 알림.",
+     "definition": "침입 징후를 관찰하여 탐지하고 알린다.",
+     "difference": "차단 자체가 핵심인 IPS와 구분한다.",
+     "mnemonic": "탐지하고 알림.",
+     "goal": "판별 기준: 탐지하고 알림.",
+     "english": {
+      "full": "Intrusion Detection System",
+      "meaning": "침입을 탐지한다."
+     }
+    },
+    {
+     "id": "C268",
+     "name": "IPS",
+     "key": "탐지 후 막기.",
+     "definition": "침입을 탐지하며 공격 트래픽 차단 등 대응을 수행한다.",
+     "difference": "단순히 경보만 발생시키는 IDS와 구분한다.",
+     "mnemonic": "탐지 후 막기.",
+     "goal": "판별 기준: 탐지 후 막기.",
+     "english": {
+      "full": "Intrusion Prevention System",
+      "meaning": "침입을 탐지하고 방지·차단한다."
+     }
+    },
+    {
+     "id": "C269",
+     "name": "NAC",
+     "key": "접속 전 자격 검사.",
+     "definition": "기기·사용자 신원과 보안 상태에 따라 네트워크 접속을 통제한다.",
+     "difference": "웹 SQL 구문만 검사하는 WAF와 구분한다.",
+     "mnemonic": "접속 전 자격 검사.",
+     "goal": "판별 기준: 접속 전 자격 검사.",
+     "english": {
+      "full": "Network Access Control",
+      "meaning": "네트워크 접속 자격을 통제한다."
+     }
+    },
+    {
+     "id": "C270",
+     "name": "DLP",
+     "key": "자료가 밖으로 나가는 길 관리.",
+     "definition": "중요 데이터의 외부 유출을 탐지하고 제어한다.",
+     "difference": "모든 데이터의 백업을 만드는 시스템과 구분한다.",
+     "mnemonic": "자료가 밖으로 나가는 길 관리.",
+     "goal": "판별 기준: 자료가 밖으로 나가는 길 관리.",
+     "english": {
+      "full": "Data Loss Prevention",
+      "meaning": "중요 데이터 유출을 방지한다."
+     }
+    },
+    {
+     "id": "C271",
+     "name": "VPN",
+     "key": "공유망 안의 사설 통로.",
+     "definition": "공유 네트워크 위에 터널 등으로 사설 통신 경로를 구성한다.",
+     "difference": "VPN을 쓰면 단말의 모든 악성코드가 제거되는 것은 아니다.",
+     "mnemonic": "공유망 안의 사설 통로.",
+     "goal": "판별 기준: 공유망 안의 사설 통로.",
+     "english": {
+      "full": "Virtual Private Network",
+      "meaning": "공유망 위의 가상 사설 통신 경로다."
+     }
+    }
+   ],
+   "memory_aids": [],
+   "example": "일기 서비스 운영 구조를 검토할 때 네트워크 허용 정책, HTTP 공격 검사, 장비 접속 자격, 민감 데이터 외부 전송은 서로 다른 통제 지점이다. IDS는 경보 중심, IPS는 차단까지 수행한다. VPN으로 접속해도 응용의 권한 검사나 단말 보안이 없어지는 것은 아니다.",
+   "example_label": "유리병 일기 대입·학습용 조건 (실제 구조와 구분)",
+   "diagram": {
+    "src": "u9-security-controls.png",
+    "alt": "어디서 탐지하고 막나 — 접속 자격 NAC / 통신 정책 방화벽 / VPN / 웹·침입 검사 WAF / IDS / IPS / 반출 검사 DLP"
+   },
+   "compare": [
+    [
+     "방화벽",
+     "WAF",
+     "모든 웹 응용 취약점을 방화벽 하나로 해결하지 않는다. 일반 패킷 필터만과 동일한 것은 아니다."
+    ]
+   ],
+   "recall": "네트워크 진입·웹 요청·침입·데이터 반출의 통제 지점을 구별한다. 화면을 가리고 대표 장면에 연결해 설명해보자.",
+   "source_ids": [
+    "V18",
+    "corrections"
+   ],
+   "questions": [
+    {
+     "id": "PB9-security-controls-1",
+     "unit": "9-2",
+     "concept_ids": [
+      "C266",
+      "C267",
+      "C268"
+     ],
+     "type": "실전형 창작·적용",
+     "prompt": "웹 요청 공격 검사, 침입 탐지·알림, 침입 탐지·차단에 대응하는 용어는?",
+     "answer": "WAF, IDS, IPS",
+     "accepted_answers": [
+      "WAF, IDS, IPS"
+     ],
+     "rubric": [
+      "WAF, IDS, IPS",
+      "핵심 용어와 이유를 의미로 판정한다. 표현 차이만으로 감점하지 않는다."
+     ],
+     "explanation": "검사 위치와 차단 여부가 다르다.",
+     "mnemonic": "웹 요청을 살펴본다. / 탐지하고 알림. / 탐지 후 막기.",
+     "importance": 2,
+     "difficulty": "기초~중",
+     "source_ids": [
+      "V18",
+      "corrections"
+     ],
+     "origin": "창작",
+     "reference": null,
+     "variant": null,
+     "hints": [
+      "묻는 대상과 판단 기준을 먼저 나눈다.",
+      "분류·방향·계산 조건을 확인한다."
+     ],
+     "verification": "기존 개념 정의·교정 메모와 문항 조건을 대조하고 답과 해설의 일치 여부를 검토했다. 공식 기출 인증이 아닌 창작 문항 검토다.",
+     "created_at": "2026-10-22"
+    },
+    {
+     "id": "PB9-security-controls-2",
+     "unit": "9-2",
+     "concept_ids": [
+      "C269",
+      "C270"
+     ],
+     "type": "실전형 창작·적용",
+     "prompt": "운영 장비의 접속 자격과 보안 상태를 검사하는 기술, 민감한 일기 데이터 반출을 탐지·통제하는 기술은?",
+     "answer": "NAC, DLP",
+     "accepted_answers": [
+      "NAC, DLP"
+     ],
+     "rubric": [
+      "NAC, DLP",
+      "핵심 용어와 이유를 의미로 판정한다. 표현 차이만으로 감점하지 않는다."
+     ],
+     "explanation": "접속과 데이터 유출은 별도의 통제다.",
+     "mnemonic": "접속 전 자격 검사. / 자료가 밖으로 나가는 길 관리.",
+     "importance": 2,
+     "difficulty": "기초~중",
+     "source_ids": [
+      "V18",
+      "corrections"
+     ],
+     "origin": "창작",
+     "reference": null,
+     "variant": null,
+     "hints": [
+      "묻는 대상과 판단 기준을 먼저 나눈다.",
+      "분류·방향·계산 조건을 확인한다."
+     ],
+     "verification": "기존 개념 정의·교정 메모와 문항 조건을 대조하고 답과 해설의 일치 여부를 검토했다. 공식 기출 인증이 아닌 창작 문항 검토다.",
+     "created_at": "2026-10-22"
+    }
+   ],
+   "exam_focus": {
+    "priority": "핵심 구별",
+    "must_know": "네트워크 진입·웹 요청·침입·데이터 반출의 통제 지점을 구별한다.",
+    "steps": [
+     "네트워크 진입·웹 요청·침입·데이터 반출의 통제 지점을 구별한다. 화면을 가리고 대표 장면에 연결해 설명해보자."
+    ],
+    "trap": "모든 웹 응용 취약점을 방화벽 하나로 해결하지 않는다. 일반 패킷 필터만과 동일한 것은 아니다.",
+    "stop_line": "신기술 이름을 무작정 늘리지 않는다. 원리와 기존 비교쌍부터.",
+    "pack_id": "security",
+    "evidence_ids": []
+   }
+  },
+  {
+   "id": "continuity",
+   "unit": "9-2",
+   "tab_title": "복구 시각과 데이터 시점",
+   "title": "복구 시각과 데이터 시점",
+   "hook": "RTO는 앞으로 복구할 시간, RPO는 뒤로 허용할 손실 시점임을 구별한다.",
+   "goal": "RTO는 앞으로 복구할 시간, RPO는 뒤로 허용할 손실 시점임을 구별한다.",
+   "category": "보안 구현·업무 연속성",
+   "concepts": [
+    {
+     "id": "C272",
+     "name": "BCP",
+     "key": "업무가 계속되게.",
+     "definition": "장애·재난 상황에서도 핵심 업무를 유지하고 복구하는 계획이다.",
+     "difference": "IT 데이터 백업만을 뜻하지 않는다.",
+     "mnemonic": "업무가 계속되게.",
+     "goal": "판별 기준: 업무가 계속되게.",
+     "english": {
+      "full": "Business Continuity Plan",
+      "meaning": "업무 지속 계획이다."
+     }
+    },
+    {
+     "id": "C273",
+     "name": "BIA",
+     "key": "멈추면 얼마나 영향이 있나.",
+     "definition": "업무 중단의 영향과 우선순위·복구 요구를 분석한다.",
+     "difference": "실제 시스템 복구 실행 계획인 DRP와 구분한다.",
+     "mnemonic": "멈추면 얼마나 영향이 있나.",
+     "goal": "판별 기준: 멈추면 얼마나 영향이 있나.",
+     "english": {
+      "full": "Business Impact Analysis",
+      "meaning": "업무 중단 영향을 분석한다."
+     }
+    },
+    {
+     "id": "C274",
+     "name": "RTO",
+     "key": "얼마나 빨리 복구.",
+     "definition": "장애 후 서비스 복구까지 허용되는 목표 시간이다.",
+     "difference": "허용 데이터 손실의 시간 범위인 RPO와 구분한다.",
+     "mnemonic": "얼마나 빨리 복구.",
+     "goal": "판별 기준: 얼마나 빨리 복구.",
+     "association": "장애 지점에서 앞으로 복구 마감까지 화살표를 그린다.",
+     "english": {
+      "full": "Recovery Time Objective",
+      "meaning": "복구까지 허용할 목표 시간이다."
+     }
+    },
+    {
+     "id": "C275",
+     "name": "RPO",
+     "key": "얼마 전 데이터까지.",
+     "definition": "복구 가능한 데이터 시점에 관한 목표로 허용 데이터 손실 범위를 나타낸다.",
+     "difference": "서비스 재가동까지의 시간인 RTO와 구분한다.",
+     "mnemonic": "얼마 전 데이터까지.",
+     "goal": "판별 기준: 얼마 전 데이터까지.",
+     "association": "장애 지점에서 뒤로 데이터 손실 허용 구간을 그린다.",
+     "english": {
+      "full": "Recovery Point Objective",
+      "meaning": "복구해야 할 데이터 시점의 목표다."
+     }
+    },
+    {
+     "id": "C276",
+     "name": "Hot Site",
+     "key": "뜨겁게 준비된 환경.",
+     "definition": "장비와 운영 환경을 갖춰 비교적 빠르게 전환할 수 있는 복구 사이트다.",
+     "difference": "시설만 준비하는 Cold Site와 구분한다.",
+     "mnemonic": "뜨겁게 준비된 환경.",
+     "goal": "판별 기준: 뜨겁게 준비된 환경."
+    },
+    {
+     "id": "C277",
+     "name": "Cold Site",
+     "key": "빈 공간부터 준비.",
+     "definition": "공간·기초 시설 중심으로 준비하여 복구 시 장비와 환경 구축이 필요하다.",
+     "difference": "즉시 운영 가능한 사이트라고 단정하지 않는다.",
+     "mnemonic": "빈 공간부터 준비.",
+     "goal": "판별 기준: 빈 공간부터 준비."
+    }
+   ],
+   "memory_aids": [],
+   "example": "일기 서비스가 14시에 중단되었다고 가정하자. 14시30분까지 재개해야 한다면 RTO는 30분, 최소 13시55분 데이터까지 복원해야 한다면 허용 손실은 5분이다. 이는 학습용 목표이며 실제 운영 SLA가 아니다. 어느 업무부터 살릴지는 BIA로 우선순위를 정한다.",
+   "example_label": "유리병 일기 대입·학습용 조건 (실제 구조와 구분)",
+   "diagram": {
+    "src": "detail-recovery.png",
+    "alt": "장애 시점에서 RPO의 데이터 시점과 RTO의 재개 시간을 구분"
+   },
+   "compare": [
+    [
+     "BCP",
+     "BIA",
+     "업무를 계속하기 위한 종합 계획 ↔ 중단이 업무에 미치는 영향을 분석하여 복구 우선순위를 정함"
+    ]
+   ],
+   "recall": "RTO는 앞으로 복구할 시간, RPO는 뒤로 허용할 손실 시점임을 구별한다. 화면을 가리고 대표 장면에 연결해 설명해보자.",
+   "source_ids": [
+    "V18",
+    "corrections"
+   ],
+   "questions": [
+    {
+     "id": "PB9-continuity-1",
+     "unit": "9-2",
+     "concept_ids": [
+      "C274",
+      "C275"
+     ],
+     "type": "실전형 창작·적용",
+     "prompt": "14시 장애, 14시30분 재개 목표, 13시55분 데이터까지 복구 목표일 때 RTO·RPO는?",
+     "answer": "RTO 30분, RPO 5분",
+     "accepted_answers": [
+      "RTO 30분, RPO 5분"
+     ],
+     "rubric": [
+      "RTO 30분, RPO 5분",
+      "핵심 용어와 이유를 의미로 판정한다. 표현 차이만으로 감점하지 않는다."
+     ],
+     "explanation": "복구까지의 시간과 허용 데이터 손실 구간은 반대 방향으로 읽는다.",
+     "mnemonic": "얼마나 빨리 복구. / 얼마 전 데이터까지.",
+     "importance": 2,
+     "difficulty": "기초~중",
+     "source_ids": [
+      "V18",
+      "corrections"
+     ],
+     "origin": "창작",
+     "reference": null,
+     "variant": null,
+     "hints": [
+      "묻는 대상과 판단 기준을 먼저 나눈다.",
+      "분류·방향·계산 조건을 확인한다."
+     ],
+     "verification": "기존 개념 정의·교정 메모와 문항 조건을 대조하고 답과 해설의 일치 여부를 검토했다. 공식 기출 인증이 아닌 창작 문항 검토다.",
+     "created_at": "2026-10-22"
+    },
+    {
+     "id": "PB9-continuity-2",
+     "unit": "9-2",
+     "concept_ids": [
+      "C272",
+      "C273",
+      "C276",
+      "C277"
+     ],
+     "type": "실전형 창작·적용",
+     "prompt": "업무 중단 영향 분석은? 공간만 준비한 복구 사이트와 운영 환경까지 갖춘 사이트는?",
+     "answer": "BIA; Cold Site, Hot Site",
+     "accepted_answers": [
+      "BIA; Cold Site, Hot Site"
+     ],
+     "rubric": [
+      "BIA; Cold Site, Hot Site",
+      "핵심 용어와 이유를 의미로 판정한다. 표현 차이만으로 감점하지 않는다."
+     ],
+     "explanation": "BCP는 업무 지속 계획 전체이고 BIA는 영향 분석이다.",
+     "mnemonic": "업무가 계속되게. / 멈추면 얼마나 영향이 있나. / 뜨겁게 준비된 환경. / 빈 공간부터 준비.",
+     "importance": 2,
+     "difficulty": "기초~중",
+     "source_ids": [
+      "V18",
+      "corrections"
+     ],
+     "origin": "창작",
+     "reference": null,
+     "variant": null,
+     "hints": [
+      "묻는 대상과 판단 기준을 먼저 나눈다.",
+      "분류·방향·계산 조건을 확인한다."
+     ],
+     "verification": "기존 개념 정의·교정 메모와 문항 조건을 대조하고 답과 해설의 일치 여부를 검토했다. 공식 기출 인증이 아닌 창작 문항 검토다.",
+     "created_at": "2026-10-22"
+    }
+   ],
+   "exam_focus": {
+    "priority": "핵심 구별",
+    "must_know": "RTO는 앞으로 복구할 시간, RPO는 뒤로 허용할 손실 시점임을 구별한다.",
+    "steps": [
+     "RTO는 앞으로 복구할 시간, RPO는 뒤로 허용할 손실 시점임을 구별한다. 화면을 가리고 대표 장면에 연결해 설명해보자."
+    ],
+    "trap": "업무를 계속하기 위한 종합 계획 ↔ 중단이 업무에 미치는 영향을 분석하여 복구 우선순위를 정함",
+    "stop_line": "신기술 이름을 무작정 늘리지 않는다. 원리와 기존 비교쌍부터.",
+    "pack_id": "security",
+    "evidence_ids": []
+   }
+  },
+  {
+   "id": "vulnerabilities",
+   "unit": "9-2",
+   "tab_title": "미끼·취약점·비밀번호 보호",
+   "title": "미끼·취약점·비밀번호 보호",
+   "hook": "공격 유인, 취약점 번호·종류·점수, 비밀번호 추측 비용을 구분한다.",
+   "goal": "공격 유인, 취약점 번호·종류·점수, 비밀번호 추측 비용을 구분한다.",
+   "category": "보안 구현·업무 연속성",
+   "concepts": [
+    {
+     "id": "C278",
+     "name": "워터링 홀",
+     "key": "즐겨 가는 물웅덩이를 노린다.",
+     "definition": "대상이 자주 방문하는 사이트를 침해하여 방문자를 감염시킨다.",
+     "difference": "메일을 직접 보내는 스피어 피싱과 구분한다.",
+     "mnemonic": "즐겨 가는 물웅덩이를 노린다.",
+     "goal": "판별 기준: 즐겨 가는 물웅덩이를 노린다."
+    },
+    {
+     "id": "C279",
+     "name": "허니팟",
+     "key": "공격자를 유인하는 꿀단지.",
+     "definition": "공격자를 유인하고 공격 행위를 관찰하는 미끼 시스템이다.",
+     "difference": "운영 서비스를 보호하는 실제 방화벽과 동일하지 않다.",
+     "mnemonic": "공격자를 유인하는 꿀단지.",
+     "goal": "판별 기준: 공격자를 유인하는 꿀단지."
+    },
+    {
+     "id": "C280",
+     "name": "CVE",
+     "key": "개별 취약점의 번호.",
+     "definition": "공개적으로 알려진 취약점에 식별자를 부여하는 체계다.",
+     "difference": "약점 유형 목록인 CWE와 구분한다.",
+     "mnemonic": "개별 취약점의 번호.",
+     "goal": "판별 기준: 개별 취약점의 번호.",
+     "english": {
+      "full": "Common Vulnerabilities and Exposures",
+      "meaning": "개별 공개 취약점 식별 체계다."
+     }
+    },
+    {
+     "id": "C281",
+     "name": "CWE",
+     "key": "약점의 종류.",
+     "definition": "소프트웨어·하드웨어 약점 유형을 분류하는 체계다.",
+     "difference": "특정 제품 취약점 한 건의 번호만을 뜻하지 않는다.",
+     "mnemonic": "약점의 종류.",
+     "goal": "판별 기준: 약점의 종류.",
+     "english": {
+      "full": "Common Weakness Enumeration",
+      "meaning": "약점의 종류를 열거한다."
+     }
+    },
+    {
+     "id": "C282",
+     "name": "CVSS",
+     "key": "취약점 심각도 점수.",
+     "definition": "취약점의 심각도를 평가하는 공통 점수 체계다.",
+     "difference": "각 조직의 위험 전체를 단일 점수로 확정하는 것은 아니다.",
+     "mnemonic": "취약점 심각도 점수.",
+     "goal": "판별 기준: 취약점 심각도 점수.",
+     "english": {
+      "full": "Common Vulnerability Scoring System",
+      "meaning": "취약점 심각도를 점수로 평가한다."
+     }
+    },
+    {
+     "id": "C283",
+     "name": "솔트",
+     "key": "같은 암호도 다른 지문.",
+     "definition": "비밀번호 해시에 사용자별 무작위 값을 더해 동일 비밀번호의 동일 해시와 사전 공격을 줄인다.",
+     "difference": "솔트가 반드시 비밀 암호키여야 하는 것은 아니다.",
+     "mnemonic": "같은 암호도 다른 지문.",
+     "goal": "판별 기준: 같은 암호도 다른 지문.",
+     "association": "같은 비밀번호에 서로 다른 소금표를 넣어 결과를 다르게 한다."
+    },
+    {
+     "id": "C284",
+     "name": "키 스트레칭",
+     "key": "추측 한 번을 비싸게.",
+     "definition": "계산 비용을 높이는 반복적 키 유도로 비밀번호 추측 비용을 증가시킨다.",
+     "difference": "한 번의 빠른 해시만 수행하는 방식과 구분한다.",
+     "mnemonic": "추측 한 번을 비싸게.",
+     "goal": "판별 기준: 추측 한 번을 비싸게.",
+     "association": "한 번 추측할 때마다 더 긴 계산 길을 걷게 한다."
+    }
+   ],
+   "memory_aids": [
+    {
+     "cue": "자진 제진결보",
+     "scope": "보안 약점 진단 흐름",
+     "meaning": "자산 조사/분석 · 진단 대상 선정 · 제약 확인 · 진단 수행 · 결과 분석/보고",
+     "association": "무엇을 지킬지 목록을 만들고, 검사 대상을 고르고, 허용 범위를 확인한 다음 진단·보고한다.",
+     "goal": "보안 약점 진단 흐름의 항목과 구별 기준을 떠올린다.",
+     "kind": "두문자·의미 연결",
+     "note": "진단 뒤 제거·재검증은 별도 후속 활동이다."
+    }
+   ],
+   "example": "운영자가 보는 보안 알림에서 CVE 번호는 개별 취약점, CWE는 약점 유형, CVSS는 심각도 점수다. 로그인 비밀번호는 일기 본문처럼 복호화하는 저장과 목적이 다르다. 솔트로 같은 암호의 지문을 다르게 하고 키 스트레칭으로 추측 한 번의 비용을 높인다.",
+   "example_label": "유리병 일기 대입·학습용 조건 (실제 구조와 구분)",
+   "diagram": {
+    "src": "u9-vulnerabilities.png",
+    "alt": "미끼·취약점·비밀번호 보호 — CVE 개별 취약점 번호 / CWE 약점 유형 / CVSS 심각도 점수"
+   },
+   "compare": [
+    [
+     "워터링 홀",
+     "허니팟",
+     "피해자가 자주 가는 곳을 감염시키는 공격 ↔ 공격자를 유인·관찰하는 방어용 미끼"
+    ]
+   ],
+   "recall": "공격 유인, 취약점 번호·종류·점수, 비밀번호 추측 비용을 구분한다. 화면을 가리고 대표 장면에 연결해 설명해보자.",
+   "source_ids": [
+    "V18",
+    "corrections"
+   ],
+   "questions": [
+    {
+     "id": "PB9-vulnerabilities-1",
+     "unit": "9-2",
+     "concept_ids": [
+      "C280",
+      "C281",
+      "C282"
+     ],
+     "type": "실전형 창작·적용",
+     "prompt": "개별 취약점 식별자·약점 종류·취약점 심각도 점수를 각각 무엇이라 하는가?",
+     "answer": "CVE, CWE, CVSS",
+     "accepted_answers": [
+      "CVE, CWE, CVSS"
+     ],
+     "rubric": [
+      "CVE, CWE, CVSS",
+      "핵심 용어와 이유를 의미로 판정한다. 표현 차이만으로 감점하지 않는다."
+     ],
+     "explanation": "점수만으로 조직 전체 위험이 확정되지는 않는다.",
+     "mnemonic": "개별 취약점의 번호. / 약점의 종류. / 취약점 심각도 점수.",
+     "importance": 2,
+     "difficulty": "기초~중",
+     "source_ids": [
+      "V18",
+      "corrections"
+     ],
+     "origin": "창작",
+     "reference": null,
+     "variant": null,
+     "hints": [
+      "묻는 대상과 판단 기준을 먼저 나눈다.",
+      "분류·방향·계산 조건을 확인한다."
+     ],
+     "verification": "기존 개념 정의·교정 메모와 문항 조건을 대조하고 답과 해설의 일치 여부를 검토했다. 공식 기출 인증이 아닌 창작 문항 검토다.",
+     "created_at": "2026-10-22"
+    },
+    {
+     "id": "PB9-vulnerabilities-2",
+     "unit": "9-2",
+     "concept_ids": [
+      "C283",
+      "C284"
+     ],
+     "type": "실전형 창작·적용",
+     "prompt": "동일 비밀번호라도 다른 해시가 되도록 사용자별 무작위 값을 쓰는 것과 추측 연산을 비싸게 만드는 것은?",
+     "answer": "솔트, 키 스트레칭",
+     "accepted_answers": [
+      "솔트, 키 스트레칭"
+     ],
+     "rubric": [
+      "솔트, 키 스트레칭",
+      "핵심 용어와 이유를 의미로 판정한다. 표현 차이만으로 감점하지 않는다."
+     ],
+     "explanation": "솔트는 다양화, 스트레칭은 계산 비용 증가다.",
+     "mnemonic": "같은 암호도 다른 지문. / 추측 한 번을 비싸게.",
+     "importance": 2,
+     "difficulty": "기초~중",
+     "source_ids": [
+      "V18",
+      "corrections"
+     ],
+     "origin": "창작",
+     "reference": null,
+     "variant": null,
+     "hints": [
+      "묻는 대상과 판단 기준을 먼저 나눈다.",
+      "분류·방향·계산 조건을 확인한다."
+     ],
+     "verification": "기존 개념 정의·교정 메모와 문항 조건을 대조하고 답과 해설의 일치 여부를 검토했다. 공식 기출 인증이 아닌 창작 문항 검토다.",
+     "created_at": "2026-10-22"
+    }
+   ],
+   "exam_focus": {
+    "priority": "핵심 구별",
+    "must_know": "공격 유인, 취약점 번호·종류·점수, 비밀번호 추측 비용을 구분한다.",
+    "steps": [
+     "공격 유인, 취약점 번호·종류·점수, 비밀번호 추측 비용을 구분한다. 화면을 가리고 대표 장면에 연결해 설명해보자."
+    ],
+    "trap": "피해자가 자주 가는 곳을 감염시키는 공격 ↔ 공격자를 유인·관찰하는 방어용 미끼",
+    "stop_line": "신기술 이름을 무작정 늘리지 않는다. 원리와 기존 비교쌍부터.",
+    "pack_id": "security",
+    "evidence_ids": []
+   }
+  }
+ ],
+ "overview": {
+  "title": "9단원 · 보안 설계와 구현",
+  "subtitle": "보안 설계와 구현",
+  "goal": "구조·목적·판단 기준을 연결하여 사례에서 용어를 꺼낸다.",
+  "note": "선은 분류와 관련 개념의 연결이다. 모든 개념 펼치기로 원래 범위를 확인한다. 연상은 회상 단서이며 정의를 대신하지 않는다.",
+  "branches": [
+   {
+    "unit": "9-1",
+    "title": "보안 설계·암호·접근 통제",
+    "goal": "정보 보호의 세 목표 / 서비스를 못 쓰게 하는 방식 / 침투 경로와 메모리 보호 / 신원과 권한의 결정 / 암호화·해시·서명",
+    "groups": [
+     {
+      "title": "정보 보호의 세 목표",
+      "goal": "노출·변조·중단이 각각 어떤 보안 목표를 해치는지 판단한다.",
+      "lesson_ids": [
+       "security-goals"
+      ]
+     },
+     {
+      "title": "서비스를 못 쓰게 하는 방식",
+      "goal": "직접·분산·반사와 연결·헤더·본문 자원 점유를 구별한다.",
+      "lesson_ids": [
+       "availability-attacks"
+      ]
+     },
+     {
+      "title": "침투 경로와 메모리 보호",
+      "goal": "엿듣기·위조·경계 침범·공급 경로 침해를 구별한다.",
+      "lesson_ids": [
+       "intrusion"
+      ]
+     },
+     {
+      "title": "신원과 권한의 결정",
+      "goal": "인증 후에도 자원별 인가가 필요하며 통제 모델의 기준을 구별한다.",
+      "lesson_ids": [
+       "access"
+      ]
+     },
+     {
+      "title": "암호화·해시·서명",
+      "goal": "복원·요약·서명 검증의 목적과 키의 역할을 구분한다.",
+      "lesson_ids": [
+       "cryptography"
+      ]
+     }
+    ]
+   },
+   {
+    "unit": "9-2",
+    "title": "보안 구현·업무 연속성",
+    "goal": "입력이 해석되는 위치 / 어디서 탐지하고 막나 / 복구 시각과 데이터 시점 / 미끼·취약점·비밀번호 보호",
+    "groups": [
+     {
+      "title": "입력이 해석되는 위치",
+      "goal": "브라우저 스크립트·위조 요청·SQL 구조 변경을 나눠 대응한다.",
+      "lesson_ids": [
+       "web-threats"
+      ]
+     },
+     {
+      "title": "어디서 탐지하고 막나",
+      "goal": "네트워크 진입·웹 요청·침입·데이터 반출의 통제 지점을 구별한다.",
+      "lesson_ids": [
+       "security-controls"
+      ]
+     },
+     {
+      "title": "복구 시각과 데이터 시점",
+      "goal": "RTO는 앞으로 복구할 시간, RPO는 뒤로 허용할 손실 시점임을 구별한다.",
+      "lesson_ids": [
+       "continuity"
+      ]
+     },
+     {
+      "title": "미끼·취약점·비밀번호 보호",
+      "goal": "공격 유인, 취약점 번호·종류·점수, 비밀번호 추측 비용을 구분한다.",
+      "lesson_ids": [
+       "vulnerabilities"
+      ]
+     }
+    ]
+   }
+  ],
+  "connections": [
+   {
+    "title": "보호 목표에 따라 수단을 선택",
+    "concept_ids": [
+     "C224",
+     "C225",
+     "C226",
+     "C255",
+     "C260"
+    ],
+    "reason": "암호화는 내용을 숨기고 서명은 위변조·작성자 확인에 쓰인다. 가용성에는 서비스 지속·복구 대책이 함께 필요하다."
+   },
+   {
+    "title": "누구인지 확인한 뒤 권한을 판단",
+    "concept_ids": [
+     "C246",
+     "C247",
+     "C250"
+    ],
+    "reason": "인증 결과만으로 모든 일기를 읽을 권한을 주지 않는다. 인가는 역할·소유권 등 정책에 따라 허용 범위를 정한다."
+   },
+   {
+    "title": "업무 영향에서 복구 목표로",
+    "concept_ids": [
+     "C273",
+     "C274",
+     "C275"
+    ],
+    "reason": "BIA로 중단 영향을 파악한다. RTO는 복구까지 허용 시간, RPO는 허용 데이터 손실 시점이다."
+   }
+  ]
+ }
+}

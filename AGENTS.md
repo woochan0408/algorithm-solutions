@@ -11,6 +11,7 @@
 - `practice/problems/` · `practice/worker.js` — 자작 문제와 브라우저 채점기(예전 `coding-practice` 저장소의 연습장을 합친 것). 문제 파일은 `practice/tools/build_problems.py`가 만든다.
 - `practice/harness.py` — 파이썬 채점 하니스. 브라우저 채점기와 `scripts/lc_build.py`가 같은 파일을 쓴다.
 - `practice/lc/` — 리트코드 연습 문제. **암호화된 파일만 있다.** 원본은 `private/lc/`(gitignore, 저장소에 올리지 않는다).
+- `practice/theory/<과목>/` · `site/theory.js` · `scripts/theory_build.py` — 이론 탭(정보처리기사·반도체 등 단답·서술·코드 결과 문제와 개념서). 아래 "이론 탭"
 - `README.md` · `LIST.md` · `SQL/README.md` — **자동 생성 결과물. 직접 고치지 않는다.**
 
 찾아보기 페이지: https://woochan0408.github.io/algorithm-solutions/
@@ -85,6 +86,29 @@ python3 scripts/add.py --file solutions/DP/문제이름_1234.md --title "문제 
 - 제목이 `## 기대 출력`, `## SQL 작성용 CREATE & INSERT`인 글도 읽는다. 기대 결과는 제목 바로 아래 첫 표만 쓴다.
 - 문제 글의 정렬 규칙이 두 가지로 읽혀 예시 표의 두 행 순서가 바뀌어도 정답이어야 하면 `index.json`에 `"altSwap": [[행, 행]]`(0부터 센 행 번호)을 적는다.
 - 풀이 글을 등록할 때는 `data/sql.json`의 해당 항목에 `"practice": "sql-…"`를 넣는다.
+
+## 이론 탭 (단답·서술·코드 결과 문제와 개념서)
+
+코딩 문제가 아닌 공부(자격증·CS·면접)를 문제로 풀고 채점한다. 과목 하나가 `practice/theory/<과목 id>/` 폴더 하나다.
+
+- `subject.json` — 과목 이름·단원(`units`)·모의고사 형식(`exam`: `label`·`count`·`minutes`·`pass`·`mix`(유형별 문항 수)).
+- `questions.json` — 문제 배열. 같은 형식의 `extra*.json`도 함께 읽는다(정보처리기사의 Java·C 문제는 `extra-code.json`).
+- `overrides/<단원>.json` — `{문제 id: {explanation, wrong_tip, mnemonic, hints, rubric, accepted}}`. 해설을 고쳐 쓴 것. 문제 id·문제 글·정답은 바꾸지 않고 여기에 덮어쓴다(`accepted`는 더하기만 한다).
+- `books/` — 개념서(`index.json`, `<책>.json`, `assets/`). 화면은 `site/theory-books.js`.
+- 문제 필드: `id`, `unit`, `type`, `prompt`(마크다운), `answer`, `accepted`(단답·계산·코드 결과에서 인정할 답), `rubric`(서술·면접의 채점 기준 문장), `hints`, `explanation`(마크다운), `wrong_tip`("틀렸다면 이렇게"), `mnemonic`, `difficulty`(1~3), `importance`(1~3), `book`(개념서 `<책 id>/<주제 id>`).
+- 유형(`type`): `short` 단답 · `calc` 계산 · `output` 코드·SQL 결과 · `essay` 서술 · `interview` 면접 · `mcq` 객관식(`choices`, `correct`).
+- 채점: 단답·계산·코드 결과는 `accepted`와 견준다(단답은 공백·문장부호·대소문자 무시, 코드 결과는 줄 안의 공백만 정리, 계산은 숫자로 비교). 목록에 없는 단답과 서술·면접은 GPT가 `rubric` 문장마다 판정한다. GPT 키는 이론 탭의 설정 칸에 넣고 **그 브라우저의 localStorage(`th:key`)에만** 둔다 — 저장소·기록 동기화에 넣지 않는다. 키가 없으면 모범 답안을 보고 스스로 채점한다. 판정은 언제든 직접 바꿀 수 있다.
+- 기록은 `cp:v1`의 `th`(문제별 최근 결과·복습 단계·다음 복습일)와 `thExams`(이론 모의고사)에 있고 로그인하면 함께 동기화된다. 간격 복습은 맞히면 1·3·7·14·30·60일로 늘고, 틀리면 내일 다시 나온다.
+- 이론 모의고사는 코딩테스트 모의고사(프리미엄 탭)와 별개다. 과목을 고르고, 과목에 `exam`이 있으면 그 형식(정보처리기사: 20문제·150분)으로 뽑는다. 복습할 때가 된 문제·틀린 문제·중요도 높은 문제가 더 자주 뽑힌다.
+- 검사: `python3 scripts/theory_build.py`(문제 형식), `python3 scripts/theory_verify.py practice/theory/ipe/extra-code.json`(코드 문제를 실제로 컴파일·실행해 정답과 견준다). `scripts/build.py`가 `--site`에서 `_site/theory/`를 만든다.
+- 암기법은 ①두문자어+전체 뜻 ②연상 단어 ③영어 약어의 정식 명칭만 쓴다. 이미 쓰던 암기법(`폭프나반`, `요설구테유` 등)은 그대로 쓰고, 억지 두문자를 새로 만들지 않는다. 계산은 `공식 + 기호 뜻·단위 + 적용 조건`.
+- 공개 저장소다. 기출 문제를 그대로 옮기지 않고(정보처리기사의 '기출 변형' 문제는 옮기지 않았다), 실제 서비스의 내부 구조·수치·내 컴퓨터의 경로를 문제나 개념서에 넣지 않는다.
+- `scripts/theory_import_ipe.py`는 예전 정보처리기사 학습 프로젝트에서 문제를 옮길 때 한 번 쓴 도구다. 지금은 `practice/theory/ipe/`가 원본이다.
+
+### 자작 SQL 문제의 난이도와 검증
+
+- `practice/sql/index.json`의 `lv`(1~5, 프로그래머스 감각)·`kw`(문법 키워드)·`domain`이 SQL 탭의 필터가 된다.
+- 정답·오답 쿼리는 `practice/sql/answers/<이름>.sql`·`<이름>.wrong.sql`에 둔다(페이지에는 실리지 않는다). `node scripts/sql_verify.mjs [id…]`가 페이지와 같은 엔진으로 정답이 예시 결과와 같고 오답이 다른지 검사한다.
 
 ## 기록 동기화 (로그인)
 

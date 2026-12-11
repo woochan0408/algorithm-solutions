@@ -358,6 +358,13 @@ def build_site(problems, sql, out: Path):
     shutil.copytree(ROOT / "practice/problems", out / "problems")
     for f in ("worker.js", "harness.py", "sqlworker.js", "sqlcompat.js"):
         shutil.copy(ROOT / "practice" / f, out / f)
+    for f in ("theory.js", "theory.css", "theory-books.js", "theory-books.css"):
+        if (ROOT / "site" / f).exists():
+            shutil.copy(ROOT / "site" / f, out / f)
+    # 이론 탭: 과목별 문제와 개념서 (scripts/theory_build.py). 문제 글은 줄바꿈을 그대로 살린다
+    import theory_build
+    md_th = MarkdownIt("commonmark", {"html": False, "linkify": True, "breaks": True, "highlight": hl}).enable("linkify").enable("table").enable("strikethrough")
+    theory = theory_build.build(out, md_th)
     # 리트코드 연습: 암호화된 파일만 올라간다 (원본은 private/lc, scripts/lc_build.py 가 만든다)
     has_lc = (ROOT / "practice/lc/key.json").exists()
     if has_lc:
@@ -404,11 +411,20 @@ def build_site(problems, sql, out: Path):
     for x in reversed(sidx):
         if x["id"] not in slinked:
             sql_packed.insert(0, {"kind": "sql", "slug": None, "id": "practice-" + x["id"], "practice": x["id"], "todo": True,
-                                  "keywords": [], "emoji": x.get("emoji", ""), "title": x["title"], "url": x.get("url"), "source": "자작",
+                                  "keywords": x.get("kw", []), "emoji": x.get("emoji", ""), "title": x["title"], "url": x.get("url"), "source": "자작",
                                   "file": None, "date": "", "comment": "", "num": ""})
     for e in sql_packed:
         if e.get("practice") and not e.get("emoji"):
             e["emoji"] = next((x.get("emoji", "") for x in sidx if x["id"] == e["practice"]), "")
+    # 자작 문제의 난이도(Lv.1~5)와 도메인은 practice/sql/index.json 의 lv · domain 에서 온다
+    sby = {x["id"]: x for x in sidx}
+    for e in sql_packed:
+        x = sby.get(e.get("practice"))
+        if x:
+            if x.get("lv"):
+                e["lv"] = x["lv"]
+            if x.get("domain"):
+                e["domain"] = x["domain"]
 
     data = {
         "algo": algo,
@@ -420,6 +436,7 @@ def build_site(problems, sql, out: Path):
         "repo": f"https://github.com/{REPO}",
         "boj": BOJ_HANDLE,
         "lc": has_lc,
+        "theory": theory,
     }
     (out / "search.json").write_text(json.dumps(search, ensure_ascii=False), encoding="utf-8")
     tpl = (ROOT / "site/template.html").read_text(encoding="utf-8")
@@ -445,6 +462,10 @@ def main():
     if errors:
         print(f"검사 실패: 오류 {len(errors)}건")
         sys.exit(1)
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import theory_build
+    if "--site" not in args:
+        theory_build.build(None)
     print(f"검사 통과: 알고리즘 {len(problems)} · SQL {len(sql)} · 경고 {len(warnings)}건")
     if "--check" in args:
         return

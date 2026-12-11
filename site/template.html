@@ -307,6 +307,8 @@ pre.out{background:var(--panel);color:var(--ink)}
   .side-links{display:none}
 }
 </style>
+<link rel="stylesheet" href="theory.css">
+<link rel="stylesheet" href="theory-books.css">
 </head>
 <body>
 <div class="app">
@@ -359,13 +361,15 @@ pre.out{background:var(--panel);color:var(--ink)}
   </div>
   <div class="db"><div class="md" id="dbody"></div></div>
 </section>
+<script src="theory.js"></script>
+<script src="theory-books.js"></script>
 <script>
 const DATA = __DATA__;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const TIER_ORDER = ['Bronze','Silver','Gold','Platinum','Diamond','Ruby','Lv.1','Lv.2','Lv.3','Lv.4','Lv.5','기타'];
 const TIER_KO = {Bronze:'브론즈',Silver:'실버',Gold:'골드',Platinum:'플래티넘',Diamond:'다이아',Ruby:'루비'};
-const state = {solving:null, tab:'algo', q:'', retry:false, sort:'new', lcSort:'ov', f:{cat:new Set(), tier:new Set(), source:new Set(), kw:new Set(), co:new Set(), ov:new Set(), diff:new Set(), st:new Set(), where:new Set(), topic:new Set(), plan:new Set()}, limit:80, cur:null, exam:null};
+const state = {solving:null, tab:'algo', q:'', retry:false, sort:'new', lcSort:'ov', f:{cat:new Set(), tier:new Set(), source:new Set(), kw:new Set(), co:new Set(), ov:new Set(), diff:new Set(), st:new Set(), where:new Set(), topic:new Set(), plan:new Set(), lv:new Set(), dom:new Set()}, limit:80, cur:null, exam:null, th:''};
 let LC = null;   // 리트코드 목록 (비밀번호로 연 뒤에만 채워진다)
 // 숨기기 설정: n=안 푼 문제, s=푼 문제 / d=난이도, t=알고리즘 (localStorage lc:hide)
 let lcHideSet = (()=>{ try{ return Object.assign({nd:false,nt:false,sd:false,st:false}, JSON.parse(localStorage.getItem('lc:hide')||'{}')); }catch(_){ return {nd:false,nt:false,sd:false,st:false}; } })();
@@ -376,7 +380,7 @@ const items = () => state.tab==='lc' ? (LC ? LC.entries : []) : DATA[state.tab];
 let bodies = null, shown = [];
 
 // 난이도 정렬용 점수: 백준 레벨 그대로, 프로그래머스는 대략 맞춘 값
-function score(e){ const t=e.tier; if(!t) return 0; if(t.kind==='boj') return t.level; if(t.kind==='prog') return [0,5,9,13,17,21][t.level]||0; return 8; }
+function score(e){ const t=e.tier; if(!t) return e.lv||0; if(t.kind==='boj') return t.level; if(t.kind==='prog') return [0,5,9,13,17,21][t.level]||0; return 8; }
 function tierChip(e){
   if(e.kind!=='algo') return '';
   const lcd={Easy:'E',Medium:'M',Hard:'H'}[e.tierText]; if(lcd) return lcDiffChip(lcd,false,true);   // 리트코드 난이도는 프리미엄 탭과 같은 칩(Easy·Med·Hard)
@@ -394,7 +398,7 @@ function groups(){
     ['topic','주제',e=>e.keywords,null]];
   return state.tab==='algo'
     ? [['cat','분류',e=>[e.cat],DATA.categories],['tier','난이도',e=>[e.tierGroup],TIER_ORDER],['source','출처',e=>[e.source],null]]
-    : [['kw','키워드',e=>e.keywords,null],['source','출처',e=>[e.source],null]];
+    : [['lv','난이도',e=>e.lv?['Lv.'+e.lv]:[],['Lv.1','Lv.2','Lv.3','Lv.4','Lv.5']],['kw','키워드',e=>e.keywords,null],['dom','도메인',e=>e.domain?[e.domain]:[],null],['source','출처',e=>[e.source],null]];
 }
 function match(e, skip){
   if(state.retry && state.tab!=='lc' && !isRetry(e)) return false;
@@ -424,7 +428,9 @@ function hi(text){
 function render(){
   const all=items(), lc=state.tab==='lc';
   // 탭
-  $('tabs').innerHTML=[['algo','알고리즘'],['sql','SQL']].concat(DATA.lc?[['lc','프리미엄']]:[]).map(([k,l])=>`<button data-tab="${k}" class="${state.tab===k?'on':''}">${l}<span class="c">${k==='lc'?(LC?LC.entries.length:''):DATA[k].length}</span></button>`).join('');
+  $('tabs').innerHTML=[['algo','알고리즘'],['sql','SQL']].concat(DATA.lc?[['lc','프리미엄']]:[]).concat(DATA.theory&&DATA.theory.length?[['th','이론']]:[]).map(([k,l])=>`<button data-tab="${k}" class="${state.tab===k?'on':''}">${l}<span class="c">${k==='lc'?(LC?LC.entries.length:''):k==='th'?Theory.total():DATA[k].length}</span></button>`).join('');
+  document.body.classList.toggle('thview',state.tab==='th');
+  if(state.tab==='th'){ document.body.classList.remove('examview'); shown=[]; Theory.render(); return; }
   lc ? lcStats() : stats();
   document.body.classList.toggle('examview',lc&&!!state.exam&&!!LC); $('lc-exam').hidden=!(lc&&LC);
   $('btn-retry').hidden=lc; { const hm=$('lc-hide'); hm.hidden=!(lc&&LC); hm.classList.toggle('on',Object.values(lcHideSet).some(Boolean)); hm.querySelectorAll('input').forEach(i=>i.checked=!!lcHideSet[i.dataset.hide]); }
@@ -462,7 +468,7 @@ function render(){
   const rowHtml=e=>{
     if(e.kind==='lc') return lcRow(e);
     const sub = e.comment ? `<div class="sub">${hi(e.comment)}</div>` : '';
-    const kws = e.kind==='sql' ? `<div class="kws">${e.keywords.map(k=>`<span class="tag">${esc(k)}</span>`).join('')}</div>` : '';
+    const kws = e.kind==='sql' ? `<div class="kws">${e.lv?`<span class="tier lv${e.lv}">Lv.${e.lv}</span>`:''}${e.keywords.map(k=>`<span class="tag">${esc(k)}</span>`).join('')}</div>` : '';
     const left = e.kind==='algo' ? `<div>${tierChip(e)}</div>` : '';
     return `<a class="row ${e.kind} ${state.cur===e.id?'cur':''}" href="#${e.todo?'solve/'+e.practice:(e.kind==='sql'?'s':'a')+'/'+e.id}" data-id="${e.id}" data-kind="${e.kind}">
       ${left}
@@ -514,7 +520,7 @@ async function openEntry(id, push){
 }
 function closeEntry(){ state.cur=null; document.body.classList.remove('open'); if(!state.solving) history.replaceState(null,'',location.pathname+location.search+(state.tab==='algo'?'':'#'+state.tab)); document.querySelectorAll('.row.cur').forEach(r=>r.classList.remove('cur')); }
 function step(d){ const i=shown.findIndex(x=>x.id===state.cur); const n=shown[i+d]; if(n){ if(i+d>=state.limit){state.limit+=80;render();} openEntry(n.id); const el=document.querySelector(`.row[data-id="${n.id}"]`); if(el) el.scrollIntoView({block:'nearest'}); } }
-function setTab(t){ if(state.tab===t) return; state.tab=t; state.limit=80; Object.values(state.f).forEach(s=>s.clear()); }
+function setTab(t){ if(state.tab===t) return; state.tab=t; state.th=''; state.limit=80; Object.values(state.f).forEach(s=>s.clear()); }
 function route(){
   const h=decodeURIComponent(location.hash.slice(1));
   const sm=h.match(/^solve\/([\w-]+)$/);
@@ -522,6 +528,8 @@ function route(){
   closeSolve(); state.exam=null;
   const em=h.match(/^exam(?:\/(\w+))?$/);
   if(em&&DATA.lc){ setTab('lc'); state.exam=em[1]||'list'; const pr=lcLoad(); render(); pr.then(ok=>state.tab==='lc'&&render()); window.scrollTo(0,0); return; }
+  const tm=h.match(/^th(?:\/(.*))?$/);
+  if(tm&&DATA.theory&&DATA.theory.length){ const was=state.th; setTab('th'); state.th=tm[1]||''; render(); if(was!==state.th) window.scrollTo(0,0); return; }
   if(h==='sql'){ setTab('sql'); render(); return; }
   if(h==='lc'&&DATA.lc){ setTab('lc'); const pr=lcLoad(); render(); pr.then(ok=>state.tab==='lc'&&render()); return; }
   if(h==='retry'){ state.retry=true; render(); return; }
@@ -532,7 +540,7 @@ function route(){
 // 이벤트
 document.addEventListener('click',ev=>{
   const t=ev.target.closest('[data-tab],[data-f],[data-clear],[data-rm],.row'); if(!t) return;
-  if(t.dataset.tab){ state.exam=null; setTab(t.dataset.tab); history.replaceState(null,'',t.dataset.tab==='algo'?location.pathname:'#'+t.dataset.tab); const pr=t.dataset.tab==='lc'?lcLoad():null; render(); if(pr) pr.then(ok=>state.tab==='lc'&&render()); }
+  if(t.dataset.tab){ state.exam=null; setTab(t.dataset.tab); if(t.dataset.tab==='th') state.th=''; history.replaceState(null,'',t.dataset.tab==='algo'?location.pathname:'#'+t.dataset.tab); const pr=t.dataset.tab==='lc'?lcLoad():null; render(); if(pr) pr.then(ok=>state.tab==='lc'&&render()); }
   else if(t.dataset.f){ const s=state.f[t.dataset.f], v=t.dataset.v; s.has(v)?s.delete(v):s.add(v); state.limit=80; render(); }
   else if(t.dataset.clear){ state.f[t.dataset.clear].clear(); render(); }
   else if(t.dataset.rm){ const k=t.dataset.rm;
@@ -632,6 +640,7 @@ function mergeStore(R){ let changed=false, ahead=false; const T0=()=>({elapsed:0
   store.exams.sort((a,b)=>(a.at||0)-(b.at||0));
   if((R.activeM||0)>(store.activeM||0)){ if(R.examActive) store.examActive=R.examActive; else delete store.examActive; store.activeM=R.activeM; changed=true; }
   else if((store.activeM||0)>(R.activeM||0)) ahead=true;
+  { const t=Theory.merge(R); if(t.changed) changed=true; if(t.ahead) ahead=true; }   // 이론 탭 기록 (site/theory.js)
   return {changed,ahead}; }
 
 let authDone; const authReady=new Promise(r=>authDone=r);   // 저장된 로그인 상태를 읽을 때까지 기다린다
