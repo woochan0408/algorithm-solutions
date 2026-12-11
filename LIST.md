@@ -1,11 +1,12 @@
 <!-- 이 파일은 scripts/build.py 가 data/ 에서 만듭니다. 직접 고치지 마세요. -->
 
-# 알고리즘 풀이 전체 목록 (203문제)
+# 알고리즘 풀이 전체 목록 (204문제)
 
 <a href="https://woochan0408.github.io/algorithm-solutions/"><img src="https://img.shields.io/badge/%EA%B2%80%EC%83%89%20%C2%B7%20%ED%95%84%ED%84%B0-%ED%8E%98%EC%9D%B4%EC%A7%80%EC%97%90%EC%84%9C%20%EB%B3%B4%EA%B8%B0-1F6FEB?style=for-the-badge" alt="검색 · 필터 페이지에서 보기"></a> <a href="README.md"><img src="https://img.shields.io/badge/%EC%B2%98%EC%9D%8C%EC%9C%BC%EB%A1%9C-README-24292F?style=for-the-badge" alt="처음으로 README"></a>
 
 | 날&#8288;짜 | 난이도 | 문제 | 분류 | 출처 | 풀&#8288;이 | 메모 |
 |:--:|:--:|:--|:--:|:--:|:--:|:--|
+| 2026&#8209;12&#8209;11 | Easy | [📈 주식을 사고팔기 가장 좋은 때](https://leetcode.com/problems/best-time-to-buy-and-sell-stock/description/) | 그리디 | 리트코드 | [풀&#8288;이](solutions/Greedy/%EC%A3%BC%EC%8B%9D%EC%9D%84%EC%82%AC%EA%B3%A0%ED%8C%94%EA%B8%B0%EA%B0%80%EC%9E%A5%EC%A2%8B%EC%9D%80%EB%95%8C_121.md) | 최저가를 갱신하며 한 번 순회 |
 | 2026&#8209;12&#8209;09 | Easy | [➕ 두 수의 합](https://leetcode.com/problems/two-sum/description/) | 이분탐색 | 리트코드 | [풀&#8288;이](solutions/Binary_Search/%EB%91%90%EC%88%98%EC%9D%98%ED%95%A9_1.md) | 정렬 + 이분 탐색, 원래 인덱스 복원 |
 | 2026&#8209;12&#8209;05 | Medium | [🗂️ LRU 캐시](https://leetcode.com/problems/lru-cache/description/) | 연결리스트 | 리트코드 | [풀&#8288;이](solutions/Linked_List/LRU%EC%BA%90%EC%8B%9C_146.md) | 해시맵 + 양방향 연결 리스트 |
 | 2026&#8209;12&#8209;03 | <img src="assets/tier/lv3.svg" height="18" alt="Lv.3"> | [🚸 지각 직전의 횡단보도](https://woochan0408.github.io/algorithm-solutions/#solve/crosswalk) | BFS/DFS | 자작 | [풀&#8288;이](solutions/BFS_DFS/%EC%A7%80%EA%B0%81%EC%A7%81%EC%A0%84%EC%9D%98%ED%9A%A1%EB%8B%A8%EB%B3%B4%EB%8F%84_%EC%9E%90%EC%9E%91.md) | C 위에선 대기 불가 |

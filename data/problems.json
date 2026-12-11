@@ -1,5 +1,20 @@
 [
  {
+  "category": "Greedy",
+  "tier": {
+   "kind": "etc",
+   "label": "Easy"
+  },
+  "emoji": "📈",
+  "title": "주식을 사고팔기 가장 좋은 때",
+  "url": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/description/",
+  "source": "리트코드",
+  "file": "solutions/Greedy/주식을사고팔기가장좋은때_121.md",
+  "date": "2026-12-11",
+  "comment": "최저가를 갱신하며 한 번 순회",
+  "practice": "lc-121"
+ },
+ {
   "category": "Binary_Search",
   "tier": {
    "kind": "etc",
