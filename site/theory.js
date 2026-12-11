@@ -550,7 +550,7 @@ const Theory = (() => {
       <div class="th-ls fq">${shown.map(l => lRow(S, l, false, dots && l.dots ? `<span class="th-dots" title="최근 ${T.recent.length}회 중 ${l.dots.split('1').length - 1}회">${[...l.dots].map(c => `<i class="${c === '1' ? 'on' : ''}"></i>`).join('')}<small>${l.dots.split('1').length - 1}/${l.dots.length} · 전체 ${l.cnt}/${l.all}회</small></span>` : '')).join('') || '<div class="empty">조건에 맞는 쪽이 없습니다.</div>'}</div>`);
   }
   // 개념서 한 쪽은 혼자 열리는 HTML(틀은 kit/)이다. 화면의 CSS 와 섞이지 않게 iframe 에 넣고 높이를 내용에 맞춘다
-  let themeObs = null;
+  let themeObs = null, fabObs = null;
   // 떠 있는 쪽에서 창을 얼마나 내렸는지 적는다. 이 브라우저에는 바로 적고(writeStore), 다른 기기로는 쪽을 떠날 때·끝까지 읽었을 때·30초마다 보낸다(saveStore)
   const frBox = fr => { const r = fr.getBoundingClientRect(); return [r.top + window.scrollY, r.height, window.innerHeight]; };
   function notePos() {
@@ -617,9 +617,15 @@ const Theory = (() => {
     shell(`<div class="th-nav">${back('#th/' + sid, '목차')}<span class="th-pos">${q.stageNo ? q.stageNo + '단계 · ' : ''}${esc(q.stageTitle || (S.toc.stages.find(x => x.id === L.stage) || {}).title || '')}</span>${stars(L, S.maxStars)}${L.src ? `<span class="th-src">${esc(srcLabel(L.src))}</span>` : ''}<span class="grow"></span>
         ${prev ? `<a class="ib" href="${href(prev)}" title="이전 쪽 (←)">이전</a>` : ''}${next ? `<a class="ib" href="${href(next)}" title="다음 쪽 (→)">다음 →</a>` : ''}${qbtn}</div>
       <div class="th-lprog" title="이 책에서 읽은 쪽"><div class="bar2"><i style="width:${q.n ? Math.round(nRead / q.n * 100) : 0}%"></i></div><small>읽은 쪽 ${nRead} / ${q.n}</small>${visit.prev ? `<small class="ago">지난번에 읽은 때 · ${ago(visit.prev)}</small>` : ''}</div>
+      <div class="th-stick"><a class="th-fab" href="#th/${sid}" aria-label="목차로 돌아가기" tabindex="-1"><i><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M9.5 3.5 5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></i>목차</a></div>
       <div id="th-lesson"><div class="empty">여는 중…</div></div>
       <nav class="th-lnav" aria-label="쪽 이동"><p class="th-lwhere">${where}${note}</p>
         <div class="th-lbtn">${prev ? `<a class="th-lprev" href="${href(prev)}"><small>← 이전 쪽</small><span>${esc(prev.title)}</span></a>` : ''}${qbtn}${nextBtn}</div></nav>`);
+    // 위쪽 막대가 화면 밖으로 올라가면 '목차' 버튼만 떼어 위에 띄운다
+    if (fabObs) fabObs.disconnect();
+    const navEl = document.querySelector('.th > .th-nav'), stick = document.querySelector('.th-stick');
+    if (navEl && stick && 'IntersectionObserver' in window) { fabObs = new IntersectionObserver(es => { const e = es[es.length - 1], on = !e.isIntersecting && e.boundingClientRect.bottom <= 0;
+      stick.classList.toggle('on', on); stick.firstElementChild.tabIndex = on ? 0 : -1; }); fabObs.observe(navEl); }
     const ck = sid + '/' + lid;
     try { if (!lessonCache[ck]) lessonCache[ck] = await fetchLocked(sid + '/l/' + lid + '.html', true); } catch (_) { const el = $('th-lesson'); if (el) el.innerHTML = '<div class="empty">쪽을 열지 못했습니다.</div>'; return; }
     const el = $('th-lesson'); if (!el || state.th !== at) return;
