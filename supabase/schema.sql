@@ -124,3 +124,40 @@ end $$;
 
 revoke execute on function public.theory_access(), public.theory_set_key(text) from public, anon, authenticated;
 grant execute on function public.theory_access(), public.theory_set_key(text) to authenticated;
+
+-- ---------- 이론 탭: 내 문제 묶음 ----------
+-- 저장소에 올리지 않는 문제(scripts/theory_bank.py 가 만든 파일, 책과 같은 열쇠로 잠겨 있다)를 책마다 하나씩 둔다.
+-- 주인(premium_users 의 admin)만 읽고 쓴다. d 가 null 이면 지운다.
+create table if not exists public.theory_bank (
+  sid        text primary key,               -- 책 id
+  data       text not null,                  -- 잠긴 파일(base64)
+  updated_at timestamptz not null default now()
+);
+alter table public.theory_bank enable row level security;
+revoke all on public.theory_bank from anon, authenticated;
+
+create or replace function public.theory_bank_get(s text) returns text
+language sql stable security definer set search_path = '' as $$
+  select case when exists (
+      select 1 from public.premium_users p where p.username = public.current_username() and p.admin)
+    then (select b.data from public.theory_bank b where b.sid = s) end
+$$;
+
+create or replace function public.theory_bank_set(s text, d text) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not exists (select 1 from public.premium_users p where p.username = public.current_username() and p.admin) then
+    raise exception 'not allowed';
+  end if;
+  if d is null then
+    delete from public.theory_bank where sid = s;
+  elsif length(d) > 8000000 or length(s) > 40 then
+    raise exception 'too large';
+  else
+    insert into public.theory_bank (sid, data) values (s, d)
+    on conflict (sid) do update set data = excluded.data, updated_at = now();
+  end if;
+end $$;
+
+revoke execute on function public.theory_bank_get(text), public.theory_bank_set(text, text) from public, anon, authenticated;
+grant execute on function public.theory_bank_get(text), public.theory_bank_set(text, text) to authenticated;

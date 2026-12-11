@@ -145,6 +145,50 @@ const Theory = (() => {
     const t = await new Response(new Blob([await opn(new Uint8Array(await r.arrayBuffer()))]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
     return text ? t : JSON.parse(t);
   }
+  // ---------- 내 문제 묶음 ----------
+  // 저장소에 올리지 않는 문제(scripts/theory_bank.py 가 만든 파일)는 DB 의 주인 전용 칸(theory_bank)에 두고 책을 열 때 함께 불러온다.
+  // 책과 같은 열쇠로 잠겨 있다. 연결이 없을 때 쓰려고 잠긴 채로 이 브라우저에도 한 벌 둔다
+  const BANK_LS = 'th:bank:';
+  const sbOf = () => (typeof sb !== 'undefined' && sb && sbUser ? sb : null);
+  const unseal = async bytes => JSON.parse(await new Response(new Blob([await opn(bytes)]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+  const b64of = bytes => { let t = ''; for (let i = 0; i < bytes.length; i += 0x8000) t += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(t); };
+  async function bankLoad(sid) {
+    const db = sbOf(); let raw = null;
+    if (db) { try { const r = await Promise.race([db.rpc('theory_bank_get', {s: sid}), new Promise(res => setTimeout(() => res(null), 6000))]);
+      if (r && !r.error) { raw = r.data || ''; try { raw ? localStorage.setItem(BANK_LS + sid, raw) : localStorage.removeItem(BANK_LS + sid); } catch (_) {} } } catch (_) {} }
+    if (raw == null) { try { raw = localStorage.getItem(BANK_LS + sid); } catch (_) {} }
+    if (!raw) return null;
+    try { const d = await unseal(b64(raw)); return d && d.sid === sid && Array.isArray(d.questions) ? d : null; } catch (_) { return null; }
+  }
+  function bankMerge(d, bank) {   // 책의 문제 뒤에 붙인다. id 가 겹치는 것은 책의 것을 둔다
+    d.bankN = 0; if (!bank) return d;
+    const units = d.subject.units || (d.subject.units = []), have = new Set((d.questions || []).map(q => q.id));
+    (bank.units || []).forEach(u => { if (!units.some(x => x.id === u.id)) units.push(u); });
+    const add = bank.questions.filter(q => !have.has(q.id)); add.forEach(q => { q.bank = true; });
+    d.questions = (d.questions || []).concat(add); d.bankN = add.length; return d;
+  }
+  const bankSay = t => { const el = $('th-bankmsg'); if (el) el.textContent = t; };
+  const bankDone = sid => { delete subjects[sid]; delete loading[sid]; go(); };
+  async function bankPut(input) {
+    const sid = input.dataset.sid, file = input.files && input.files[0], db = sbOf(); if (!file) return;
+    if (!db) { bankSay('로그인해야 올릴 수 있습니다.'); return; }
+    bankSay('확인하는 중…');
+    let bytes, d; try { bytes = new Uint8Array(await file.arrayBuffer()); d = await unseal(bytes); } catch (_) { bankSay('이 잠금으로 만든 파일이 아닙니다.'); return; }
+    if (!d || d.sid !== sid || !Array.isArray(d.questions)) { bankSay('이 책의 문제 파일이 아닙니다.'); return; }
+    bankSay(`올리는 중… (${d.questions.length}문제)`);
+    const r = await db.rpc('theory_bank_set', {s: sid, d: b64of(bytes)}).then(x => x, () => ({error: true}));
+    if (r.error) { bankSay('올리지 못했습니다. DB에 theory_bank 가 있는지 확인하세요.'); return; }
+    bankDone(sid);
+  }
+  async function bankDrop(btn) {   // 두 번 눌러야 지운다
+    const sid = btn.dataset.sid, db = sbOf(); if (!db) { bankSay('로그인해야 지울 수 있습니다.'); return; }
+    if (!btn.dataset.sure) { btn.dataset.sure = '1'; btn.textContent = '한 번 더 누르면 지웁니다'; return; }
+    const r = await db.rpc('theory_bank_set', {s: sid, d: null}).then(x => x, () => ({error: true}));
+    if (r.error) { bankSay('지우지 못했습니다.'); return; }
+    try { localStorage.removeItem(BANK_LS + sid); } catch (_) {}
+    bankDone(sid);
+  }
+
   function lockView() {
     $('filters').innerHTML = '';
     shell(`<form class="lock" id="th-lockform"><b>이론</b><p>이 탭의 자료는 잠겨 있습니다. 잠금 비밀번호를 한 번 입력하면 이 브라우저에서 열리고, 다른 기기에서는 로그인만으로 열립니다.</p>
@@ -155,7 +199,8 @@ const Theory = (() => {
   const plain = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' ').trim(); };
   function load(sid) {
     if (subjects[sid]) return Promise.resolve(subjects[sid]);
-    if (!loading[sid]) loading[sid] = fetchLocked(sid + '.json').then(d => {
+    if (!loading[sid]) loading[sid] = fetchLocked(sid + '.json').then(async d => {
+      bankMerge(d, await bankLoad(sid));
       d.byId = {}; d.unitTitle = {}; (d.subject.units || []).forEach(u => d.unitTitle[u.id] = u.title);
       d.lessonById = {}; d.byLesson = {}; d.books = d.books || [];
       d.questions = d.questions || []; d.maxStars = 3;   // 별은 보통 1~3, 교안의 별을 그대로 쓰는 책은 0~4
@@ -294,17 +339,21 @@ const Theory = (() => {
   const listHref = sid => '#th/' + sid + '/all';   // 책의 첫 화면(#th/<책>)은 개념서, 문제집은 /all
   // 책 안은 개념서 · 문제집 · 모의고사 세 칸이다. 없는 칸도 탭은 두고 빈 상태를 보여 준다
   function subnav(sid, on) { const S = subjects[sid]; return `<div class="th-nav">${back('#th', '책장')}<h2>${esc(S.subject.emoji || '')} ${esc(S.subject.title)}</h2><span class="grow"></span>
-    <div class="th-tabs">${[['', '개념서'], ['all', '문제집'], ['exam', '모의고사']].map(([k, l]) => `<a class="ib ${on === k ? 'on' : ''}" href="#th/${k === 'exam' ? 'exam?' + sid : sid + (k ? '/' + k : '')}">${l}</a>`).join('')}</div>${gear()}</div>${setPanel()}`; }
+    <div class="th-tabs">${[['', '개념서'], ['all', '문제집'], ['exam', '모의고사']].map(([k, l]) => `<a class="ib ${on === k ? 'on' : ''}" href="#th/${k === 'exam' ? 'exam?' + sid : sid + (k ? '/' + k : '')}">${l}</a>`).join('')}</div>${gear()}</div>${setPanel(sid)}`; }
   // 설정(GPT 채점 키)은 톱니 뒤에 둔다. 연 화면에서만 열려 있다
   const GEAR = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
   const setOpen = () => setAt != null && setAt === state.th;
   const gear = () => `<button class="ib th-gear ${setOpen() ? 'on' : ''}" type="button" data-go="set" title="설정 · GPT 채점 키" aria-label="설정" aria-expanded="${setOpen()}">${GEAR}</button>`;
-  function setPanel() { if (!setOpen()) return ''; const key = gptKey();
+  const bankHtml = sid => { const S = sid && subjects[sid]; if (!S) return ''; const n = S.bankN || 0;
+    return `<h3 class="th-bankh">내 문제 올리기 ${n ? `<span class="status solved">${n}문제 올라가 있음</span>` : ''}</h3>
+      <p>저장소에 올리지 않는 문제 묶음(<code>scripts/theory_bank.py</code>가 만든 파일)을 올리면 이 책의 문제집·모의고사에 함께 나옵니다. 내 계정에만 저장되고, 다른 기기에서는 로그인하면 보입니다.</p>
+      <div class="th-bank"><label class="ib primary">파일 고르기<input type="file" id="th-bankfile" data-sid="${esc(sid)}" hidden></label>${n ? `<button class="ib" type="button" id="th-bankdel" data-sid="${esc(sid)}">올린 문제 지우기</button>` : ''}<span id="th-bankmsg"></span></div>`; };
+  function setPanel(sid) { if (!setOpen()) return ''; const key = gptKey();
     return `<section class="th-set"><h3>GPT 채점 ${key ? '<span class="status solved">키 입력됨</span>' : '<span class="status helped">키 없음</span>'}<span class="grow"></span><button class="ib" type="button" data-go="set">닫기</button></h3>
       <p>서술형·면접·실습 과제, 그리고 허용 답 목록에 없는 단답을 GPT가 채점합니다. 키는 <b>이 브라우저에만</b> 저장되고 기록 동기화나 저장소에는 올라가지 않습니다. 키가 없으면 모범 답안을 보고 스스로 채점합니다.</p>
       <form id="th-keyform"><input class="th-in" id="th-key" type="password" placeholder="OpenAI API 키 (sk-…)" value="${esc(key)}" autocomplete="off">
         <input class="th-in" id="th-model" type="text" placeholder="모델" value="${esc(gptModel())}" autocomplete="off" title="채점에 쓸 모델 이름">
-        <button class="ib primary" type="submit">저장</button><button class="ib" type="button" id="th-keytest">시험해 보기</button><button class="ib" type="button" id="th-keydel">지우기</button><span id="th-keymsg"></span></form></section>`; }
+        <button class="ib primary" type="submit">저장</button><button class="ib" type="button" id="th-keytest">시험해 보기</button><button class="ib" type="button" id="th-keydel">지우기</button><span id="th-keymsg"></span></form>${bankHtml(sid)}</section>`; }
 
   // ---------- 책장: 책 한 권 = 과목 하나 ----------
   // 표지 색은 subject.json 의 cover(파스텔 이름이나 색 값), 없으면 책 id 로 고른다(지금 있는 일곱 권이 서로 다른 색을 받는 해시)
@@ -744,6 +793,7 @@ const Theory = (() => {
       if ((ev.key === 'Tab' || ev.key === 'Enter') && ev.target.dataset && ev.target.dataset.ind && !ev.isComposing && !ev.metaKey && !ev.ctrlKey && !ev.altKey && codeKey(ev.target, ev)) {
         ev.preventDefault(); ev.target.dispatchEvent(new Event('input', {bubbles: true})); } });
     list.addEventListener('change', ev => { if (state.tab !== 'th') return;
+      if (ev.target.id === 'th-bankfile') { bankPut(ev.target); return; }
       if (ev.target.name === 'sid') presets();
       const mq = ev.target.closest('.th-mcq[data-need]'); if (mq) { const n = mq.querySelectorAll('input:checked').length, el = mq.querySelector('.th-need span'); if (el) { el.textContent = n ? `지금 ${n}개` : ''; el.classList.toggle('over', n > +mq.dataset.need); } }
       const x = (state.th || '').startsWith('exam/') && exGet(state.th.slice(5)); if (x && x.startedAt && !x.endedAt && ev.target.closest('.th-paper')) { exSave(x); padMark(x); } });
@@ -759,7 +809,8 @@ const Theory = (() => {
     let armT = null;
     list.addEventListener('click', async ev => {
       if (state.tab !== 'th') return;
-      const t = ev.target.closest('[data-go],[data-reg],[data-jump],[data-preset],[data-view],#th-exsubmit,#th-keydel,#th-keytest'); if (!t) return;
+      const t = ev.target.closest('[data-go],[data-reg],[data-jump],[data-preset],[data-view],#th-exsubmit,#th-keydel,#th-keytest,#th-bankdel'); if (!t) return;
+      if (t.id === 'th-bankdel') { bankDrop(t); return; }
       const p = (state.th || '').split('/'), x = p[0] === 'exam' && p[1] ? exGet(p[1]) : null;
       if (t.dataset.view) { setView(p[0], t.dataset.view, t.dataset.v); limit = 100; go(); return; }
       if (t.dataset.go === 'set') { setAt = setOpen() ? null : state.th; go(); return; }

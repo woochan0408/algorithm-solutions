@@ -71,6 +71,9 @@ a.th-bk:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .th-set form{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .th-set form .th-in{flex:1;min-width:180px;margin:0}
 .th-set #th-model{flex:0 1 160px}
+.th-set h3.th-bankh{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.th-bank{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13.5px}
+.th-bank #th-bankmsg{color:var(--sub)}
 #th-keymsg{font-size:13px;color:var(--sub)}
 
 .th-go{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}

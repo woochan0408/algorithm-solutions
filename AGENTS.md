@@ -104,6 +104,7 @@ python3 scripts/add.py --file solutions/DP/문제이름_1234.md --title "문제 
 - 검사: `python3 scripts/theory_build.py`(문제 형식), `python3 scripts/theory_verify.py private/theory/ipe/extra-code.json`(코드 문제를 실제로 컴파일·실행해 정답과 견준다). 암호화는 `python3 scripts/theory_lock.py`(markdown-it 필요: `pip install -r requirements.txt`). `scripts/build.py --site`는 `practice/theory-lock/`을 `_site/thl/`로 옮기기만 한다. 로컬에서 볼 때는 `THEORY_LOCK_OUT=_site/thl THEORY_LOCK_PASS=<시험용 비밀번호 파일>`로 따로 잠근다(주인으로 로그인한 채 시험용 비밀번호를 넣지 않는다 — DB의 열쇠가 바뀐다).
 - 암기법은 ①두문자어+전체 뜻 ②연상 단어 ③영어 약어의 정식 명칭만 쓴다. 이미 쓰던 암기법(`폭프나반`, `요설구테유` 등)은 그대로 쓰고, 억지 두문자를 새로 만들지 않는다. 계산은 `공식 + 기호 뜻·단위 + 적용 조건`.
 - 기출 문제·덤프와 남의 교안 문장을 그대로 옮기지 않는다(같은 개념·형식의 새 문제, 새 글로). 내 컴퓨터의 경로를 문제나 개념서에 넣지 않는다. 실제 서비스의 내부 구조·수치도 넣지 않되, `jar`(내 프로젝트 책)는 `private/theory/BOOKS.md`에 적은 범위("면접에서 말해도 되는 수준", 키·주소·포트·사용자 데이터·내부 수치 제외)까지 담는다.
+- **내 문제 묶음**: 저장소에 올리지 않을 문제(예: 산 문제집)는 `python3 scripts/theory_bank.py <책 id> <문제 JSON>`으로 잠긴 파일(`private/theory-bank/<책 id>.bank`)을 만들고, 주인이 이론 탭의 톱니 → "내 문제 올리기"에서 그 파일을 고른다. DB의 `theory_bank`(주인만 읽고 쓴다, `supabase/schema.sql`)에 책마다 하나씩 올라가고, 책을 열 때 문제집·모의고사에 함께 나온다(단원은 묶음의 `units`). 잠금 비밀번호를 바꾸면 다시 만들어 올린다. 묶음의 원본과 변환 도구는 `private/theory-src/`에 둔다.
 - `scripts/theory_import_ipe.py`는 예전 정보처리기사 학습 프로젝트에서 문제를 옮길 때 한 번 쓴 도구다. 지금은 `private/theory/ipe/`가 원본이다.
 - 새 책을 다 만들면 `subject.json`의 `draft`를 지우고 `scripts/theory_lock.py`를 다시 돌린 뒤 `practice/theory-lock/`을 커밋한다.
 
