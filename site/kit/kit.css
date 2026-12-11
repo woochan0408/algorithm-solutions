@@ -73,6 +73,7 @@ b,strong{font-weight:700}
 .meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0;font-size:.88em;color:var(--sub)}
 .stars{color:var(--butter-ink);letter-spacing:.06em;white-space:nowrap}
 .stars::before{content:"빈출 ";letter-spacing:0;color:var(--sub)}
+.stars[aria-label^="중요도"]::before{content:"중요도 "}   /* 시험 책이 아닌 책의 별은 중요도다 */
 .tag{padding:1px 10px;border-radius:99px;background:var(--hair);white-space:nowrap}
 .jump{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0;list-style:none}
 .jump li{margin:0}

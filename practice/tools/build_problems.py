@@ -1648,6 +1648,16 @@ PROBLEMS += [
 ]
 
 
+# 같은 폴더의 problems_*.py 모듈(이름순)이 가진 PROBLEMS를 뒤에 붙인다.
+# 모듈마다 자기 난수 생성기를 써서, 모듈이 늘어도 다른 문제의 숨은 테스트가 바뀌지 않는다.
+import importlib.util as _ilu
+for _path in sorted(Path(__file__).resolve().parent.glob("problems_*.py")):
+    _spec = _ilu.spec_from_file_location(_path.stem, _path)
+    _mod = _ilu.module_from_spec(_spec)
+    _spec.loader.exec_module(_mod)
+    PROBLEMS += _mod.PROBLEMS
+
+
 def main():
     index = []
     for p in PROBLEMS:

@@ -88,5 +88,167 @@
     "title": "관리도에서 이상 신호 찾기",
     "type": "구현",
     "level": "Lv. 2"
+  },
+  {
+    "id": "cs-dynamic-array",
+    "title": "동적 배열 직접 만들기",
+    "type": "구현",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "cs-linked-list",
+    "title": "단일 연결 리스트 직접 만들기",
+    "type": "구현",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "cs-circular-queue",
+    "title": "원형 큐",
+    "type": "구현",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "cs-queue-two-stacks",
+    "title": "스택 두 개로 큐 만들기",
+    "type": "스택/큐",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "cs-stack-two-queues",
+    "title": "큐 두 개로 스택 만들기",
+    "type": "스택/큐",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "cs-min-heap",
+    "title": "배열로 최소 힙 만들기",
+    "type": "트리",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "cs-bst",
+    "title": "이진 탐색 트리: 넣고 찾기",
+    "type": "트리",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "cs-hash-chaining",
+    "title": "해시 테이블: 체이닝",
+    "type": "해시",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "cs-hash-linear-probing",
+    "title": "해시 테이블: 선형 조사와 삭제 표시",
+    "type": "해시",
+    "level": "Lv. 3"
+  },
+  {
+    "id": "cs-round-robin",
+    "title": "라운드 로빈 스케줄러",
+    "type": "구현",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "cs-deadlock-detect",
+    "title": "교착 상태 찾기",
+    "type": "그래프",
+    "level": "Lv. 3"
+  },
+  {
+    "id": "cs-page-replacement",
+    "title": "페이지 교체: FIFO와 LRU",
+    "type": "구현",
+    "level": "Lv. 3"
+  },
+  {
+    "id": "cs-join",
+    "title": "조인 직접 만들기: INNER와 LEFT",
+    "type": "구현",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "cs-mini-transaction",
+    "title": "작은 트랜잭션 저장소",
+    "type": "구현",
+    "level": "Lv. 3"
+  },
+  {
+    "id": "cs-sorted-index",
+    "title": "정렬 인덱스로 찾기",
+    "type": "이분탐색",
+    "level": "Lv. 3"
+  },
+  {
+    "id": "cs-http-parse",
+    "title": "HTTP 요청 메시지 읽기",
+    "type": "문자열",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "cs-session-store",
+    "title": "세션 저장소",
+    "type": "구현",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "jar-two-slot-deploy",
+    "title": "두 칸 교대 배포",
+    "type": "구현",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "jar-table-count-diff",
+    "title": "표별 행 수 대조",
+    "type": "구현",
+    "level": "Lv. 1"
+  },
+  {
+    "id": "jar-auto-off-ticks",
+    "title": "예약 종료와 주기 점검",
+    "type": "구현",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "jar-failure-window",
+    "title": "실패가 퍼졌는지 판정",
+    "type": "구현",
+    "level": "Lv. 3"
+  },
+  {
+    "id": "jar-pick-candidate",
+    "title": "고른 번호 바로잡기",
+    "type": "구현",
+    "level": "Lv. 1"
+  },
+  {
+    "id": "jar-prefix-cache-hits",
+    "title": "앞부분이 같으면 싸다",
+    "type": "구현",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "jar-quote-check",
+    "title": "근거 문장 확인",
+    "type": "구현",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "jar-rubric-rate",
+    "title": "판정할 수 있었던 것만 센다",
+    "type": "구현",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "jar-config-catalog",
+    "title": "설정 목록 검사",
+    "type": "구현",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "jar-trace-join",
+    "title": "두 기록 잇기",
+    "type": "구현",
+    "level": "Lv. 2"
   }
 ]
