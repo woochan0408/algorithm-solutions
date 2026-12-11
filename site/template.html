@@ -428,7 +428,8 @@ function hi(text){
 function render(){
   const all=items(), lc=state.tab==='lc';
   // 탭
-  $('tabs').innerHTML=[['algo','알고리즘'],['sql','SQL']].concat(DATA.lc?[['lc','프리미엄']]:[]).concat(DATA.theory&&DATA.theory.length?[['th','이론']]:[]).map(([k,l])=>`<button data-tab="${k}" class="${state.tab===k?'on':''}">${l}<span class="c">${k==='lc'?(LC?LC.entries.length:''):k==='th'?Theory.total():DATA[k].length}</span></button>`).join('');
+  if(state.tab==='th'&&!thOk()){ state.tab='algo'; state.th=''; }   // 이론 탭은 주인만 본다
+  $('tabs').innerHTML=[['algo','알고리즘'],['sql','SQL']].concat(DATA.lc?[['lc','프리미엄']]:[]).concat(thOk()?[['th','이론']]:[]).map(([k,l])=>`<button data-tab="${k}" class="${state.tab===k?'on':''}">${l}<span class="c">${k==='lc'?(LC?LC.entries.length:''):k==='th'?Theory.total():DATA[k].length}</span></button>`).join('');
   document.body.classList.toggle('thview',state.tab==='th');
   if(state.tab==='th'){ document.body.classList.remove('examview'); shown=[]; Theory.render(); return; }
   lc ? lcStats() : stats();
@@ -529,7 +530,7 @@ function route(){
   const em=h.match(/^exam(?:\/(\w+))?$/);
   if(em&&DATA.lc){ setTab('lc'); state.exam=em[1]||'list'; const pr=lcLoad(); render(); pr.then(ok=>state.tab==='lc'&&render()); window.scrollTo(0,0); return; }
   const tm=h.match(/^th(?:\/(.*))?$/);
-  if(tm&&DATA.theory&&DATA.theory.length){ const was=state.th; setTab('th'); state.th=tm[1]||''; render(); if(was!==state.th) window.scrollTo(0,0); return; }
+  if(tm&&thOk()){ const was=state.th; setTab('th'); state.th=tm[1]||''; render(); if(was!==state.th) window.scrollTo(0,0); return; }
   if(h==='sql'){ setTab('sql'); render(); return; }
   if(h==='lc'&&DATA.lc){ setTab('lc'); const pr=lcLoad(); render(); pr.then(ok=>state.tab==='lc'&&render()); return; }
   if(h==='retry'){ state.retry=true; render(); return; }
@@ -547,7 +548,7 @@ document.addEventListener('click',ev=>{
     if(k==='all'){ Object.values(state.f).forEach(s=>s.clear()); state.retry=false; state.q=''; $('q').value=''; }
     else if(k==='retry') state.retry=false; else if(k==='q'){ state.q=''; $('q').value=''; } else state.f[k].delete(t.dataset.v);
     render(); }
-  else if(t.classList.contains('row')){ if(ev.metaKey||ev.ctrlKey||t.dataset.lc||t.getAttribute('href').startsWith('#solve/')||(t.dataset.kind&&t.dataset.kind!==state.tab)) return; ev.preventDefault(); openEntry(t.dataset.id); }
+  else if(t.classList.contains('row')){ if(ev.metaKey||ev.ctrlKey||t.dataset.lc||t.getAttribute('href').startsWith('#solve/')||t.getAttribute('href').startsWith('#th')||(t.dataset.kind&&t.dataset.kind!==state.tab)) return; ev.preventDefault(); openEntry(t.dataset.id); }
 });
 $('q').addEventListener('input',e=>{ state.q=e.target.value.trim(); state.limit=80; render(); });
 $('q').addEventListener('focus',loadBodies,{once:true});
@@ -644,6 +645,10 @@ function mergeStore(R){ let changed=false, ahead=false; const T0=()=>({elapsed:0
   return {changed,ahead}; }
 
 let authDone; const authReady=new Promise(r=>authDone=r);   // 저장된 로그인 상태를 읽을 때까지 기다린다
+// 이론 탭은 개인 학습용이라 이 아이디로 로그인했을 때만 보인다 (다른 사람에게는 탭도 주소도 열리지 않는다)
+const TH_OWNER='woochan0408';
+function thOk(){ return !!(DATA.theory&&DATA.theory.length&&sbUser&&sbUser.email&&sbUser.email.split('@')[0]===TH_OWNER); }
+function thGate(){ if(state.solving) return; if(/^#th(\/|$)/.test(location.hash)&&thOk()&&state.tab!=='th') route(); else render(); }
 let sb=null, sbUser=null, sbRev=null, syncT=null, syncBusy=false, syncMsg='';
 const SYNC_LABEL={busy:'동기화 중…',ok:'동기화됨',err:'동기화 실패 · 다시 시도'};
 const sbName=()=>sbUser&&((sbUser.user_metadata||{}).user_name||(sbUser.email||'').split('@')[0]||'로그인됨');
@@ -685,7 +690,7 @@ async function syncNow(mode){ if(!sb||!sbUser) return; if(syncBusy){ if(mode) sy
     setSync('ok'); if(dirty) syncSoon();
   }catch(e){ console.warn('동기화 실패',e); setSync('err'); syncSoon(30000); }
   finally{ syncBusy=false; } }
-function onUser(u){ const was=sbUser&&sbUser.id; sbUser=u; if((u&&u.id)!==was) lcReset(); if(!u){ sbRev=null; clearTimeout(syncT); setSync(''); return; }
+function onUser(u){ const was=sbUser&&sbUser.id; sbUser=u; if((u&&u.id)!==was){ lcReset(); thGate(); } if(!u){ sbRev=null; clearTimeout(syncT); setSync(''); return; }
   if(u.id===was) return;
   if(store.uid&&store.uid!==u.id){   // 이 브라우저에 다른 계정의 기록이 있다: 섞지 않고 따로 보관한 뒤 새 계정의 기록으로 다시 연다
     try{ localStorage.setItem(STORE_KEY+':'+store.uid,JSON.stringify(store)); localStorage.setItem(STORE_KEY,localStorage.getItem(STORE_KEY+':'+u.id)||JSON.stringify({uid:u.id})); }catch(_){}

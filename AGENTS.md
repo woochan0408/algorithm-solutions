@@ -96,6 +96,7 @@ python3 scripts/add.py --file solutions/DP/문제이름_1234.md --title "문제 
 - `overrides/<단원>.json` — `{문제 id: {explanation, wrong_tip, mnemonic, hints, rubric, accepted}}`. 해설을 고쳐 쓴 것. 문제 id·문제 글·정답은 바꾸지 않고 여기에 덮어쓴다(`accepted`는 더하기만 한다).
 - `books/` — 개념서(`index.json`, `<책>.json`, `assets/`). 화면은 `site/theory-books.js`.
 - 문제 필드: `id`, `unit`, `type`, `prompt`(마크다운), `answer`, `accepted`(단답·계산·코드 결과에서 인정할 답), `rubric`(서술·면접의 채점 기준 문장), `hints`, `explanation`(마크다운), `wrong_tip`("틀렸다면 이렇게"), `mnemonic`, `difficulty`(1~3), `importance`(1~3), `book`(개념서 `<책 id>/<주제 id>`).
+- **보는 사람**: 이론 탭은 개인 학습용이라 `site/template.html`의 `TH_OWNER` 아이디로 로그인했을 때만 탭과 `#th` 주소가 열린다(`thOk()`). 지금은 화면에서만 가린 것이고 `practice/theory/`의 파일은 저장소에 평문으로 있다. 남의 그림처럼 공개하면 안 되는 자료는 프리미엄처럼 암호화해 올리기 전까지 `practice/theory/`에 넣지 않는다(원본은 `private/`에).
 - 유형(`type`): `short` 단답 · `calc` 계산 · `output` 코드·SQL 결과 · `essay` 서술 · `interview` 면접 · `mcq` 객관식(`choices`, `correct`).
 - 채점: 단답·계산·코드 결과는 `accepted`와 견준다(단답은 공백·문장부호·대소문자 무시, 코드 결과는 줄 안의 공백만 정리, 계산은 숫자로 비교). 목록에 없는 단답과 서술·면접은 GPT가 `rubric` 문장마다 판정한다. GPT 키는 이론 탭의 설정 칸에 넣고 **그 브라우저의 localStorage(`th:key`)에만** 둔다 — 저장소·기록 동기화에 넣지 않는다. 키가 없으면 모범 답안을 보고 스스로 채점한다. 판정은 언제든 직접 바꿀 수 있다.
 - 기록은 `cp:v1`의 `th`(문제별 최근 결과·복습 단계·다음 복습일)와 `thExams`(이론 모의고사)에 있고 로그인하면 함께 동기화된다. 간격 복습은 맞히면 1·3·7·14·30·60일로 늘고, 틀리면 내일 다시 나온다.
