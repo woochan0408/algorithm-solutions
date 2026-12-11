@@ -136,7 +136,9 @@ const Theory = (() => {
       return true;
     }
     let saved = null; try { saved = localStorage.getItem(LOCK_LS); } catch (_) {}
-    if (saved && await tryKey(saved)) { lockState = 'open'; return true; }
+    if (saved && await tryKey(saved)) { lockState = 'open';   // 이 기기에서 이미 연 열쇠가 DB 에 없거나 다르면 올려 둔다(주인만 된다). 다른 기기는 로그인만으로 열린다
+      if (db) db.rpc('theory_access').then(({data}) => { if (!data || data.key !== saved) db.rpc('theory_set_key', {k: saved}).then(() => {}, () => {}); }, () => {});
+      return true; }
     if (db) { try { const {data} = await db.rpc('theory_access'); if (data && data.key && await tryKey(data.key)) { keep(data.key); lockState = 'open'; return true; } } catch (_) {} }
     lockState = 'need'; return false;
   }
