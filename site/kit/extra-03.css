@@ -1,0 +1,12 @@
+/* 03 쪽 전용 부품: 쪼개진 표 나란히 두기 (.split)
+   정규화 한 단계에서 표 하나가 둘로 갈라지는 모습을, 넓은 화면에서는 옆으로 나란히 보여 준다.
+   휴대폰에서는 위아래로 쌓인다. 색은 쓰지 않는다. */
+.split{margin:var(--gap) 0}
+.split>div{min-width:0}
+.split .tbl{margin:6px 0 14px}
+.tname{margin:0;font-size:.93em}
+.tname b{font-weight:700}
+@media (min-width:640px){
+  .split{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0 22px;align-items:start}
+  .split .tbl{margin-bottom:0}
+}

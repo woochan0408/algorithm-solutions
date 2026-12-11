@@ -93,3 +93,34 @@ create trigger premium_users_check before insert or update on public.premium_use
 
 revoke execute on function public.current_username(), public.premium_access(), public.premium_set_key(text), public.premium_claim(text), public.premium_users_check() from public, anon, authenticated;
 grant execute on function public.premium_access(), public.premium_set_key(text), public.premium_claim(text) to authenticated;
+
+-- ---------- 이론 탭 잠금 ----------
+-- 이론 탭의 문제·해설·개념서는 저장소에 암호화되어 있고(practice/theory-lock), 그것을 푸는 열쇠만 여기에 둔다.
+-- 프리미엄과 다른 열쇠다. 주인(premium_users 의 admin)에게만 주고, 주인만 올릴 수 있다. 비밀번호로 스스로 권한을 얻는 길은 없다.
+create table if not exists public.theory_key (
+  id         integer primary key default 1 check (id = 1),
+  key        text not null,                  -- AES 키(base64). 주인의 브라우저가 올린다
+  updated_at timestamptz not null default now()
+);
+alter table public.theory_key enable row level security;
+revoke all on public.theory_key from anon, authenticated;
+
+create or replace function public.theory_access() returns json
+language sql stable security definer set search_path = '' as $$
+  select json_build_object('key', case when exists (
+      select 1 from public.premium_users p where p.username = public.current_username() and p.admin)
+    then (select k.key from public.theory_key k where k.id = 1) end)
+$$;
+
+create or replace function public.theory_set_key(k text) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not exists (select 1 from public.premium_users p where p.username = public.current_username() and p.admin) then
+    raise exception 'not allowed';
+  end if;
+  insert into public.theory_key (id, key) values (1, k)
+  on conflict (id) do update set key = excluded.key, updated_at = now();
+end $$;
+
+revoke execute on function public.theory_access(), public.theory_set_key(text) from public, anon, authenticated;
+grant execute on function public.theory_access(), public.theory_set_key(text) to authenticated;

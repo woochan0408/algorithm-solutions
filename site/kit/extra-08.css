@@ -1,0 +1,23 @@
+/* 08 계층·분류 쪽에서만 쓴다(08-layers.html이 링크한다).
+   table.stack — 계층을 위(7)에서 아래(1)로 쌓은 한 장짜리 표. 접히지 않는다.
+     tr.cut 아래에 굵은 선을 그어 TCP/IP 4계층의 경계를 모든 열에 보여 준다.
+     TCP/IP 열(td.tcp)은 옅은 하늘색. 휴대폰에서는 글자와 칸 여백을 줄여 375px에 들어가게 한다.
+   색은 kit의 변수만 쓴다. */
+
+.stack{font-size:.92em}
+.stack thead th{vertical-align:bottom}
+.stack tbody th{font-weight:700}
+.stack tbody th .no{display:inline-block;min-width:1.2em;margin-right:6px;font:700 calc(1em*var(--hand))/1 var(--f-hand);color:var(--pen)}
+.stack td.pdu{font-weight:700}
+.stack td.tcp{text-align:center;vertical-align:middle;background:color-mix(in srgb,var(--sky) 60%,transparent);color:var(--sky-ink);font-weight:700}
+.stack td[rowspan]{vertical-align:middle}
+.stack tr.cut>*{border-bottom:1.5px solid var(--pencil)}
+[data-theme=grid] .stack tbody th .no{-webkit-text-stroke:0}
+[data-theme=card] .stack tbody th .no{font-family:var(--f-body);font-size:.95em;color:var(--sub)}
+@media (max-width:600px){
+  .stack{font-size:.84em;line-height:1.5}
+  .stack th,.stack td{padding:7px 6px}
+  .stack tbody th{white-space:normal}
+  .stack thead th{white-space:normal}
+  .stack tbody th .no{display:block;margin:0 0 1px}
+}

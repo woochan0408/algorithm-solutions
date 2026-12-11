@@ -216,7 +216,7 @@ def _call(ns, judge, args, extra):
     return _plain(got), ms
 
 
-def __run(code, cases_json, judge_json="{}", compute=False):
+def __run(code, cases_json, judge_json="{}", compute=False, progress=None):
     cases = json.loads(cases_json)
     judge = json.loads(judge_json or "{}") or {}
     ns = {"__name__": "__solution__", "ListNode": ListNode, "TreeNode": TreeNode}
@@ -271,5 +271,8 @@ def __run(code, cases_json, judge_json="{}", compute=False):
             ms = (time.perf_counter() - t0) * 1000
             sys.stdout = old
             results.append({"ok": False, "error": _clean_tb(), "ms": round(ms, 1), "stdout": buf.getvalue()[-2000:]})
+        if progress is not None:      # 테스트 하나가 끝날 때마다 알린다 (페이지가 진행률을 그린다)
+            last = results[-1]
+            progress(len(results), len(cases), bool(last.get("ok")), "error" in last, last["ms"])
     sys.stdout = old
     return json.dumps({"results": results})

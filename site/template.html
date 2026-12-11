@@ -6,6 +6,13 @@
 <title>Algorithm Solutions</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23d98c00%27/%3E%3Ctext x=%2716%27 y=%2722%27 text-anchor=%27middle%27 font-family=%27Arial%27 font-weight=%27700%27 font-size=%2715%27 fill=%27white%27%3EG1%3C/text%3E%3C/svg%3E">
 <meta name="description" content="코딩테스트 문제 풀이 기록 — 검색, 분류·난이도 필터, 다시 풀 문제">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="풀이·이론">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">
 <script>(function(){var t;try{t=localStorage.getItem('as:theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.dataset.theme=t})()</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
@@ -259,6 +266,8 @@ pre.err,pre.out{margin:0 0 8px;padding:8px 10px;border-radius:8px;font-size:12.5
 pre.err{background:var(--bad-soft);color:var(--bad)}
 pre.out{background:var(--panel);color:var(--ink)}
 .hidden-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 12px;font-size:13px;font-variant-numeric:tabular-nums}
+.jg-bar{height:6px;border-radius:99px;background:var(--panel);overflow:hidden;margin:0 0 10px}
+.jg-bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .15s}
 .hidden-grid .ok{color:var(--ok)}
 .hidden-grid .bad{color:var(--bad);font-weight:700}
 .history{display:grid;gap:6px}
@@ -426,9 +435,9 @@ function hi(text){
   return h.replace(re,'<mark>$1</mark>');
 }
 function render(){
+  if(state.tab==='th'&&!thOk()){ state.tab='algo'; state.th=''; }   // 이론 탭은 주인만 본다
   const all=items(), lc=state.tab==='lc';
   // 탭
-  if(state.tab==='th'&&!thOk()){ state.tab='algo'; state.th=''; }   // 이론 탭은 주인만 본다
   $('tabs').innerHTML=[['algo','알고리즘'],['sql','SQL']].concat(DATA.lc?[['lc','프리미엄']]:[]).concat(thOk()?[['th','이론']]:[]).map(([k,l])=>`<button data-tab="${k}" class="${state.tab===k?'on':''}">${l}<span class="c">${k==='lc'?(LC?LC.entries.length:''):k==='th'?Theory.total():DATA[k].length}</span></button>`).join('');
   document.body.classList.toggle('thview',state.tab==='th');
   if(state.tab==='th'){ document.body.classList.remove('examview'); shown=[]; Theory.render(); return; }
@@ -564,7 +573,7 @@ $('more').onclick=()=>{ state.limit+=80; render(); };
 $('mfilter').onclick=()=>$('aside').classList.toggle('show');
 $('close').onclick=closeEntry; $('shade').onclick=closeEntry; $('prev').onclick=()=>step(-1); $('next').onclick=()=>step(1);
 document.addEventListener('keydown',ev=>{
-  const typing=ev.target.tagName==='INPUT'||ev.target.tagName==='SELECT';
+  const typing=ev.target.tagName==='INPUT'||ev.target.tagName==='SELECT'||(ev.target.tagName==='TEXTAREA'&&!ev.target.closest('.CodeMirror'));   // 글 상자(이론 탭의 답안)에서 / 를 칠 수 있게. 코드 편집기는 전과 같다
   if(ev.key==='Escape'){ if(document.body.classList.contains('open')) closeEntry(); else if(typing) ev.target.blur(); return; }
   if(typing||ev.metaKey||ev.ctrlKey||ev.altKey||ev.target.closest('.CodeMirror')) return;
   if(ev.key==='/'){ ev.preventDefault(); $('q').focus(); }
@@ -726,11 +735,12 @@ function setPy(st,text){ $('py').dataset.state=st; $('py').textContent=text; }
 function startWorker(){ workerReady=false; setPy('loading','파이썬 준비 중…'); worker=new Worker('worker.js');
   worker.onmessage=e=>{ const msg=e.data;
     if(msg.type==='ready'){ workerReady=true; if(!pending) setPy('ready','파이썬 준비됨'); }
+    if(msg.type==='progress'&&pending&&pending.id===msg.id&&pending.onProgress) pending.onProgress(msg);
     if(msg.type==='result'&&pending&&pending.id===msg.id){ clearTimeout(pending.timer); const p=pending; pending=null; setPy('ready','파이썬 준비됨'); p.resolve(msg.data); } };
   worker.onerror=()=>setPy('loading','파이썬을 불러오지 못했습니다. 새로고침해 주세요.'); }
-function runPython(code,cases,ms,judge){ return new Promise(resolve=>{ const id=++seq;
+function runPython(code,cases,ms,judge,onProgress){ return new Promise(resolve=>{ const id=++seq;
   const timer=setTimeout(()=>{ if(!pending||pending.id!==id) return; pending=null; worker.terminate(); startWorker(); resolve({timeout:true}); }, ms+(workerReady?0:20000));
-  pending={id,resolve,timer}; setPy('running','실행 중…'); worker.postMessage({id,code,cases,judge}); }); }
+  pending={id,resolve,timer,onProgress}; setPy('running','실행 중…'); worker.postMessage({id,code,cases,judge}); }); }
 const CM='https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/'; let cmReady=null;
 function loadCM(){ if(cmReady) return cmReady;
   const css=document.createElement('link'); css.rel='stylesheet'; css.href=CM+'codemirror.min.css'; document.head.insertBefore(css,document.querySelector('style'));
@@ -858,6 +868,7 @@ async function openSolve(id){
   const inExam=exHas(id);
   $('s-ext').hidden=!isLc||!!inExam; if(isLc) $('s-ext').href=lcUrl(found);
   document.querySelector('#solve .stop a.ib').href=inExam?'#exam/'+inExam.id:isLc?'#lc':isSql?'#sql':'#';
+  { const a=document.querySelector('#solve .stop a.ib'), tb=!inExam&&Theory.backFrom(id); if(tb) a.href=tb; a.textContent=tb?'← 이론 문제':'← 목록'; }   // 이론 탭의 구현 문제에서 열었으면 그 문제로 돌아간다
   const oldEdit=$('s-edit'), editBtn=oldEdit.cloneNode(true); oldEdit.replaceWith(editBtn); editBtn.hidden=true; editBtn.textContent='해설';
   if(isSql){ if(!sqlWorker) startSqlWorker(); else setPy('ready','SQL 준비됨'); } else if(!worker) startWorker(); else setPy(workerReady?'ready':'loading',workerReady?'파이썬 준비됨':'파이썬 준비 중…');
   let p; try{ [p]=await Promise.all([loadProblem(id),loadCM()]); }catch(_){ if(state.solving===id) $('s-desc').innerHTML='<p class="empty">문제를 불러오지 못했습니다. 새로고침해 주세요.</p>'; return; }
@@ -946,13 +957,20 @@ async function openSolve(id){
     if(out.error) return setResult(`<div class="verdict bad">실행 에러</div><pre class="err">${esc(out.error)}</pre>${out.stdout?`<pre class="out">${esc(out.stdout)}</pre>`:''}`);
     const passed=out.results.filter(x=>x.ok).length;
     setResult(`<div class="verdict ${passed===out.results.length?'ok':'bad'}">예제 ${passed} / ${out.results.length} 통과</div>`+out.results.map((res,i)=>caseHtml(p.examples[i],res,i)).join('')); }
-  async function doSubmit(){ if(isSql) return sqlGo(true); if(busy) return; busy=true; setButtons(true); setResult(waitMsg('채점 중…'));
-    const code=cm.getValue(), cases=[...p.examples,...p.hidden];
-    const out=await runPython(code,cases,SUBMIT_MS,p.judge); busy=false; if(state.solving!==id) return; setButtons(false);
-    const total=cases.length; let passed=0, body='';
-    if(out.timeout) body=`<div class="verdict bad">시간 초과</div><p>전체 채점이 ${SUBMIT_MS/1000}초 안에 끝나지 않았습니다. 큰 입력에서 느린 부분이 있는지 확인해 보세요.</p>`;
+  async function doSubmit(){ if(isSql) return sqlGo(true); if(busy) return; busy=true; setButtons(true);
+    const code=cm.getValue(), cases=[...p.examples,...p.hidden], total=cases.length, exN=p.examples.length, seen=[];
+    // 테스트가 하나 끝날 때마다 진행률과 그 테스트의 결과를 그린다
+    const cell=(x,i)=>`<span class="${x.ok?'ok':'bad'}">${i<exN?'예제 '+(i+1):'테스트 '+(i-exN+1)} 〉 ${x.ok?'통과':(x.err?'에러':'실패')} (${x.ms}ms)</span>`;
+    const live=()=>{ const pct=Math.floor(seen.length/total*100);
+      return (workerReady||seen.length?'':'<p class="hint">파이썬을 불러오는 중입니다. 처음 한 번만 몇 초 걸립니다…</p>')+`<div class="verdict">채점 중… ${pct}% · ${seen.length} / ${total}</div><div class="jg-bar"><i style="width:${pct}%"></i></div><div class="hidden-grid">${seen.map(cell).join('')}</div>`; };
+    const paint=()=>{ lastHtml=live(); if(tabRes.getAttribute('aria-selected')==='true') panel.innerHTML=lastHtml; };
+    setResult(live());
+    const out=await runPython(code,cases,SUBMIT_MS,p.judge,m=>{ if(state.solving!==id) return; seen.push(m); paint(); }); busy=false; if(state.solving!==id) return; setButtons(false);
+    let passed=0, body='';
+    if(out.timeout) body=`<div class="verdict bad">시간 초과</div><p>전체 채점이 ${SUBMIT_MS/1000}초 안에 끝나지 않았습니다. ${seen.length<total?`${seen.length<exN?'예제 '+(seen.length+1):'테스트 '+(seen.length-exN+1)}에서 멈췄습니다(${seen.length} / ${total}까지 채점). `:''}큰 입력에서 느린 부분이 있는지 확인해 보세요.</p>`
+      +(seen.length?`<div class="hidden-grid">${seen.map(cell).join('')}<span class="bad">${seen.length<exN?'예제 '+(seen.length+1):'테스트 '+(seen.length-exN+1)} 〉 시간 초과</span></div>`:'');
     else if(out.error) body=`<div class="verdict bad">실행 에러</div><pre class="err">${esc(out.error)}</pre>`;
-    else { passed=out.results.filter(x=>x.ok).length; const exN=p.examples.length, firstBadEx=out.results.slice(0,exN).findIndex(x=>!x.ok), hiddenRes=out.results.slice(exN), firstErr=hiddenRes.find(x=>x.error), firstWhy=hiddenRes.find(x=>x.why);
+    else { passed=out.results.filter(x=>x.ok).length; const firstBadEx=out.results.slice(0,exN).findIndex(x=>!x.ok), hiddenRes=out.results.slice(exN), firstErr=hiddenRes.find(x=>x.error), firstWhy=hiddenRes.find(x=>x.why);
       body=`<div class="verdict ${passed===total?'ok':'bad'}">${passed===total?'정답입니다':'틀렸습니다'} · ${passed} / ${total}</div>`;
       if(passed===total) body+=`<p>풀이 시간 <b>${fmtClock(elapsed())}</b></p>`;
       if(firstBadEx>=0) body+=caseHtml(p.examples[firstBadEx],out.results[firstBadEx],firstBadEx);

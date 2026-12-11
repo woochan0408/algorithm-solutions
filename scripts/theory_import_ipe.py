@@ -4,11 +4,11 @@
   python3 scripts/theory_import_ipe.py [원본 폴더]
 
 원본: data/questions.json · data/units.json · notes/project-books/*.json
-결과: practice/theory/ipe/subject.json · practice/theory/ipe/questions.json
+결과: private/theory/ipe/subject.json · private/theory/ipe/questions.json
 
 - '기출 변형' 문제는 공개 저장소에 올리지 않는다(옮기지 않는다).
 - 문제 id·문제 글·정답은 그대로 둔다. 해설을 고칠 때는 overrides/<단원>.json 에 쓴다.
-- 옮긴 뒤에는 practice/theory/ipe/questions.json 이 원본이다. 다시 돌리면 덮어쓴다.
+- 옮긴 뒤에는 private/theory/ipe/questions.json 이 원본이다. 다시 돌리면 덮어쓴다.
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = Path(sys.argv[1]) if len(sys.argv) > 1 else Path.home() / "Documents/ChatGPT/정보처리기사"
-OUT = ROOT / "practice/theory/ipe"
+OUT = ROOT / "private/theory/ipe"
 
 TYPE = {
     "용어 회상": "short",

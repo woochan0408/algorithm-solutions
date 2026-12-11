@@ -361,10 +361,16 @@ def build_site(problems, sql, out: Path):
     for f in ("theory.js", "theory.css", "theory-books.js", "theory-books.css"):
         if (ROOT / "site" / f).exists():
             shutil.copy(ROOT / "site" / f, out / f)
-    # 이론 탭: 과목별 문제와 개념서 (scripts/theory_build.py). 문제 글은 줄바꿈을 그대로 살린다
-    import theory_build
-    md_th = MarkdownIt("commonmark", {"html": False, "linkify": True, "breaks": True, "highlight": hl}).enable("linkify").enable("table").enable("strikethrough")
-    theory = theory_build.build(out, md_th)
+    # 이론 탭: 암호화된 파일만 올라간다 (원본은 private/theory, scripts/theory_lock.py 가 만든다). kit 은 개념서 쪽의 틀이다
+    theory = []
+    if (ROOT / "practice/theory-lock/index.json").exists():
+        shutil.copytree(ROOT / "practice/theory-lock", out / "thl")
+        theory = json.loads((ROOT / "practice/theory-lock/index.json").read_text(encoding="utf-8"))
+    if (ROOT / "site/kit").exists():
+        shutil.copytree(ROOT / "site/kit", out / "kit")
+    # 홈 화면에 추가했을 때의 이름·아이콘
+    shutil.copy(ROOT / "site/manifest.webmanifest", out / "manifest.webmanifest")
+    shutil.copytree(ROOT / "site/icons", out / "icons")
     # 리트코드 연습: 암호화된 파일만 올라간다 (원본은 private/lc, scripts/lc_build.py 가 만든다)
     has_lc = (ROOT / "practice/lc/key.json").exists()
     if has_lc:

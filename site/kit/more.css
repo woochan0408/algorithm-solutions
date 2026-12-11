@@ -1,0 +1,178 @@
+/* 개념서 쪽 유형별 부품 (kit.css 다음에 건다). 쓰는 법은 본보기 쪽을 본다:
+   사다리 .ladder·.rung-fig (헷갈리는 쌍) · 표 쪼개기 .split·.tname (절차) · 용어 사전 dl.terms·ol.drill·묶음 머리 .grp·쌍 그림 .draw2 (용어) · 쌓은 층 table.stack (계층) · 시퀀스 .seq-* (시스템 흐름) */
+
+/* ---- extra-02 ---- */
+/* 02 쪽 전용 부품: 강도 사다리 (.ladder)
+   단계의 순서와 "어느 끝이 나쁘고 어느 끝이 좋은지"를 그림 없이 한 줄 세로선으로 보여 준다.
+   색은 kit 변수만 쓴다. 양 끝 글자는 일부러 무채색(--sub)으로 둔다(색의 역할을 건드리지 않으려고). */
+.ladder{margin:var(--gap) 0;padding-left:12px}
+.ladder-end{display:flex;align-items:center;gap:8px;margin:0;font-size:.84em;font-weight:700;color:var(--sub)}
+.ladder-end::after{content:"";flex:1;border-top:1.5px dashed var(--pencil)}
+.ladder-rungs{list-style:none;margin:6px 0;padding:0 0 0 18px;border-left:2px solid var(--pencil);counter-reset:rung}
+.ladder-rungs>li{counter-increment:rung;position:relative;margin:0;padding:10px 0 10px 4px;border-bottom:1px dashed var(--hair)}
+.ladder-rungs>li:last-child{border-bottom:0}
+.ladder-rungs>li::before{content:counter(rung);position:absolute;left:-31px;top:13px;width:24px;height:24px;display:grid;place-items:center;border:1.5px solid var(--pencil);border-radius:50%;background:var(--paper);color:var(--sub);font:700 13px/1 var(--f-body)}
+/* 단계 옆의 작은 손그림. 글이 그림을 감싸며 흐른다 */
+.ladder-rungs>li{display:flow-root}
+.rung-fig{float:right;width:96px;margin:6px 0 4px 12px}
+@media (min-width:640px){.rung-fig{width:124px;margin-left:20px}}
+.rung-t{margin:0;font:700 1.06em/1.5 var(--f-title)}
+.rung-t small{margin-left:6px;font:400 .76em/1.4 var(--f-body);color:var(--sub);white-space:nowrap}
+.rung-d{margin:2px 0 4px}
+.rung-eg{margin:0;font-size:.9em;color:var(--sub)}
+.rung-eg::before{content:"예 ";font-weight:700}
+.rung-eg code{color:var(--ink)}
+
+[data-theme=line] .ladder-rungs>li::before{border-color:var(--pen);color:var(--pen);border-radius:50% 44% 52% 46%/46% 52% 44% 50%;font:700 16px/1 var(--f-hand)}
+[data-theme=grid] .ladder-rungs>li::before{border-radius:6px;transform:rotate(-4deg)}
+[data-theme=card] .ladder-rungs>li::before{background:var(--scrap)}
+@media print{.ladder-rungs>li{break-inside:avoid}}
+
+/* ---- extra-03 ---- */
+/* 03 쪽 전용 부품: 쪼개진 표 나란히 두기 (.split)
+   정규화 한 단계에서 표 하나가 둘로 갈라지는 모습을, 넓은 화면에서는 옆으로 나란히 보여 준다.
+   휴대폰에서는 위아래로 쌓인다. 색은 쓰지 않는다. */
+.split{margin:var(--gap) 0}
+.split>div{min-width:0}
+.split .tbl{margin:6px 0 14px}
+.tname{margin:0;font-size:.93em}
+.tname b{font-weight:700}
+@media (min-width:640px){
+  .split{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0 22px;align-items:start}
+  .split .tbl{margin-bottom:0}
+}
+
+/* ---- extra-07 ---- */
+/* 07 용어 한 줄 쪽에서만 쓴다(07-terms.html이 링크한다).
+   .terms — 용어 사전: 왼쪽 용어, 오른쪽 한 줄 뜻. 휴대폰에서는 두 줄로 접힌다.
+   .drill — 빠른 판별 연습: 단서 한 줄을 누르면 용어가 나온다. 카드보다 촘촘하게 많이 돌린다.
+   .grp — 묶음 머리: 작은 손그림(.sk) 옆에 묶음 이름(.sub-t)과 손글씨 한 줄(.note).
+   .draw2 — 헷갈리는 쌍의 넓은 손그림(figure.draw) 둘을 위아래로 붙여 둔다. 같은 자리의 상자를 견주어 보게 조금 작게.
+   색은 kit의 변수만 쓴다. 답은 민트(회상 카드의 답과 같은 역할). */
+
+.terms{margin:8px 0 var(--gap);padding:0}
+.terms>div{display:grid;grid-template-columns:10.5em minmax(0,1fr);gap:2px 16px;align-items:baseline;padding:9px 0;border-bottom:1px dashed var(--pencil)}
+.terms>div:last-child{border-bottom:0}
+.terms dt{font-weight:700;line-height:1.45}
+.terms dt small{display:block;margin-top:1px;font-size:.76em;font-weight:400;line-height:1.4;color:var(--sub)}
+.terms dd{margin:0;line-height:1.65}
+@media (max-width:480px){
+  .terms>div{grid-template-columns:minmax(0,1fr);padding:8px 0}
+  .terms dt small{display:inline;margin-left:6px}
+}
+
+.drill{list-style:none;margin:var(--gap) 0;padding:0;counter-reset:d}
+.drill>li{counter-increment:d;margin:0;border-bottom:1px dashed var(--pencil)}
+.drill>li:last-child{border-bottom:0}
+.drill summary{display:flex;align-items:baseline;gap:10px;min-height:44px;padding:10px 2px;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}
+.drill summary::-webkit-details-marker{display:none}
+.drill summary::before{content:counter(d);flex:none;width:1.4em;text-align:right;font:700 calc(1em*var(--hand))/1 var(--f-hand);color:var(--pen)}
+.drill summary::after{content:"?";flex:none;margin-left:auto;padding-left:8px;font-weight:700;color:var(--sub)}
+.drill details[open] summary::after{content:none}
+.drill .a{display:inline-block;margin:0 0 10px calc(1.4em + 12px);padding:0 10px;border-radius:6px;background:var(--mint);color:var(--mint-ink);font-weight:700;line-height:1.8}
+[data-theme=grid] .drill .a{-webkit-text-stroke:.42px currentColor}
+[data-theme=card] .drill summary::before{font-family:var(--f-body);font-size:.9em;color:var(--sub)}
+
+.grp{display:flex;align-items:center;gap:14px;margin:30px 0 2px}
+.grp .sk{width:104px;flex:none}
+.grp .sub-t{margin:0}
+.grp .note{margin:2px 0 0}
+[data-theme] .grp .note{transform:none}
+
+.draw2{margin:var(--gap) 0}
+.draw2 .draw{max-width:470px;margin-top:0;margin-bottom:12px}
+
+/* ---- extra-08 ---- */
+/* 08 계층·분류 쪽에서만 쓴다(08-layers.html이 링크한다).
+   table.stack — 계층을 위(7)에서 아래(1)로 쌓은 한 장짜리 표. 접히지 않는다.
+     tr.cut 아래에 굵은 선을 그어 TCP/IP 4계층의 경계를 모든 열에 보여 준다.
+     TCP/IP 열(td.tcp)은 옅은 하늘색. 휴대폰에서는 글자와 칸 여백을 줄여 375px에 들어가게 한다.
+   색은 kit의 변수만 쓴다. */
+
+.stack{font-size:.92em}
+.stack thead th{vertical-align:bottom}
+.stack tbody th{font-weight:700}
+.stack tbody th .no{display:inline-block;min-width:1.2em;margin-right:6px;font:700 calc(1em*var(--hand))/1 var(--f-hand);color:var(--pen)}
+.stack td.pdu{font-weight:700}
+.stack td.tcp{text-align:center;vertical-align:middle;background:color-mix(in srgb,var(--sky) 60%,transparent);color:var(--sky-ink);font-weight:700}
+.stack td[rowspan]{vertical-align:middle}
+.stack tr.cut>*{border-bottom:1.5px solid var(--pencil)}
+[data-theme=grid] .stack tbody th .no{-webkit-text-stroke:0}
+[data-theme=card] .stack tbody th .no{font-family:var(--f-body);font-size:.95em;color:var(--sub)}
+@media (max-width:600px){
+  .stack{font-size:.84em;line-height:1.5}
+  .stack th,.stack td{padding:7px 6px}
+  .stack tbody th{white-space:normal}
+  .stack thead th{white-space:normal}
+  .stack tbody th .no{display:block;margin:0 0 1px}
+}
+
+/* ---- extra-09 ---- */
+/* 09 시스템 사이의 흐름 — 시퀀스 그림(세로 시간축의 주고받기). 09번 쪽에서만 링크한다.
+   색은 kit.css의 변수만 쓴다. 화살표 줄은 펜색, 메시지 이름은 라벤더(흐름·추적).
+
+   <div class="seq-box">
+     <div class="seq-lanes"><p><b>MES</b><span>역할</span></p> …세 칸… </div>
+     <ol class="seq">
+       <li class="seq-ph">단계 이름</li>                       단계 구분(번호는 틀이 붙인다)
+       <li class="seq-m ae"><b>S1F13</b> — 뜻</li>             요청(실선)
+       <li class="seq-m ea rsp"><b>S1F14</b> — 뜻</li>         응답(점선)
+       <li class="seq-m me etc"><b>작업 지시</b> — 뜻</li>     표준 밖 메시지(옅은 선)
+       <li class="seq-act m">한 칸 안의 일</li>                m · e · q = MES · EAP · 설비 칸
+     </ol>
+   </div>
+   방향: me = MES→EAP, em = EAP→MES, ae = EAP→설비, ea = 설비→EAP */
+
+.seq-box{margin:var(--gap) 0;font-size:.95em}
+.seq-lanes{position:sticky;top:53px;z-index:4;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:6px 0 8px;background:var(--paper)}
+.seq-lanes p{margin:0 3px;padding:5px 4px;border:1.5px solid var(--pen);border-radius:10px;background:var(--paper);text-align:center;line-height:1.3}
+.seq-lanes b{display:block;font-weight:700}
+.seq-lanes span{display:block;font-size:.76em;color:var(--sub)}
+
+.seq{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));list-style:none;margin:0;padding:4px 0 10px;counter-reset:seqph;
+  background-image:repeating-linear-gradient(180deg,var(--pencil) 0 5px,transparent 5px 10px),repeating-linear-gradient(180deg,var(--pencil) 0 5px,transparent 5px 10px),repeating-linear-gradient(180deg,var(--pencil) 0 5px,transparent 5px 10px);
+  background-size:1.5px 100%;background-repeat:no-repeat;background-position:16.667% 0,50% 0,83.333% 0}
+.seq>li{position:relative;z-index:1;min-width:0;margin:0}
+
+/* 단계 구분 */
+.seq>.seq-ph{grid-column:1/-1;justify-self:start;margin:16px 0 8px;padding:1px 12px;border-radius:6px;background:var(--lav);color:var(--lav-ink);font-size:.86em;font-weight:700;line-height:1.7;counter-increment:seqph}
+.seq>.seq-ph::before{content:counter(seqph) "  ";white-space:pre}
+.seq>.seq-ph:first-child{margin-top:4px}
+
+/* 메시지 한 줄: 글자는 두 칸 너비에 가운데, 선은 두 생명선 사이 */
+.seq-m{padding:4px 2px 16px;text-align:center;font-size:.86em;line-height:1.38;color:var(--sub)}
+.seq-m b{font-family:var(--f-code);font-size:.98em;font-weight:700;color:var(--lav-ink);white-space:nowrap}
+.seq-m.me,.seq-m.em{grid-column:1/3}
+.seq-m.ae,.seq-m.ea{grid-column:2/4}
+.seq-m::before{content:"";position:absolute;left:25%;right:25%;bottom:8px;border-top:1.6px solid var(--pen)}
+.seq-m::after{content:"";position:absolute;bottom:4px;width:8px;height:8px;border-top:1.6px solid var(--pen);border-right:1.6px solid var(--pen)}
+.seq-m.me::after,.seq-m.ae::after{right:calc(25% + 2px);transform:rotate(45deg)}
+.seq-m.em::after,.seq-m.ea::after{left:calc(25% + 2px);transform:rotate(-135deg)}
+.seq-m.rsp::before{border-top-style:dashed}
+.seq-m.etc b{font-family:var(--f-body);color:var(--ink)}
+.seq-m.etc::before{border-top-color:var(--sub);opacity:.7}
+.seq-m.etc::after{border-color:var(--sub);opacity:.7}
+
+/* 한 칸 안에서 일어나는 일(판단·저장·상태) */
+.seq>.seq-act{justify-self:center;max-width:calc(100% - 6px);margin:2px 0 12px;padding:4px 8px;border:1.3px solid var(--pencil);border-radius:8px;background:var(--paper);font-size:.8em;line-height:1.38;text-align:center}
+.seq-act.m{grid-column:1}
+.seq-act.e{grid-column:2}
+.seq-act.q{grid-column:3}
+
+/* 그림 읽는 법 */
+.seq-key{display:flex;flex-wrap:wrap;gap:4px 16px;margin:6px 0 0;font-size:.84em;color:var(--sub)}
+.seq-key span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.seq-key span::before{content:"";width:26px;border-top:1.6px solid var(--pen)}
+.seq-key .k-rsp::before{border-top-style:dashed}
+.seq-key .k-etc::before{border-top-color:var(--sub);opacity:.7}
+
+/* 시안별 손질 */
+[data-theme=line] .seq-lanes p,[data-theme=line] .seq-act{border-radius:255px 14px 225px 14px/14px 225px 14px 255px}
+[data-theme=grid] .seq-lanes p{border-width:1px;background:var(--scrap);box-shadow:0 1px 2px var(--hair)}
+[data-theme=grid] .seq-act{background:var(--scrap)}
+[data-theme=card] .seq-lanes,[data-theme=card] .seq-lanes p,[data-theme=card] .seq-act{background:var(--scrap)}
+[data-theme=card] .seq-lanes p{border-width:1px;border-color:var(--pencil)}
+[data-theme=card] .seq-ph{border-radius:99px}
+
+@media (min-width:720px){.seq-box{font-size:1em}}
+@media print{.seq-lanes{position:static}.seq-ph{-webkit-print-color-adjust:exact;print-color-adjust:exact}}

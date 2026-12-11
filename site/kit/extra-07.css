@@ -1,0 +1,38 @@
+/* 07 용어 한 줄 쪽에서만 쓴다(07-terms.html이 링크한다).
+   .terms — 용어 사전: 왼쪽 용어, 오른쪽 한 줄 뜻. 휴대폰에서는 두 줄로 접힌다.
+   .drill — 빠른 판별 연습: 단서 한 줄을 누르면 용어가 나온다. 카드보다 촘촘하게 많이 돌린다.
+   .grp — 묶음 머리: 작은 손그림(.sk) 옆에 묶음 이름(.sub-t)과 손글씨 한 줄(.note).
+   .draw2 — 헷갈리는 쌍의 넓은 손그림(figure.draw) 둘을 위아래로 붙여 둔다. 같은 자리의 상자를 견주어 보게 조금 작게.
+   색은 kit의 변수만 쓴다. 답은 민트(회상 카드의 답과 같은 역할). */
+
+.terms{margin:8px 0 var(--gap);padding:0}
+.terms>div{display:grid;grid-template-columns:10.5em minmax(0,1fr);gap:2px 16px;align-items:baseline;padding:9px 0;border-bottom:1px dashed var(--pencil)}
+.terms>div:last-child{border-bottom:0}
+.terms dt{font-weight:700;line-height:1.45}
+.terms dt small{display:block;margin-top:1px;font-size:.76em;font-weight:400;line-height:1.4;color:var(--sub)}
+.terms dd{margin:0;line-height:1.65}
+@media (max-width:480px){
+  .terms>div{grid-template-columns:minmax(0,1fr);padding:8px 0}
+  .terms dt small{display:inline;margin-left:6px}
+}
+
+.drill{list-style:none;margin:var(--gap) 0;padding:0;counter-reset:d}
+.drill>li{counter-increment:d;margin:0;border-bottom:1px dashed var(--pencil)}
+.drill>li:last-child{border-bottom:0}
+.drill summary{display:flex;align-items:baseline;gap:10px;min-height:44px;padding:10px 2px;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}
+.drill summary::-webkit-details-marker{display:none}
+.drill summary::before{content:counter(d);flex:none;width:1.4em;text-align:right;font:700 calc(1em*var(--hand))/1 var(--f-hand);color:var(--pen)}
+.drill summary::after{content:"?";flex:none;margin-left:auto;padding-left:8px;font-weight:700;color:var(--sub)}
+.drill details[open] summary::after{content:none}
+.drill .a{display:inline-block;margin:0 0 10px calc(1.4em + 12px);padding:0 10px;border-radius:6px;background:var(--mint);color:var(--mint-ink);font-weight:700;line-height:1.8}
+[data-theme=grid] .drill .a{-webkit-text-stroke:.42px currentColor}
+[data-theme=card] .drill summary::before{font-family:var(--f-body);font-size:.9em;color:var(--sub)}
+
+.grp{display:flex;align-items:center;gap:14px;margin:30px 0 2px}
+.grp .sk{width:104px;flex:none}
+.grp .sub-t{margin:0}
+.grp .note{margin:2px 0 0}
+[data-theme] .grp .note{transform:none}
+
+.draw2{margin:var(--gap) 0}
+.draw2 .draw{max-width:470px;margin-top:0;margin-bottom:12px}

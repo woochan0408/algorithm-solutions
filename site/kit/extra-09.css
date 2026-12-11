@@ -1,0 +1,68 @@
+/* 09 시스템 사이의 흐름 — 시퀀스 그림(세로 시간축의 주고받기). 09번 쪽에서만 링크한다.
+   색은 kit.css의 변수만 쓴다. 화살표 줄은 펜색, 메시지 이름은 라벤더(흐름·추적).
+
+   <div class="seq-box">
+     <div class="seq-lanes"><p><b>MES</b><span>역할</span></p> …세 칸… </div>
+     <ol class="seq">
+       <li class="seq-ph">단계 이름</li>                       단계 구분(번호는 틀이 붙인다)
+       <li class="seq-m ae"><b>S1F13</b> — 뜻</li>             요청(실선)
+       <li class="seq-m ea rsp"><b>S1F14</b> — 뜻</li>         응답(점선)
+       <li class="seq-m me etc"><b>작업 지시</b> — 뜻</li>     표준 밖 메시지(옅은 선)
+       <li class="seq-act m">한 칸 안의 일</li>                m · e · q = MES · EAP · 설비 칸
+     </ol>
+   </div>
+   방향: me = MES→EAP, em = EAP→MES, ae = EAP→설비, ea = 설비→EAP */
+
+.seq-box{margin:var(--gap) 0;font-size:.95em}
+.seq-lanes{position:sticky;top:53px;z-index:4;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:6px 0 8px;background:var(--paper)}
+.seq-lanes p{margin:0 3px;padding:5px 4px;border:1.5px solid var(--pen);border-radius:10px;background:var(--paper);text-align:center;line-height:1.3}
+.seq-lanes b{display:block;font-weight:700}
+.seq-lanes span{display:block;font-size:.76em;color:var(--sub)}
+
+.seq{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));list-style:none;margin:0;padding:4px 0 10px;counter-reset:seqph;
+  background-image:repeating-linear-gradient(180deg,var(--pencil) 0 5px,transparent 5px 10px),repeating-linear-gradient(180deg,var(--pencil) 0 5px,transparent 5px 10px),repeating-linear-gradient(180deg,var(--pencil) 0 5px,transparent 5px 10px);
+  background-size:1.5px 100%;background-repeat:no-repeat;background-position:16.667% 0,50% 0,83.333% 0}
+.seq>li{position:relative;z-index:1;min-width:0;margin:0}
+
+/* 단계 구분 */
+.seq>.seq-ph{grid-column:1/-1;justify-self:start;margin:16px 0 8px;padding:1px 12px;border-radius:6px;background:var(--lav);color:var(--lav-ink);font-size:.86em;font-weight:700;line-height:1.7;counter-increment:seqph}
+.seq>.seq-ph::before{content:counter(seqph) "  ";white-space:pre}
+.seq>.seq-ph:first-child{margin-top:4px}
+
+/* 메시지 한 줄: 글자는 두 칸 너비에 가운데, 선은 두 생명선 사이 */
+.seq-m{padding:4px 2px 16px;text-align:center;font-size:.86em;line-height:1.38;color:var(--sub)}
+.seq-m b{font-family:var(--f-code);font-size:.98em;font-weight:700;color:var(--lav-ink);white-space:nowrap}
+.seq-m.me,.seq-m.em{grid-column:1/3}
+.seq-m.ae,.seq-m.ea{grid-column:2/4}
+.seq-m::before{content:"";position:absolute;left:25%;right:25%;bottom:8px;border-top:1.6px solid var(--pen)}
+.seq-m::after{content:"";position:absolute;bottom:4px;width:8px;height:8px;border-top:1.6px solid var(--pen);border-right:1.6px solid var(--pen)}
+.seq-m.me::after,.seq-m.ae::after{right:calc(25% + 2px);transform:rotate(45deg)}
+.seq-m.em::after,.seq-m.ea::after{left:calc(25% + 2px);transform:rotate(-135deg)}
+.seq-m.rsp::before{border-top-style:dashed}
+.seq-m.etc b{font-family:var(--f-body);color:var(--ink)}
+.seq-m.etc::before{border-top-color:var(--sub);opacity:.7}
+.seq-m.etc::after{border-color:var(--sub);opacity:.7}
+
+/* 한 칸 안에서 일어나는 일(판단·저장·상태) */
+.seq>.seq-act{justify-self:center;max-width:calc(100% - 6px);margin:2px 0 12px;padding:4px 8px;border:1.3px solid var(--pencil);border-radius:8px;background:var(--paper);font-size:.8em;line-height:1.38;text-align:center}
+.seq-act.m{grid-column:1}
+.seq-act.e{grid-column:2}
+.seq-act.q{grid-column:3}
+
+/* 그림 읽는 법 */
+.seq-key{display:flex;flex-wrap:wrap;gap:4px 16px;margin:6px 0 0;font-size:.84em;color:var(--sub)}
+.seq-key span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.seq-key span::before{content:"";width:26px;border-top:1.6px solid var(--pen)}
+.seq-key .k-rsp::before{border-top-style:dashed}
+.seq-key .k-etc::before{border-top-color:var(--sub);opacity:.7}
+
+/* 시안별 손질 */
+[data-theme=line] .seq-lanes p,[data-theme=line] .seq-act{border-radius:255px 14px 225px 14px/14px 225px 14px 255px}
+[data-theme=grid] .seq-lanes p{border-width:1px;background:var(--scrap);box-shadow:0 1px 2px var(--hair)}
+[data-theme=grid] .seq-act{background:var(--scrap)}
+[data-theme=card] .seq-lanes,[data-theme=card] .seq-lanes p,[data-theme=card] .seq-act{background:var(--scrap)}
+[data-theme=card] .seq-lanes p{border-width:1px;border-color:var(--pencil)}
+[data-theme=card] .seq-ph{border-radius:99px}
+
+@media (min-width:720px){.seq-box{font-size:1em}}
+@media print{.seq-lanes{position:static}.seq-ph{-webkit-print-color-adjust:exact;print-color-adjust:exact}}

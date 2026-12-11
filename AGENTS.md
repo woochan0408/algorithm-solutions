@@ -11,7 +11,7 @@
 - `practice/problems/` · `practice/worker.js` — 자작 문제와 브라우저 채점기(예전 `coding-practice` 저장소의 연습장을 합친 것). 문제 파일은 `practice/tools/build_problems.py`가 만든다.
 - `practice/harness.py` — 파이썬 채점 하니스. 브라우저 채점기와 `scripts/lc_build.py`가 같은 파일을 쓴다.
 - `practice/lc/` — 리트코드 연습 문제. **암호화된 파일만 있다.** 원본은 `private/lc/`(gitignore, 저장소에 올리지 않는다).
-- `practice/theory/<과목>/` · `site/theory.js` · `scripts/theory_build.py` — 이론 탭(정보처리기사·반도체 등 단답·서술·코드 결과 문제와 개념서). 아래 "이론 탭"
+- `practice/theory-lock/` · `site/theory.js` · `site/kit/` · `scripts/theory_build.py` · `scripts/theory_lock.py` — 이론 탭(책장: 정보처리기사·CS·도커 등 책마다 개념서·문제집·모의고사). **암호화된 파일만 있다.** 원본은 `private/theory/`(gitignore). 아래 "이론 탭"
 - `README.md` · `LIST.md` · `SQL/README.md` — **자동 생성 결과물. 직접 고치지 않는다.**
 
 찾아보기 페이지: https://woochan0408.github.io/algorithm-solutions/
@@ -89,22 +89,23 @@ python3 scripts/add.py --file solutions/DP/문제이름_1234.md --title "문제 
 
 ## 이론 탭 (단답·서술·코드 결과 문제와 개념서)
 
-코딩 문제가 아닌 공부(자격증·CS·면접)를 문제로 풀고 채점한다. 과목 하나가 `practice/theory/<과목 id>/` 폴더 하나다.
+코딩 문제가 아닌 공부(자격증·CS·면접)를 책으로 읽고 문제로 풀고 채점한다. 첫 화면은 책장이고, 책 안은 `개념서 · 문제집 · 모의고사` 세 칸이다. 책 하나가 `private/theory/<책 id>/` 폴더 하나다(**저장소에 올리지 않는다**). `python3 scripts/theory_lock.py`가 검사한 뒤 암호화해 `practice/theory-lock/`에 쓰고, 페이지에는 그것만 올라간다. 책·쪽·문제를 쓰는 약속은 `private/theory/BOOKS.md`(책장과 새 문제 유형) · `AUTHORING.md`(쪽) · `QUESTIONS.md`(문제)에 있다.
 
-- `subject.json` — 과목 이름·단원(`units`)·모의고사 형식(`exam`: `label`·`count`·`minutes`·`pass`·`mix`(유형별 문항 수)).
-- `questions.json` — 문제 배열. 같은 형식의 `extra*.json`도 함께 읽는다(정보처리기사의 Java·C 문제는 `extra-code.json`).
+- `subject.json` — 책 이름·단원·모의고사 형식(`exam`: `label`·`count`·`minutes`·`pass`·`mix`(유형별 문항 수)), 선택으로 `cover`(표지 색)·`order`(책장 순서)·`draft`(참이면 만드는 중인 책: 표지만 "준비 중"으로 실린다. `THEORY_DRAFTS=1`로 빌드하면 미리 본다).
+- `questions*.json` · `extra*.json` — 문제 배열(정보처리기사의 Java·C 문제는 `extra-code.json`). `retired.json`의 `ids`는 파일에는 남기고 페이지에만 싣지 않는 문제다.
 - `overrides/<단원>.json` — `{문제 id: {explanation, wrong_tip, mnemonic, hints, rubric, accepted}}`. 해설을 고쳐 쓴 것. 문제 id·문제 글·정답은 바꾸지 않고 여기에 덮어쓴다(`accepted`는 더하기만 한다).
-- `books/` — 개념서(`index.json`, `<책>.json`, `assets/`). 화면은 `site/theory-books.js`.
-- 문제 필드: `id`, `unit`, `type`, `prompt`(마크다운), `answer`, `accepted`(단답·계산·코드 결과에서 인정할 답), `rubric`(서술·면접의 채점 기준 문장), `hints`, `explanation`(마크다운), `wrong_tip`("틀렸다면 이렇게"), `mnemonic`, `difficulty`(1~3), `importance`(1~3), `book`(개념서 `<책 id>/<주제 id>`).
-- **보는 사람**: 이론 탭은 개인 학습용이라 `site/template.html`의 `TH_OWNER` 아이디로 로그인했을 때만 탭과 `#th` 주소가 열린다(`thOk()`). 지금은 화면에서만 가린 것이고 `practice/theory/`의 파일은 저장소에 평문으로 있다. 남의 그림처럼 공개하면 안 되는 자료는 프리미엄처럼 암호화해 올리기 전까지 `practice/theory/`에 넣지 않는다(원본은 `private/`에).
-- 유형(`type`): `short` 단답 · `calc` 계산 · `output` 코드·SQL 결과 · `essay` 서술 · `interview` 면접 · `mcq` 객관식(`choices`, `correct`).
+- `toc.json` · `lessons/<쪽 id>.html` — 개념서. 쪽 하나가 `site/kit/`의 틀을 쓰는 혼자 열리는 HTML이고, 페이지에서는 iframe으로 뜬다. 쪽의 `stars`가 중요도다(개념서의 `단계순 | 중요도순`). 검사는 `python3 private/theory/check_lesson.py <책 id> [쪽 id…]`. 예전 방식 개념서(`books/`, 화면은 `site/theory-books.js`)는 반도체 책에만 남아 있다.
+- 문제 필드: `id`, `unit`, `type`, `prompt`(마크다운), `answer`, `accepted`(단답·계산·코드 결과에서 인정할 답), `rubric`(서술·면접의 채점 기준 문장), `hints`, `explanation`(마크다운), `wrong_tip`("틀렸다면 이렇게"), `mnemonic`, `difficulty`(1~3), `importance`(1~3), `lesson`(개념서 쪽 id).
+- **보는 사람**: 이론 탭은 개인 학습용이라 `site/template.html`의 `TH_OWNER` 아이디로 로그인했을 때만 탭과 `#th` 주소가 열린다(`thOk()`). 자료는 암호화되어 있고(`private/theory/password.txt`에서 만든 열쇠, 프리미엄과 다른 비밀번호), 열쇠는 DB의 `theory_key`에 두어 주인(`premium_users`의 `admin`)에게만 준다(`theory_access()`). 주인이 이론 탭에서 비밀번호를 한 번 입력하면 열쇠가 DB에 올라가고, 그 뒤로는 로그인만으로 열린다. 비밀번호를 바꿔 다시 빌드하면 한 번 더 입력한다. **`private/theory/`와 그 내용을 커밋하거나 채팅에 옮겨 적지 않는다.** `practice/theory-lock/index.json`(책 제목·설명·쪽 수)만 평문이다.
+- 유형(`type`): `short` 단답 · `calc` 계산 · `output` 코드·SQL 결과 · `essay` 서술 · `interview` 면접 · `mcq` 객관식(`choices`, `correct` — 배열이면 여러 개 고르기) · `task` 실습 과제·손코딩(모범 답과 견줘 스스로 또는 GPT가 `rubric`으로 채점) · `code` 구현(`practice`가 가리키는 자작 문제를 풀이 화면에서 풀고, 통과한 제출이 있으면 맞힌 것으로 본다).
 - 채점: 단답·계산·코드 결과는 `accepted`와 견준다(단답은 공백·문장부호·대소문자 무시, 코드 결과는 줄 안의 공백만 정리, 계산은 숫자로 비교). 목록에 없는 단답과 서술·면접은 GPT가 `rubric` 문장마다 판정한다. GPT 키는 이론 탭의 설정 칸에 넣고 **그 브라우저의 localStorage(`th:key`)에만** 둔다 — 저장소·기록 동기화에 넣지 않는다. 키가 없으면 모범 답안을 보고 스스로 채점한다. 판정은 언제든 직접 바꿀 수 있다.
-- 기록은 `cp:v1`의 `th`(문제별 최근 결과·복습 단계·다음 복습일)와 `thExams`(이론 모의고사)에 있고 로그인하면 함께 동기화된다. 간격 복습은 맞히면 1·3·7·14·30·60일로 늘고, 틀리면 내일 다시 나온다.
+- 기록은 `cp:v1`의 `th`(문제별 최근 결과·복습 단계·다음 복습일) · `thExams`(이론 모의고사) · `thL`(쪽을 읽은 때) · `thLast`(책마다 마지막으로 보던 쪽과 위치 — "이어서 보기")에 있고 로그인하면 함께 동기화된다. 정렬 선택(`th:view`)은 그 브라우저에만 둔다. 간격 복습은 맞히면 1·3·7·14·30·60일로 늘고, 틀리면 내일 다시 나온다.
 - 이론 모의고사는 코딩테스트 모의고사(프리미엄 탭)와 별개다. 과목을 고르고, 과목에 `exam`이 있으면 그 형식(정보처리기사: 20문제·150분)으로 뽑는다. 복습할 때가 된 문제·틀린 문제·중요도 높은 문제가 더 자주 뽑힌다.
-- 검사: `python3 scripts/theory_build.py`(문제 형식), `python3 scripts/theory_verify.py practice/theory/ipe/extra-code.json`(코드 문제를 실제로 컴파일·실행해 정답과 견준다). `scripts/build.py`가 `--site`에서 `_site/theory/`를 만든다.
+- 검사: `python3 scripts/theory_build.py`(문제 형식), `python3 scripts/theory_verify.py private/theory/ipe/extra-code.json`(코드 문제를 실제로 컴파일·실행해 정답과 견준다). 암호화는 `python3 scripts/theory_lock.py`(markdown-it 필요: `pip install -r requirements.txt`). `scripts/build.py --site`는 `practice/theory-lock/`을 `_site/thl/`로 옮기기만 한다. 로컬에서 볼 때는 `THEORY_LOCK_OUT=_site/thl THEORY_LOCK_PASS=<시험용 비밀번호 파일>`로 따로 잠근다(주인으로 로그인한 채 시험용 비밀번호를 넣지 않는다 — DB의 열쇠가 바뀐다).
 - 암기법은 ①두문자어+전체 뜻 ②연상 단어 ③영어 약어의 정식 명칭만 쓴다. 이미 쓰던 암기법(`폭프나반`, `요설구테유` 등)은 그대로 쓰고, 억지 두문자를 새로 만들지 않는다. 계산은 `공식 + 기호 뜻·단위 + 적용 조건`.
-- 공개 저장소다. 기출 문제를 그대로 옮기지 않고(정보처리기사의 '기출 변형' 문제는 옮기지 않았다), 실제 서비스의 내부 구조·수치·내 컴퓨터의 경로를 문제나 개념서에 넣지 않는다.
-- `scripts/theory_import_ipe.py`는 예전 정보처리기사 학습 프로젝트에서 문제를 옮길 때 한 번 쓴 도구다. 지금은 `practice/theory/ipe/`가 원본이다.
+- 기출 문제·덤프와 남의 교안 문장을 그대로 옮기지 않는다(같은 개념·형식의 새 문제, 새 글로). 내 컴퓨터의 경로를 문제나 개념서에 넣지 않는다. 실제 서비스의 내부 구조·수치도 넣지 않되, `jar`(내 프로젝트 책)는 `private/theory/BOOKS.md`에 적은 범위("면접에서 말해도 되는 수준", 키·주소·포트·사용자 데이터·내부 수치 제외)까지 담는다.
+- `scripts/theory_import_ipe.py`는 예전 정보처리기사 학습 프로젝트에서 문제를 옮길 때 한 번 쓴 도구다. 지금은 `private/theory/ipe/`가 원본이다.
+- 새 책을 다 만들면 `subject.json`의 `draft`를 지우고 `scripts/theory_lock.py`를 다시 돌린 뒤 `practice/theory-lock/`을 커밋한다.
 
 ### 자작 SQL 문제의 난이도와 검증
 

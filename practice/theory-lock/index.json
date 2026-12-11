@@ -1,0 +1,65 @@
+[
+ {
+  "id": "ipe",
+  "title": "정보처리기사 실기",
+  "emoji": "📘",
+  "desc": "실기 필답형 대비. 용어·서술·코드·SQL·계산",
+  "count": 971,
+  "order": 10,
+  "lessons": 109
+ },
+ {
+  "id": "semi",
+  "title": "반도체·공장자동화",
+  "emoji": "🏭",
+  "desc": "후공정 흐름부터 SECS/GEM 통신, 설비 지표, 장애 처리까지 면접에서 내 말로 설명하기",
+  "count": 70,
+  "order": 20,
+  "lessons": 14
+ },
+ {
+  "id": "cs",
+  "title": "CS 전공 면접",
+  "emoji": "🎤",
+  "desc": "자료구조 · 운영체제 · 데이터베이스 · 네트워크. 면접 질문에 말로 답하고 직접 구현해 본다",
+  "count": 0,
+  "order": 30,
+  "lessons": 0
+ },
+ {
+  "id": "jar",
+  "title": "유리병일기",
+  "emoji": "🫙",
+  "desc": "내 프로젝트를 코드와 스크립트로 설명하기",
+  "count": 0,
+  "order": 40,
+  "lessons": 0
+ },
+ {
+  "id": "docker",
+  "title": "도커",
+  "emoji": "🐳",
+  "desc": "써 본 도커를 설명할 수 있게. 이미지·레이어·Dockerfile·네트워크·볼륨·Compose를 명령과 실제 출력으로",
+  "count": 0,
+  "order": 50,
+  "lessons": 0
+ },
+ {
+  "id": "k8s",
+  "title": "쿠버네티스 (CKA)",
+  "emoji": "☸️",
+  "desc": "강의 차례를 따라 쿠버네티스를 익히고 CKA 식 영어 과제로 확인한다. 문제는 영어, 해설은 한국어.",
+  "count": 0,
+  "order": 60,
+  "lessons": 0
+ },
+ {
+  "id": "aws",
+  "title": "AWS SAA-C03",
+  "emoji": "☁️",
+  "desc": "AWS Certified Solutions Architect – Associate 대비. 영어 시나리오 객관식, 해설은 한국어",
+  "count": 0,
+  "order": 70,
+  "lessons": 0
+ }
+]

@@ -1,0 +1,25 @@
+/* 02 쪽 전용 부품: 강도 사다리 (.ladder)
+   단계의 순서와 "어느 끝이 나쁘고 어느 끝이 좋은지"를 그림 없이 한 줄 세로선으로 보여 준다.
+   색은 kit 변수만 쓴다. 양 끝 글자는 일부러 무채색(--sub)으로 둔다(색의 역할을 건드리지 않으려고). */
+.ladder{margin:var(--gap) 0;padding-left:12px}
+.ladder-end{display:flex;align-items:center;gap:8px;margin:0;font-size:.84em;font-weight:700;color:var(--sub)}
+.ladder-end::after{content:"";flex:1;border-top:1.5px dashed var(--pencil)}
+.ladder-rungs{list-style:none;margin:6px 0;padding:0 0 0 18px;border-left:2px solid var(--pencil);counter-reset:rung}
+.ladder-rungs>li{counter-increment:rung;position:relative;margin:0;padding:10px 0 10px 4px;border-bottom:1px dashed var(--hair)}
+.ladder-rungs>li:last-child{border-bottom:0}
+.ladder-rungs>li::before{content:counter(rung);position:absolute;left:-31px;top:13px;width:24px;height:24px;display:grid;place-items:center;border:1.5px solid var(--pencil);border-radius:50%;background:var(--paper);color:var(--sub);font:700 13px/1 var(--f-body)}
+/* 단계 옆의 작은 손그림. 글이 그림을 감싸며 흐른다 */
+.ladder-rungs>li{display:flow-root}
+.rung-fig{float:right;width:96px;margin:6px 0 4px 12px}
+@media (min-width:640px){.rung-fig{width:124px;margin-left:20px}}
+.rung-t{margin:0;font:700 1.06em/1.5 var(--f-title)}
+.rung-t small{margin-left:6px;font:400 .76em/1.4 var(--f-body);color:var(--sub);white-space:nowrap}
+.rung-d{margin:2px 0 4px}
+.rung-eg{margin:0;font-size:.9em;color:var(--sub)}
+.rung-eg::before{content:"예 ";font-weight:700}
+.rung-eg code{color:var(--ink)}
+
+[data-theme=line] .ladder-rungs>li::before{border-color:var(--pen);color:var(--pen);border-radius:50% 44% 52% 46%/46% 52% 44% 50%;font:700 16px/1 var(--f-hand)}
+[data-theme=grid] .ladder-rungs>li::before{border-radius:6px;transform:rotate(-4deg)}
+[data-theme=card] .ladder-rungs>li::before{background:var(--scrap)}
+@media print{.ladder-rungs>li{break-inside:avoid}}

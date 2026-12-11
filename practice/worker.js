@@ -17,7 +17,9 @@ onmessage = async (e) => {
   const { id, code, cases, judge } = e.data;
   try {
     const run = pyodide.globals.get("__run");
-    const out = run(code, JSON.stringify(cases), JSON.stringify(judge || {}));
+    // 테스트 하나가 끝날 때마다 진행 상황을 보낸다. 파이썬이 도는 중에도 메시지는 바로 나간다
+    const report = (done, total, ok, err, ms) => postMessage({ type: "progress", id, done, total, ok, err, ms });
+    const out = run(code, JSON.stringify(cases), JSON.stringify(judge || {}), false, report);
     run.destroy();
     postMessage({ type: "result", id, data: JSON.parse(out) });
   } catch (err) {
