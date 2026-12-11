@@ -633,26 +633,25 @@ const Theory = (() => {
   const exLeft = x => x.minutes * 60 - (Date.now() - x.startedAt) / 1000;
   function exScore(x) { let got = 0, pend = 0; x.items.forEach(k => { const r = (x.res || {})[k]; if (!r || r.g == null) pend++; else got += r.g / 2; }); return {score: Math.round(got / x.items.length * 100), pend}; }
   // ---------- 모의고사 문제 뽑기 ----------
-  // 문제 하나의 추천 가중치. 복습할 때가 됐는가 · 지난번 결과 · 틀렸다가 맞힌 지 얼마 안 됐는가(복습 단계가 낮다) · 중요도로 정한다
-  function exWeight(q) {
-    const r = th()[q.key], h = (r && r.h) || [], imp = q.importance || 2;
-    if (!h.length) return imp * 1.5;                                       // 안 푼 문제
-    const g = h[h.length - 1][1], due = isDue(q.key);
-    if (g === 0) return imp * (due ? 9 : 7);                               // 지난번에 틀렸다
-    if (g === 1) return imp * (due ? 7 : 5);                               // 부분 정답
-    if (due) return imp * 6;                                               // 맞혔지만 복습할 때가 됐다
-    if (h.some(x => x[1] !== 2) && (r.s == null || r.s <= 1)) return imp * 2.5;   // 틀렸다가 맞힌 지 얼마 안 됐다
-    return imp * 0.2;                                                      // 맞혔고 복습일이 아직 멀다
+  // 문제의 상태: new 안 푼 문제 · bad 지난번에 틀렸거나(부분 정답 포함) 복습할 때가 된 문제 · firm 틀렸다가 맞힌 지 얼마 안 된 문제(복습 단계가 낮다) · ok 맞혔고 복습일이 먼 문제
+  const exState = q => { const r = th()[q.key], h = (r && r.h) || []; if (!h.length) return 'new'; if (h[h.length - 1][1] !== 2 || isDue(q.key)) return 'bad';
+    return h.some(x => x[1] !== 2) && (r.s == null || r.s <= 1) ? 'firm' : 'ok'; };
+  const IMP_W = [0, 1, 2, 4];   // 중요도(빈출) 1·2·3 의 무게. 빈출이 먼저 나오지만 나머지도 섞인다
+  function exWeight(q) {        // 같은 상태 안에서 뽑힐 무게: 빈출일수록, 틀린 문제는 급할수록 크다
+    const w = IMP_W[q.importance || 2] || 2; if (exState(q) !== 'bad') return w;
+    const g = lastG(q.key), due = isDue(q.key); return w * (g === 0 ? (due ? 3 : 2.4) : g === 1 ? (due ? 2.2 : 1.8) : 2);
   }
   const EX_PICK = {rec: '추천', new: '안 푼 문제만', bad: '틀린 문제·복습할 문제만'};
-  const exIn = {rec: () => true, new: q => lastG(q.key) == null, bad: q => { const g = lastG(q.key); return (g != null && g !== 2) || isDue(q.key); }};
+  const EX_SHARE = {bad: 0.35, firm: 0.1, ok: 0.05};   // 추천의 구성: 틀린·복습 35%, 굳히기 10%, 맞힌 문제 5%, 나머지(절반쯤)는 안 푼 문제
+  const exIn = {rec: () => true, new: q => exState(q) === 'new', bad: q => exState(q) === 'bad'};
   function wPick(list, wf) { let t = 0; const w = list.map(x => { const v = wf(x); t += v; return v; }); t *= Math.random(); for (let i = 0; i < list.length; i++) { t -= w[i]; if (t <= 0) return i; } return list.length - 1; }
-  // 단원마다 몫을 준다: 그 단원 문제들의 추천 가중치 합에 비례(안 푼 문제뿐이면 문제 수에 비례, 틀린 문제가 많은 단원은 더, 다 맞힌 단원은 덜).
-  // 몫의 소수 부분은 그 크기에 비례한 추첨으로 올리고, 단원 안에서는 추천 가중치로 뽑는다
+  // 한 단원에 몰리지 않게 단원마다 몫을 준다: 그 단원 문제들의 무게 합에 비례하고, 이번 시험에 이미 뽑힌 단원은 덜 준다.
+  // 몫의 소수 부분은 그 크기에 비례한 추첨으로 올리고, 단원 안에서는 무게로 뽑는다
   function takeBalanced(pool, n, used, out) {
-    const by = {}; pool.forEach(q => { if (!used.has(q.key)) (by[q.sid + ':' + q.unit] || (by[q.sid + ':' + q.unit] = [])).push(q); });
-    const gs = Object.values(by), total = gs.reduce((a, g) => a + g.length, 0); n = Math.min(n, total); if (n <= 0) return;
-    const gw = gs.map(g => g.reduce((a, q) => a + exWeight(q), 0)), quota = gs.map(() => 0), frac = gs.map(() => 0);
+    const by = {}, got = {}; out.forEach(q => { const k = q.sid + ':' + q.unit; got[k] = (got[k] || 0) + 1; });
+    pool.forEach(q => { if (!used.has(q.key)) (by[q.sid + ':' + q.unit] || (by[q.sid + ':' + q.unit] = [])).push(q); });
+    const ks = Object.keys(by), gs = ks.map(k => by[k]), total = gs.reduce((a, g) => a + g.length, 0); n = Math.min(n, total); if (n <= 0) return;
+    const gw = gs.map((g, i) => g.reduce((a, q) => a + exWeight(q), 0) / (1 + (got[ks[i]] || 0))), quota = gs.map(() => 0), frac = gs.map(() => 0);
     let open = gs.map((g, i) => i), rest = n;
     while (open.length && rest > 0) {   // 몫이 문제 수를 넘는 단원은 전부 뽑고 나머지를 다시 나눈다
       const W = open.reduce((a, i) => a + gw[i], 0), over = open.filter(i => rest * gw[i] / W >= gs[i].length);
@@ -664,10 +663,21 @@ const Theory = (() => {
       const i = can[wPick(can, k => frac[k] + 1e-6)]; quota[i]++; frac[i] = 0; }
     gs.forEach((g, i) => { for (let k = 0; k < quota[i] && g.length; k++) { const q = g.splice(wPick(g, exWeight), 1)[0]; used.add(q.key); out.push(q); } });
   }
+  // 추천: 상태마다 정해 둔 비율로 섞는다. 어느 상태의 문제가 모자라면 안 푼 문제 → 틀린·복습 → 굳히기 → 맞힌 문제 순으로 채운다
+  function takeRec(pool, n, used, out) {
+    const b = {new: [], bad: [], firm: [], ok: []}; pool.forEach(q => { if (!used.has(q.key)) b[exState(q)].push(q); });
+    const round = v => Math.floor(v) + (Math.random() < v - Math.floor(v) ? 1 : 0), want = {};
+    for (const k in EX_SHARE) want[k] = Math.min(b[k].length, round(n * EX_SHARE[k]));
+    want.new = Math.min(b.new.length, Math.max(0, n - want.bad - want.firm - want.ok));
+    let left = n - want.new - want.bad - want.firm - want.ok;
+    for (const k of ['new', 'bad', 'firm', 'ok']) { const add = Math.min(left, b[k].length - want[k]); want[k] += add; left -= add; }
+    for (const k of ['bad', 'new', 'firm', 'ok']) takeBalanced(b[k], want[k], used, out);
+  }
   function exPick(sids, count, mix, mode) {
     const pool = sids.flatMap(s => subjects[s].questions).filter(q => q.type !== 'code' && (exIn[mode] || exIn.rec)(q)), used = new Set(), out = [];   // 구현 문제는 풀이 화면에서 푸는 것이라 뽑지 않는다
-    if (mix) for (const t in mix) takeBalanced(pool.filter(q => q.type === t), Math.min(mix[t], count - out.length), used, out);
-    takeBalanced(pool, count - out.length, used, out);
+    const take = mode === 'new' || mode === 'bad' ? takeBalanced : takeRec;
+    if (mix) for (const t in mix) take(pool.filter(q => q.type === t), Math.min(mix[t], count - out.length), used, out);
+    take(pool, count - out.length, used, out);
     const picked = out.slice(0, count);   // 실제 시험처럼 단원 순으로 늘어놓지 않고 섞는다
     for (let i = picked.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [picked[i], picked[j]] = [picked[j], picked[i]]; }
     return picked;
@@ -695,7 +705,7 @@ const Theory = (() => {
         <div class="ex-f"><label>시간</label><div class="ex-chips"><input type="number" id="th-exmin" min="5" max="300" step="5" value="60"><span>분</span></div></div>
         <div class="ex-f"><button class="ib primary" type="submit">문제 뽑기</button><span class="ex-msg" id="th-exmsg"></span></div>
       </form>
-      <p class="ex-note"><b>추천</b>은 지난번에 틀린 문제와 복습할 때가 된 문제를 가장 자주, 그다음으로 안 푼 문제와 틀렸다가 맞힌 지 얼마 안 된 문제를 뽑고, 맞혀서 복습일이 아직 먼 문제는 드물게 뽑습니다. 어느 방식이든 한 단원에 몰리지 않게 단원마다 몫을 나눠 뽑고(틀린 문제가 많은 단원은 더, 다 맞힌 단원은 덜), 중요도가 높은 문제가 먼저입니다. 푸는 동안에는 힌트·정답·해설이 보이지 않고, 제출하면 한꺼번에 채점합니다.${gptKey() ? '' : ' <b>GPT 키가 없어</b> 서술형은 제출 뒤 스스로 채점합니다.'}</p>
+      <p class="ex-note"><b>추천</b>은 안 푼 문제를 절반쯤, 틀렸거나 복습할 때가 된 문제를 3분의 1쯤 넣고, 틀렸다가 맞힌 지 얼마 안 된 문제와 이미 맞힌 문제를 조금 섞습니다. 어느 방식이든 중요도(빈출)가 높은 문제가 먼저 나오되 나머지도 섞이고, 한 단원에 몰리지 않게 단원마다 몫을 나눠 뽑습니다. 푸는 동안에는 힌트·정답·해설이 보이지 않고, 제출하면 한꺼번에 채점합니다.${gptKey() ? '' : ' <b>GPT 키가 없어</b> 서술형은 제출 뒤 스스로 채점합니다.'}</p>
       ${rows ? `<h3 class="ex-h">지난 모의고사</h3><div class="list">${rows}</div>` : ''}`);
     presets();
   }
