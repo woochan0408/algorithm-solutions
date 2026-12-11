@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <pattern id="g" width="64" height="64" patternUnits="userSpaceOnUse">
+      <path d="M64 0H0V64" fill="none" stroke="#e8e1cd" stroke-width="3"/>
+    </pattern>
+  </defs>
+  <rect width="1024" height="1024" fill="#fbf8ef"/>
+  <rect width="1024" height="1024" fill="url(#g)"/>
+  <g transform="translate(512 520) scale(1.1) translate(-520 -520)" stroke="#2f2b26" stroke-width="22" stroke-linejoin="round" stroke-linecap="round">
+    <!-- 기울어 기댄 살구색 책 (먼저 그려 선반 선 아래로 가린다) -->
+    <g transform="rotate(-14 664 750)">
+      <rect x="664" y="330" width="150" height="420" rx="20" fill="#f8c4a8"/>
+      <rect x="664" y="410" width="150" height="86" fill="#bfe4d2" stroke-width="16"/>
+    </g>
+    <!-- 하늘색 책 (가장 키 큰 책) -->
+    <rect x="232" y="276" width="170" height="474" rx="20" fill="#bcdcf0"/>
+    <path d="M232 372H402M232 420H402" stroke-width="16" fill="none"/>
+    <!-- 버터색 책 -->
+    <rect x="402" y="366" width="140" height="384" rx="20" fill="#f6e08e"/>
+    <circle cx="472" cy="648" r="26" fill="#fbf8ef" stroke-width="16"/>
+    <!-- 선반 -->
+    <path d="M212 764H822" stroke-width="30"/>
+  </g>
+</svg>
