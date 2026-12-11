@@ -632,18 +632,51 @@ const Theory = (() => {
   const exGet = id => exams().find(x => x.id === id);
   const exLeft = x => x.minutes * 60 - (Date.now() - x.startedAt) / 1000;
   function exScore(x) { let got = 0, pend = 0; x.items.forEach(k => { const r = (x.res || {})[k]; if (!r || r.g == null) pend++; else got += r.g / 2; }); return {score: Math.round(got / x.items.length * 100), pend}; }
-  function pickOne(pool, used) {   // 중요도·복습 예정·지난 결과로 가중치를 준 무작위
-    const w = pool.filter(q => !used.has(q.key)).map(q => { const g = lastG(q.key); return [q, (q.importance || 2) * (isDue(q.key) ? 3 : 1) * (g === 0 ? 2.5 : g === 1 ? 1.8 : g === 2 ? 0.5 : 1)]; });
-    let t = w.reduce((a, x) => a + x[1], 0) * Math.random(); for (const [q, v] of w) { t -= v; if (t <= 0) return q; } return w.length ? w[w.length - 1][0] : null;
+  // ---------- 모의고사 문제 뽑기 ----------
+  // 문제 하나의 추천 가중치. 복습할 때가 됐는가 · 지난번 결과 · 틀렸다가 맞힌 지 얼마 안 됐는가(복습 단계가 낮다) · 중요도로 정한다
+  function exWeight(q) {
+    const r = th()[q.key], h = (r && r.h) || [], imp = q.importance || 2;
+    if (!h.length) return imp * 1.5;                                       // 안 푼 문제
+    const g = h[h.length - 1][1], due = isDue(q.key);
+    if (g === 0) return imp * (due ? 9 : 7);                               // 지난번에 틀렸다
+    if (g === 1) return imp * (due ? 7 : 5);                               // 부분 정답
+    if (due) return imp * 6;                                               // 맞혔지만 복습할 때가 됐다
+    if (h.some(x => x[1] !== 2) && (r.s == null || r.s <= 1)) return imp * 2.5;   // 틀렸다가 맞힌 지 얼마 안 됐다
+    return imp * 0.2;                                                      // 맞혔고 복습일이 아직 멀다
   }
-  function exPick(sids, count, mix) {
-    const pool = sids.flatMap(s => subjects[s].questions).filter(q => q.type !== 'code'), used = new Set(), out = [];   // 구현 문제는 풀이 화면에서 푸는 것이라 뽑지 않는다
-    const take = (p, n) => { for (let i = 0; i < n; i++) { const q = pickOne(p, used); if (!q) break; used.add(q.key); out.push(q); } };
-    if (mix) for (const t in mix) take(pool.filter(q => q.type === t), mix[t]);
-    take(pool, count - out.length);
+  const EX_PICK = {rec: '추천', new: '안 푼 문제만', bad: '틀린 문제·복습할 문제만'};
+  const exIn = {rec: () => true, new: q => lastG(q.key) == null, bad: q => { const g = lastG(q.key); return (g != null && g !== 2) || isDue(q.key); }};
+  function wPick(list, wf) { let t = 0; const w = list.map(x => { const v = wf(x); t += v; return v; }); t *= Math.random(); for (let i = 0; i < list.length; i++) { t -= w[i]; if (t <= 0) return i; } return list.length - 1; }
+  // 단원마다 몫을 준다: 그 단원 문제들의 추천 가중치 합에 비례(안 푼 문제뿐이면 문제 수에 비례, 틀린 문제가 많은 단원은 더, 다 맞힌 단원은 덜).
+  // 몫의 소수 부분은 그 크기에 비례한 추첨으로 올리고, 단원 안에서는 추천 가중치로 뽑는다
+  function takeBalanced(pool, n, used, out) {
+    const by = {}; pool.forEach(q => { if (!used.has(q.key)) (by[q.sid + ':' + q.unit] || (by[q.sid + ':' + q.unit] = [])).push(q); });
+    const gs = Object.values(by), total = gs.reduce((a, g) => a + g.length, 0); n = Math.min(n, total); if (n <= 0) return;
+    const gw = gs.map(g => g.reduce((a, q) => a + exWeight(q), 0)), quota = gs.map(() => 0), frac = gs.map(() => 0);
+    let open = gs.map((g, i) => i), rest = n;
+    while (open.length && rest > 0) {   // 몫이 문제 수를 넘는 단원은 전부 뽑고 나머지를 다시 나눈다
+      const W = open.reduce((a, i) => a + gw[i], 0), over = open.filter(i => rest * gw[i] / W >= gs[i].length);
+      if (!over.length) { open.forEach(i => { const v = rest * gw[i] / W; quota[i] = Math.floor(v); frac[i] = v - quota[i]; }); break; }
+      over.forEach(i => { quota[i] = gs[i].length; rest -= gs[i].length; }); open = open.filter(i => !over.includes(i));
+    }
+    for (let left = n - quota.reduce((a, b) => a + b, 0); left > 0; left--) {
+      const can = gs.map((g, i) => i).filter(i => quota[i] < gs[i].length); if (!can.length) break;
+      const i = can[wPick(can, k => frac[k] + 1e-6)]; quota[i]++; frac[i] = 0; }
+    gs.forEach((g, i) => { for (let k = 0; k < quota[i] && g.length; k++) { const q = g.splice(wPick(g, exWeight), 1)[0]; used.add(q.key); out.push(q); } });
+  }
+  function exPick(sids, count, mix, mode) {
+    const pool = sids.flatMap(s => subjects[s].questions).filter(q => q.type !== 'code' && (exIn[mode] || exIn.rec)(q)), used = new Set(), out = [];   // 구현 문제는 풀이 화면에서 푸는 것이라 뽑지 않는다
+    if (mix) for (const t in mix) takeBalanced(pool.filter(q => q.type === t), Math.min(mix[t], count - out.length), used, out);
+    takeBalanced(pool, count - out.length, used, out);
     const picked = out.slice(0, count);   // 실제 시험처럼 단원 순으로 늘어놓지 않고 섞는다
     for (let i = picked.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [picked[i], picked[j]] = [picked[j], picked[i]]; }
     return picked;
+  }
+  function pickCounts() {   // 고른 책에서 방식마다 뽑을 수 있는 문제 수
+    const sids = [...document.querySelectorAll('#th-exnew input[name=sid]:checked')].map(i => i.value), ok = sids.length && sids.every(s => subjects[s]);
+    const qs = ok ? sids.flatMap(s => subjects[s].questions).filter(q => q.type !== 'code') : [];
+    document.querySelectorAll('#th-exnew [data-pickn]').forEach(el => { el.textContent = ok ? qs.filter(exIn[el.dataset.pickn]).length : ''; });
+    if (sids.length && !ok) Promise.all(sids.map(load)).then(pickCounts, () => {});
   }
   function examHome(pre) {
     $('filters').innerHTML = '';
@@ -657,11 +690,12 @@ const Theory = (() => {
       <form class="ex-new" id="th-exnew">
         <div class="ex-f"><label>책</label><div class="ex-chips">${DATA.theory.filter(s => s.count).map(s => `<label class="ex-co"><input type="checkbox" name="sid" value="${s.id}" ${!sel || sel === s.id ? (sel ? 'checked' : '') : ''}>${esc(s.emoji)} ${esc(s.title)}</label>`).join('')}</div></div>
         <div class="ex-f"><label>형식</label><div class="ex-chips" id="th-presets"></div></div>
+        <div class="ex-f"><label>고르기</label><div class="ex-chips">${Object.keys(EX_PICK).map(k => `<label class="ex-co"><input type="radio" name="pick" value="${k}" ${(viewOf('_ex', 'pick') || 'rec') === k ? 'checked' : ''}>${EX_PICK[k]}${k === 'rec' ? '' : ` <span class="th-cnt" data-pickn="${k}"></span>`}</label>`).join('')}</div></div>
         <div class="ex-f"><label>문항 수</label><div class="ex-chips"><input type="number" id="th-excount" min="1" max="100" value="20"><span>문제</span></div></div>
         <div class="ex-f"><label>시간</label><div class="ex-chips"><input type="number" id="th-exmin" min="5" max="300" step="5" value="60"><span>분</span></div></div>
         <div class="ex-f"><button class="ib primary" type="submit">문제 뽑기</button><span class="ex-msg" id="th-exmsg"></span></div>
       </form>
-      <p class="ex-note">복습할 때가 된 문제와 지난번에 틀린 문제, 중요도가 높은 문제가 더 자주 뽑힙니다. 푸는 동안에는 힌트·정답·해설이 보이지 않고, 제출하면 한꺼번에 채점합니다.${gptKey() ? '' : ' <b>GPT 키가 없어</b> 서술형은 제출 뒤 스스로 채점합니다.'}</p>
+      <p class="ex-note"><b>추천</b>은 지난번에 틀린 문제와 복습할 때가 된 문제를 가장 자주, 그다음으로 안 푼 문제와 틀렸다가 맞힌 지 얼마 안 된 문제를 뽑고, 맞혀서 복습일이 아직 먼 문제는 드물게 뽑습니다. 어느 방식이든 한 단원에 몰리지 않게 단원마다 몫을 나눠 뽑고(틀린 문제가 많은 단원은 더, 다 맞힌 단원은 덜), 중요도가 높은 문제가 먼저입니다. 푸는 동안에는 힌트·정답·해설이 보이지 않고, 제출하면 한꺼번에 채점합니다.${gptKey() ? '' : ' <b>GPT 키가 없어</b> 서술형은 제출 뒤 스스로 채점합니다.'}</p>
       ${rows ? `<h3 class="ex-h">지난 모의고사</h3><div class="list">${rows}</div>` : ''}`);
     presets();
   }
@@ -670,7 +704,7 @@ const Theory = (() => {
     const one = sids.length === 1 && subjects[sids[0]], ex = one && one.subject.exam;
     if (sids.length === 1 && !one) { load(sids[0]).then(presets).catch(() => {}); }
     el.innerHTML = ex ? `<button type="button" class="ib" data-preset="1">${esc(ex.label)} · ${ex.count}문제 · ${ex.minutes}분</button><span class="th-cnt">누르면 문항 수와 시간이 맞춰집니다</span>` : '<span class="th-cnt">직접 정하기</span>';
-    el.dataset.on = '';
+    el.dataset.on = ''; pickCounts();
   }
   async function exCreate() {
     const form = $('th-exnew'), sids = [...form.querySelectorAll('input[name=sid]:checked')].map(i => i.value), msg = $('th-exmsg');
@@ -678,10 +712,11 @@ const Theory = (() => {
     const count = +$('th-excount').value || 20, minutes = +$('th-exmin').value || 60; msg.textContent = '문제를 뽑는 중…';
     try { await Promise.all(sids.map(load)); } catch (_) { msg.textContent = '문제를 불러오지 못했습니다.'; return; }
     const ex = sids.length === 1 && subjects[sids[0]].subject.exam, preset = $('th-presets').dataset.on === '1' && ex;
-    const qs = exPick(sids, count, preset ? ex.mix : null);
-    if (!qs.length) { msg.textContent = '뽑을 문제가 없습니다.'; return; }
+    const mode = (form.querySelector('input[name=pick]:checked') || {}).value || 'rec';
+    const qs = exPick(sids, count, preset ? ex.mix : null, mode);
+    if (!qs.length) { msg.textContent = mode === 'new' ? '안 푼 문제가 없습니다.' : mode === 'bad' ? '틀렸거나 복습할 문제가 없습니다.' : '뽑을 문제가 없습니다.'; return; }
     const x = {id: 't' + Date.now().toString(36), at: Date.now(), sids, label: preset ? subjects[sids[0]].subject.title + ' ' + ex.label : sids.map(s => subjects[s].subject.title).join(' + '),
-      minutes, pass: preset && ex.pass || 60, items: qs.map(q => q.key), ans: {}, res: {}, startedAt: 0, endedAt: 0};
+      pick: mode, minutes, pass: preset && ex.pass || 60, items: qs.map(q => q.key), ans: {}, res: {}, startedAt: 0, endedAt: 0};
     exams().push(x); touch(x); location.hash = '#th/exam/' + x.id;
   }
   const exHome = x => '#th/exam' + (x && x.sids.length === 1 ? '?' + x.sids[0] : '');   // 책 하나로 본 모의고사는 그 책의 모의고사 칸으로 돌아간다
@@ -794,6 +829,7 @@ const Theory = (() => {
         ev.preventDefault(); ev.target.dispatchEvent(new Event('input', {bubbles: true})); } });
     list.addEventListener('change', ev => { if (state.tab !== 'th') return;
       if (ev.target.id === 'th-bankfile') { bankPut(ev.target); return; }
+      if (ev.target.name === 'pick') { setView('_ex', 'pick', ev.target.value === 'rec' ? '' : ev.target.value); return; }
       if (ev.target.name === 'sid') presets();
       const mq = ev.target.closest('.th-mcq[data-need]'); if (mq) { const n = mq.querySelectorAll('input:checked').length, el = mq.querySelector('.th-need span'); if (el) { el.textContent = n ? `지금 ${n}개` : ''; el.classList.toggle('over', n > +mq.dataset.need); } }
       const x = (state.th || '').startsWith('exam/') && exGet(state.th.slice(5)); if (x && x.startedAt && !x.endedAt && ev.target.closest('.th-paper')) { exSave(x); padMark(x); } });
