@@ -123,6 +123,16 @@ def load_subject(d: Path, errors: list, warns: list | None = None):
     for k in over:
         if k not in seen:
             errors.append(f"{sid}: overrides 에 없는 문제 id {k}")
+    if (d / "hot.json").exists():                           # 문제별 빈출 표시(1~3): 한 쪽 안에서 어느 문제가 더 자주 나오는가 (scripts/theory_hot.py)
+        hot = json.loads((d / "hot.json").read_text(encoding="utf-8"))
+        for k in sorted(set(hot) - seen):
+            warns.append(f"{sid}: hot.json 에 없는 문제 id {k}")
+        for q in qs:
+            if q.get("id") in hot:
+                q["hot"] = hot[q["id"]]
+    for q in qs:
+        if q.get("hot") is not None and q["hot"] not in (1, 2, 3):
+            errors.append(f"{sid}/{q.get('id')}: hot 은 1·2·3 이어야 합니다 ({q['hot']!r})")
     retired = set()                                         # 줄인 문제: 파일에는 남기고 페이지에만 싣지 않는다
     if (d / "retired.json").exists():
         retired = set(json.loads((d / "retired.json").read_text(encoding="utf-8")).get("ids") or [])

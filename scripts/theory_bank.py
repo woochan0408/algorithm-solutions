@@ -35,6 +35,11 @@ def main():
     subject, own = theory_build.load_subject(dirs[sid], errors, warns)
     data = json.loads(src.read_text(encoding="utf-8"))
     units, qs = data.get("units") or [], data.get("questions") or []
+    if (src.parent / "hot.json").exists():                  # 문제별 빈출 표시(scripts/theory_hot.py check-bank)
+        hot = json.loads((src.parent / "hot.json").read_text(encoding="utf-8"))
+        for q in qs:
+            if hot.get(q.get("id")) in (1, 2, 3):
+                q["hot"] = hot[q["id"]]
     known = {u["id"] for u in subject.get("units") or []} | {u["id"] for u in units}
     taken, bad = {q["id"] for q in own}, []
     for q in qs:

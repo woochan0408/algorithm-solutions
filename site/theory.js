@@ -116,7 +116,9 @@ const Theory = (() => {
   function setView(sid, k, v) { const o = views()[sid] || (views()[sid] = {}); if (v) o[k] = v; else delete o[k]; try { localStorage.setItem(VIEW_LS, JSON.stringify(views())); } catch (_) {} }
   // 중요도순: 쪽은 별이 많은 것부터(같으면 출제 빈도 자료, 그다음 목차 순서), 문제는 importance 가 큰 것부터(같으면 원래 순서)
   const byStars = ls => ls.slice().sort((a, b) => (b.stars || 0) - (a.stars || 0) || (b.score || 0) - (a.score || 0) || (b.cnt || 0) - (a.cnt || 0) || a.i - b.i);
-  const byImportance = qs => qs.map((q, i) => [q, i]).sort((a, b) => (b[0].importance || 2) - (a[0].importance || 2) || a[1] - b[1]).map(x => x[0]);
+  const byImportance = qs => qs.map((q, i) => [q, i]).sort((a, b) => (b[0].importance || 2) - (a[0].importance || 2) || (b[0].hot || 2) - (a[0].hot || 2) || a[1] - b[1]).map(x => x[0]);
+  // importance 는 쪽의 별에서 온 값(쪽끼리의 중요도), hot 은 한 쪽 안에서 그 문제가 얼마나 자주 나오는지(1~3, 없으면 2)다. 둘을 합친 1~3 이 그 문제의 빈출이다
+  const impOf = q => Math.max(1, Math.min(3, (q.importance || 2) + (q.hot || 2) - 2));
 
   // ---------- 잠금 ----------
   const LOCK_LS = 'th:lock'; let lockKey = null, lockMeta = null, lockState = '', lockMsg = '';   // lockState: '' 아직 모름 · 'open' · 'need' 비밀번호가 필요함
@@ -430,13 +432,13 @@ const Theory = (() => {
     const goSolve = code ? `<div class="th-code"><div><b>${esc(ci.P ? ci.P.title : q.practice)}</b><span>파이썬으로 구현하고 실제로 돌려 채점합니다. 통과하면 이 문제를 맞힌 것으로 적습니다.</span></div>${ci.at ? chip('solved', '통과') : ci.tried ? chip('tried', '통과 전') : '<span class="tag">아직 안 풂</span>'}
         ${ci.P ? `<a class="ib ${ci.at && !isDue(q.key) ? '' : 'primary'}" href="#solve/${esc(q.practice)}" data-go="solve" data-pid="${esc(q.practice)}">${ci.at ? '다시 풀러 가기' : ci.tried ? '이어서 풀기' : '풀러 가기'} →</a>` : '<span class="th-cnt">자작 문제를 아직 만들지 않았습니다</span>'}</div>
         ${ci.at && isDue(q.key) ? '<p class="th-cnt th-again">복습할 때가 됐습니다. 풀이 화면에서 코드를 초기화하고 다시 풀어 통과하면 복습한 것으로 적습니다.</p>' : ''}` : '';
-    const nextL = L0 ? lessonOrder(sid, S)[lessonOrder(sid, S).indexOf(L0) + 1] : null;
+    const nextL = L0 ? lessonOrder(sid, S)[lessonOrder(sid, S).indexOf(L0) + 1] : null, more = L0 ? (S.byLesson[L0.id] || []).filter(x => lastG(x.key) !== 2).length : 0;
     const i = queue.indexOf(q.key), next = qOf(queue[i + 1] || ''), prev = qOf(queue[i - 1] || ''), hs = q.hints || [];
     const r = th()[q.key];
     shell(`<div class="th-nav">${home}<span class="th-pos">${L0 ? esc(L0.title) + ' · ' : ''}${i + 1} / ${queue.length}</span><span class="grow"></span>
         ${prev ? `<a class="ib" href="#th/${prev.sid}/q/${prev.id}">이전</a>` : ''}${next ? `<a class="ib" href="#th/${next.sid}/q/${next.id}" id="th-next">다음 →</a>` : ''}</div>
       <article class="th-q">${headHtml(q, S, 0, !!cur.res)}<div class="md th-p">${q.promptH}</div>${goSolve}
-        ${cur.res ? resultHtml(q, cur.res, cur.ans, q.key) + `<div class="th-foot">${next ? `<a class="ib primary" href="#th/${next.sid}/q/${next.id}">다음 문제 →</a>` : L0 ? (nextL ? `<a class="ib primary" href="#th/${sid}/l/${nextL.id}">다음 개념: ${esc(nextL.title)} →</a>` : '') + back(`#th/${sid}`, '개념서 목록') : back(listHref(sid), '문제집으로')}${code ? '' : '<button class="ib" type="button" data-go="again">다시 풀기</button>'}</div>`
+        ${cur.res ? resultHtml(q, cur.res, cur.ans, q.key) + `<div class="th-foot">${next ? `<a class="ib primary" href="#th/${next.sid}/q/${next.id}">다음 문제 →</a>` : L0 ? (more ? `<button class="ib primary" type="button" data-go="lq" data-l="${L0.id}">이 개념 더 풀기 · 남은 ${more}개</button>` : '') + (nextL ? `<a class="ib ${more ? '' : 'primary'}" href="#th/${sid}/l/${nextL.id}">다음 개념: ${esc(nextL.title)} →</a>` : '') + back(`#th/${sid}`, '개념서 목록') : back(listHref(sid), '문제집으로')}${code ? '' : '<button class="ib" type="button" data-go="again">다시 풀기</button>'}</div>`
         : code ? `${cur.hints ? `<ol class="th-hints">${hs.slice(0, cur.hints).map(h => `<li>${inl(h)}</li>`).join('')}</ol>` : ''}
             <div class="th-foot">${hs.length > cur.hints ? `<button class="ib" type="button" data-go="hint">힌트 ${cur.hints + 1}/${hs.length}</button>` : ''}<button class="ib" type="button" data-go="reveal">풀이 먼저 보기</button>${hist(r)}</div>`
         : `<form id="th-form">${inputHtml(q, cur.ans)}
@@ -609,7 +611,7 @@ const Theory = (() => {
     else if (visit.up && !pend) { const a = last()[sid]; if (a && a.l === lid) pend = {k: at, y: a.y || 0}; }   // 띄워 두고 다른 탭에 다녀왔으면 보던 자리로
     const isRead = l => l === L || !!read()[sid + ':' + l.id], order = lessonOrder(sid, S), q = seqOf(order, S.toc.stages, L, imp, isRead), prev = q.prev, next = q.next, st = lStat(S, L);
     const nRead = order.filter(isRead).length, href = l => `#th/${sid}/l/${l.id}`;
-    const qbtn = st.n ? `<button class="ib primary" data-go="lq" data-l="${L.id}">확인 문제 ${st.n}개${st.ok ? ` · 맞힘 ${st.ok}` : ''}</button>` : '';
+    const nq = lqN(S, L), qbtn = st.n ? `<button class="ib primary" data-go="lq" data-l="${L.id}" title="틀린 문제·안 푼 문제·빈출을 섞어 뽑습니다">확인 문제 ${nq}개${st.ok ? ` · 맞힘 ${st.ok}/${st.n}` : ''}</button>${st.n > nq ? `<button class="ib th-lqall" data-go="lqall" data-l="${L.id}" title="이 개념의 문제를 모두 풉니다">전체 ${st.n}</button>` : ''}` : '';
     const where = `<b>${q.i + 1} / ${q.n}</b>${imp ? ' · 중요도순' : q.stageNo ? ` · ${q.stageNo}단계 ${q.stageI + 1}/${q.stageN}` : ''}`;
     const note = imp || !q.stageEnd || !q.stageNo ? '' : `<span class="th-lnote ${q.stageLeft ? '' : 'ok'}">${q.stageLeft ? `${q.stageNo}단계의 마지막 쪽입니다 · 이 단계에 안 읽은 쪽 ${q.stageLeft}개` : `${q.stageNo}단계를 다 읽었습니다`}</span>`;
     const nextBtn = next ? `<a class="th-lnext" href="${href(next)}"><small>다음 쪽${!imp && q.stageEnd && q.nextStageNo ? ` · ${q.nextStageNo}단계 ${esc(q.nextStageTitle)}` : ''}</small><b>${esc(next.title)}</b><em>→</em></a>`
@@ -646,8 +648,24 @@ const Theory = (() => {
     return h.some(x => x[1] !== 2) && (r.s == null || r.s <= 1) ? 'firm' : 'ok'; };
   const IMP_W = [0, 1, 2, 4];   // 중요도(빈출) 1·2·3 의 무게. 빈출이 먼저 나오지만 나머지도 섞인다
   function exWeight(q) {        // 같은 상태 안에서 뽑힐 무게: 빈출일수록, 틀린 문제는 급할수록 크다
-    const w = IMP_W[q.importance || 2] || 2; if (exState(q) !== 'bad') return w;
+    const w = IMP_W[impOf(q)] || 2; if (exState(q) !== 'bad') return w;
     const g = lastG(q.key), due = isDue(q.key); return w * (g === 0 ? (due ? 3 : 2.4) : g === 1 ? (due ? 2.2 : 1.8) : 2);
+  }
+  // ---------- 개념서의 확인 문제 ----------
+  // 한 번에 푸는 개수는 쪽의 별과 문제 수로 정한다: 별 3개 이상 8개(문제가 16개 넘으면 10개), 2개 6개(14개 넘으면 7개), 그 밖은 5개
+  const lqN = (S, l) => { const n = (S.byLesson[l.id] || []).length, st = l.stars || 0; return Math.min(n, st >= 3 ? (n >= 16 ? 10 : 8) : st === 2 ? (n >= 14 ? 7 : 6) : 5); };
+  const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // 빈출(hot)이 높은 것부터 줄 세운다. 같은 빈출 안에서는 섞되 유형이 번갈아 나오게 한다
+  const lqRank = a => [3, 2, 1].flatMap(h => { const by = {}; shuf(a.filter(q => (q.hot || 2) === h)).forEach(q => (by[q.type] || (by[q.type] = [])).push(q));
+    const ts = shuf(Object.values(by)), o = []; for (let i = 0; ts.some(t => i < t.length); i++) ts.forEach(t => { if (i < t.length) o.push(t[i]); }); return o; });
+  // 틀렸거나 복습할 문제 → 안 푼 문제(빈출부터) 순으로 채우고, 맞힌 문제는 한두 개만 섞는다. 나오는 순서는 매번 섞는다. all 이면 그 쪽의 문제 전부
+  function lqPick(S, lid, all) {
+    const qs = S.byLesson[lid] || [], L = S.lessonById[lid], n = all || !L ? qs.length : lqN(S, L);
+    if (n >= qs.length) return shuf(qs);
+    const st = {new: [], bad: [], firm: [], ok: []}; qs.forEach(q => st[exState(q)].push(q));
+    const todo = [...lqRank(st.bad), ...lqRank(st.new)], done = [...lqRank(st.firm), ...lqRank(st.ok)];
+    const keep = todo.length >= n ? Math.min(done.length, n >= 8 ? 2 : 1) : 0, out = todo.slice(0, n - keep);
+    return shuf(out.concat(done.slice(0, n - out.length)));
   }
   const EX_PICK = {rec: '추천', new: '안 푼 문제만', bad: '틀린 문제·복습할 문제만'};
   const EX_SHARE = {bad: 0.35, firm: 0.1, ok: 0.05};   // 추천의 구성: 틀린·복습 35%, 굳히기 10%, 맞힌 문제 5%, 나머지(절반쯤)는 안 푼 문제
@@ -881,7 +899,7 @@ const Theory = (() => {
         else if (cur && cur.key === key && cur.res) { const first = cur.res.g == null; cur.res.g = g; cur.res.by = 'self'; delete cur.res.note; first ? record(key, g, cur.ans) : regrade(key, g); go(); }
         return; }
       const a = t.dataset.go, sid = p[0];
-      if (a === 'lq') { const S = subjects[sid], qs = S.byLesson[t.dataset.l] || []; if (qs.length) { queue = qs.map(q => q.key); from = {sid, lid: t.dataset.l}; const q = qs.find(q => lastG(q.key) !== 2) || qs[0]; location.hash = `#th/${sid}/q/${q.id}`; } }
+      if (a === 'lq' || a === 'lqall') { const S = subjects[sid], qs = lqPick(S, t.dataset.l, a === 'lqall'); if (qs.length) { queue = qs.map(q => q.key); from = {sid, lid: t.dataset.l}; cur = null; const h = `#th/${sid}/q/${qs[0].id}`; if (location.hash === h) go(); else location.hash = h; } }
       else if (a === 'hint') { cur.ans = readAns(list, qOf(cur.key)); cur.hints++; go(); }
       else if (a === 'reveal') { const q = qOf(cur.key); cur.ans = readAns(list, q); cur.res = {g: 0, by: 'match', note: q.type === 'code' ? '풀이를 먼저 봤습니다' : '정답을 확인했습니다'}; record(q.key, 0, cur.ans); go(); }
       else if (a === 'again') { cur = null; go(); }
