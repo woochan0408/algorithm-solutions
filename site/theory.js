@@ -43,6 +43,15 @@ const Theory = (() => {
   }
   function regrade(key, g) { const r = th()[key]; if (!r || !r.h.length) return; r.h[r.h.length - 1][1] = g; applyG(r, g); saveStore(); }
   // 다른 기기의 기록과 합친다 (template.html 의 mergeStore 가 부른다)
+  // 기록 초기화(store.cut.th): T 까지의 풀이 기록·읽은 쪽·보던 자리·모의고사를 S 에서 지운다. 지운 것이 있으면 참 (site/template.html 의 cutApply)
+  function cut(S, T) {
+    let hit = false; const H = S.th || {}, RL = S.thL || {}, RA = S.thLast || {}, X = S.thExams;
+    for (const k in H) { const r = H[k], h = (r.h || []).filter(x => x[0] > T); if (h.length !== (r.h || []).length) hit = true; if (h.length) r.h = h; else { delete H[k]; hit = true; } }
+    for (const k in RL) if (RL[k] <= T) { delete RL[k]; hit = true; }
+    for (const k in RA) if (!RA[k] || (RA[k].at || 0) <= T) { delete RA[k]; hit = true; }
+    if (X) { const keep = X.filter(x => (x.at || x.startedAt || 0) > T); if (keep.length !== X.length) { X.length = 0; X.push(...keep); hit = true; } }
+    return hit;
+  }
   function merge(R) {
     let changed = false, ahead = false;
     const L = th(), RT = R.th || {};
@@ -915,5 +924,5 @@ const Theory = (() => {
   // 풀이 화면(template.html 의 openSolve)이 묻는다: 이 자작 문제를 이론 문제에서 열었으면 돌아갈 주소
   const FROM_SS = 'th:from';
   function backFrom(pid) { try { const o = JSON.parse(sessionStorage.getItem(FROM_SS) || 'null'); return o && o.id === pid && /^#th\//.test(o.hash) ? o.hash : null; } catch (_) { return null; } }
-  return {render: go, merge, total, backFrom, _test: {autoGrade, grade, picks, multi, letters, choiceText, byStars, byImportance, passAt, coverOf, srcLabel, stars, exPick, subjects, setView, viewOf, inputHtml, resultHtml, codeKey, ago, resumePick, seqOf, ratioY, endY, startReading, notePos, arrowKey}};
+  return {render: go, merge, cut, total, backFrom, _test: {autoGrade, grade, picks, multi, letters, choiceText, byStars, byImportance, passAt, coverOf, srcLabel, stars, exPick, subjects, setView, viewOf, inputHtml, resultHtml, codeKey, ago, resumePick, seqOf, ratioY, endY, startReading, notePos, arrowKey}};
 })();

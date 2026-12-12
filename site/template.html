@@ -622,7 +622,22 @@ const saveStore=()=>{ stamp(); writeStore(); dirty=true; syncSoon(); };
 // 열려 있는 문제 화면이 기록 객체를 쥐고 있으므로 객체를 바꿔 끼우지 않고 그 자리에서 고친다. changed: 이쪽이 바뀜, ahead: 이쪽에 더 새로운 것이 있음
 const subKey=s=>s.at+':'+s.passed+'/'+s.total;
 const effM=r=>r.m||Math.max(0,...(r.submissions||[]).map(s=>s.at||0));   // 수정 시각이 없는 예전 기록은 마지막 제출 시각으로 견준다
+// 기록 초기화 표시(store.cut): {th: 시각, p: {문제 id: 시각}}. 그 시각까지의 이론 기록(th)·문제 기록(p)은 어느 기기에서 올라와도 버린다.
+// 기록은 기기끼리 합쳐지기만 해서, 지운 것이 다른 기기에서 되살아나지 않게 하려면 이 표시가 필요하다. 더 늦은 시각이 이긴다
+function cutApply(S){ const C=store.cut||{}; let hit=false;
+  for(const id in C.p||{}){ const r=(S.problems||{})[id]; if(!r) continue; const T=C.p[id], subs=r.submissions||[], keep=subs.filter(x=>(x.at||0)>T), old=(r.m||0)<=T;
+    if(keep.length!==subs.length){ r.submissions=keep; hit=true; }
+    if(old&&(r.m||r.draft!=null||r.helped||(r.timer&&(r.timer.elapsed||r.timer.running)))){ r.draft=null; r.timer={elapsed:0,startedAt:0,running:false}; delete r.helped; delete r.m; hit=true; } }
+  if(C.th&&Theory.cut(S,C.th)) hit=true;
+  return hit; }
 function mergeStore(R){ let changed=false, ahead=false; const T0=()=>({elapsed:0,startedAt:0,running:false});
+  { const RC=R.cut||{}, LC=store.cut||{}, RP=RC.p||{}, LP=LC.p||{};
+    if(RC.th||LC.th||Object.keys(RP).length||Object.keys(LP).length){ store.cut=LC; if(!LC.p) LC.p=LP;
+      if((RC.th||0)>(LC.th||0)){ LC.th=RC.th; changed=true; } else if((LC.th||0)>(RC.th||0)) ahead=true;
+      for(const id in RP) if(RP[id]>(LP[id]||0)){ LP[id]=RP[id]; changed=true; }
+      for(const id in LP) if(LP[id]>(RP[id]||0)) ahead=true;
+      if(cutApply(R)) ahead=true;            // 서버에 지운 기록이 남아 있으면 다시 올려 덮는다
+      if(cutApply(store)) changed=true; } }
   const RP=R.problems||{};
   for(const id in RP){ const r=RP[id], l=store.problems[id]; if(!r.submissions) r.submissions=[]; if(!r.timer) r.timer=T0();
     if(!l){ store.problems[id]=r; changed=true; continue; }
