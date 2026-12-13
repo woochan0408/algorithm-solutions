@@ -151,6 +151,7 @@ mark.w{--m:var(--apricot-hl);--me:var(--apricot-edge)} /* 주의 */
 .item .def{margin:0 0 8px;font-weight:500}
 .item ul{margin:0 0 8px}
 .item .flow{margin:10px 0 4px}
+.item>.item-body:only-child{grid-column:1/-1}
 @media (min-width:640px){
   .item{grid-template-columns:132px minmax(0,1fr)}
   .item-fig{flex-direction:column;align-items:flex-start;gap:4px}
