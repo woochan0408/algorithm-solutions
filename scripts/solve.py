@@ -5,7 +5,9 @@
 private/solve/<키>.json 한 파일에 모은다. 세션이 바뀌어도 이 파일만 읽으면 이어 갈 수 있고,
 리뷰 글 뼈대(시간 표·실패한 코드·성공한 코드)를 기록에서 바로 만든다.
 
-  solve.py start <키> [--title T --tier G4 --url U]   시작. 키: 121 | lc-121 | boj-1234 | prog-42584 | <자작 id>
+  solve.py start <키> [--title T --tier G4 --url U] [--sql]
+                                                      시작. 키: 121 | lc-121 | boj-1234 | prog-42584 | <자작 id> | sql-<자작 SQL id>
+                                                      프로그래머스·해커랭크 등 SQL 문제는 --sql 을 붙인다 (리트코드 SQL·sql-… 는 저절로)
   solve.py desc                                       문제 설명만 출력 (해설·정답은 읽지 않는다)
   solve.py code [--file F] [--note 메모] [--examples] [--submit ok|wrong|syntax|runtime]
                                                       받은 코드를 기록 (--file 없으면 표준 입력)
@@ -16,6 +18,7 @@ private/solve/<키>.json 한 파일에 모은다. 세션이 바뀌어도 이 파
   solve.py status [--codes]                           경과 시간과 셈 한 줄
   solve.py info                                       제목·링크·난이도·파일 경로
   solve.py draft --category Greedy --emoji 📈 [--failed 1,2] [--comment 메모]
+  solve.py draft --keywords "JOIN,GROUP BY" [--emoji 📔] [--failed 1] [--comment 메모]   (SQL 문제)
                                                       리뷰 글 뼈대를 private/solve/<키>.md 에 쓴다
   solve.py copy                                       리뷰 글을 클립보드에 넣고 벨로그 제목을 출력
   solve.py pull <글 주소>                              벨로그 최종본을 받아 초안과 다른 줄만 출력
@@ -55,39 +58,61 @@ def clock(seconds):
 
 # ───────── 문제 정보 ─────────
 
-def resolve(key, title=None, tier=None, url=None):
-    """키에서 사이트·번호를 읽고, 저장소에 있는 정보(리트코드·자작)는 찾아서 채운다."""
+def resolve(key, title=None, tier=None, url=None, sql=False):
+    """키에서 사이트·번호를 읽고, 저장소에 있는 정보(리트코드·자작)는 찾아서 채운다. kind 는 algo | sql."""
+    info = resolve_site(key, title, tier, url, sql)
+    info["kind"] = info.get("kind") or ("sql" if sql else "algo")
+    return info
+
+
+def resolve_site(key, title, tier, url, sql):
+    if key.startswith("sql-"):
+        listing = json.loads((ROOT / "practice/sql/index.json").read_text(encoding="utf-8"))
+        entry = next((p for p in listing if p["id"] == key), None) or die(f"자작 SQL 문제가 없다: {key} (practice/sql/index.json)")
+        return {"key": key, "site": "자작", "number": "자작", "title": entry["title"], "link_title": entry["title"],
+                "tier": f"Lv.{entry['lv']}" if entry.get("lv") else "", "url": PAGE + key, "practice": key,
+                "kind": "sql", "emoji": entry.get("emoji", ""), "src": entry["src"]}
     if re.fullmatch(r"(lc-)?\d+", key):
         number = int(key.removeprefix("lc-"))
         listing = json.loads((ROOT / "private/lc/lists.json").read_text(encoding="utf-8"))["problems"]
         entry = next((p for p in listing if p["id"] == number), None) or die(f"리트코드 {number}번이 목록에 없다")
         problem_file = ROOT / f"private/lc/problems/p{number:04d}.py"
-        korean = entry["title"]
+        korean, kind = entry["title"], None
         if problem_file.exists():
-            match = re.search(r'^TITLE = "(.*)"$', problem_file.read_text(encoding="utf-8"), re.M)
+            source = problem_file.read_text(encoding="utf-8")
+            match = re.search(r'^TITLE = "(.*)"$', source, re.M)
             korean = match.group(1) if match else korean
+            kind = "sql" if re.search(r'^KIND = "sql"', source, re.M) else None
         return {
             "key": f"lc-{number}", "site": "리트코드", "number": str(number), "title": korean,
             "link_title": entry["title"], "tier": LC_DIFF.get(entry["diff"], entry["diff"]),
             "url": f"https://leetcode.com/problems/{entry['slug']}/description/", "practice": f"lc-{number}",
+            "kind": kind,
         }
-    for prefix, site in (("boj-", "백준"), ("prog-", "프로그래머스")):
+    for prefix, site in (("boj-", "백준"), ("prog-", "프로그래머스"), ("hr-", "해커랭크")):
         if key.startswith(prefix):
             number = key.removeprefix(prefix)
             if site == "백준":
                 url = url or f"https://boj.kr/{number}"
+            elif site == "프로그래머스" and sql:
+                url = url or f"https://school.programmers.co.kr/learn/courses/30/lessons/{number}"
             return {"key": key, "site": site, "number": number, "title": title, "link_title": title,
                     "tier": tier, "url": url, "practice": None}
     problem_file = ROOT / f"practice/problems/{key}.json"
     if not problem_file.exists():
-        die(f"키를 알 수 없다: {key} (121 | lc-121 | boj-1234 | prog-42584 | 자작 id)")
+        die(f"키를 알 수 없다: {key} (121 | lc-121 | boj-1234 | prog-42584 | hr-이름 | 자작 id | sql-자작 SQL id)")
     problem = json.loads(problem_file.read_text(encoding="utf-8"))
     return {"key": key, "site": "자작", "number": "자작", "title": problem["title"], "link_title": problem["title"],
             "tier": problem.get("level", "").replace(" ", ""), "url": PAGE + key, "practice": key}
 
 
+def is_sql(state):
+    return state.get("kind") == "sql"
+
+
 def missing_info(state):
-    return [name for name in ("title", "tier", "url") if not state.get(name)]
+    # SQL 목록에는 난이도 칸이 없다
+    return [name for name in (("title", "url") if is_sql(state) else ("title", "tier", "url")) if not state.get(name)]
 
 
 def description(state):
@@ -95,6 +120,9 @@ def description(state):
         source = (ROOT / f"private/lc/problems/p{int(state['number']):04d}.py").read_text(encoding="utf-8")
         match = re.search(r'^DESCRIPTION = """\n(.*?)\n"""', source, re.M | re.S) or die("DESCRIPTION 이 없다")
         raw = match.group(1)
+    elif state.get("src"):
+        text = (ROOT / "practice/sql" / state["src"]).read_text(encoding="utf-8")
+        return re.split(r"^## .*(실습 코드|CREATE & INSERT)", text, maxsplit=1, flags=re.M)[0].strip()
     elif state["site"] == "자작":
         raw = json.loads((ROOT / f"practice/problems/{state['key']}.json").read_text(encoding="utf-8"))["description"]
     else:
@@ -138,7 +166,7 @@ def status_line(state):
 
 
 def cmd_start(args):
-    info = resolve(args.problem, args.title, args.tier, args.url)
+    info = resolve(args.problem, args.title, args.tier, args.url, args.sql)
     path = state_path(info["key"])
     if path.exists() and not args.restart:
         state = json.loads(path.read_text(encoding="utf-8"))
@@ -146,6 +174,7 @@ def cmd_start(args):
             if getattr(args, name):
                 state[name] = getattr(args, name)
                 state["link_title"] = state["title"] if name == "title" else state.get("link_title")
+        state.setdefault("kind", info["kind"])
         save_state(state)
         note = "이어서"
     else:
@@ -225,6 +254,14 @@ def cmd_status(args):
 
 def names(state, emoji):
     title = state["title"]
+    if is_sql(state):
+        lead = f"{emoji} {title}" if emoji else title
+        compact = title.replace(" ", "")
+        if state["site"] == "자작":
+            return (f"자작 문제 {lead} SQL", f"자작 문제 {lead}", f"자작문제_{compact}.md")
+        return (f"{state['site']} {state['number']} {lead} SQL",
+                f"{state['site']} {state['number']} {emoji + ' ' if emoji else ''}{state.get('link_title') or title}",
+                f"{state['site']}_{state['number']}.md")
     if state["site"] == "자작":
         return (f"자작 문제 {emoji} {title} 파이썬", f"자작 문제 {emoji} {title}", f"{title.replace(' ', '')}_자작.md")
     return (f"{state['site']} {state['number']} {emoji} {title} 파이썬",
@@ -234,7 +271,7 @@ def names(state, emoji):
 
 def cmd_info(args):
     state = load(args)
-    print(json.dumps({k: state.get(k) for k in ("site", "number", "title", "tier", "url", "practice")},
+    print(json.dumps({k: state.get(k) for k in ("site", "number", "title", "tier", "url", "practice", "kind")},
                      ensure_ascii=False))
     if missing_info(state):
         print("빠진 정보: " + ", ".join(missing_info(state)))
@@ -242,8 +279,8 @@ def cmd_info(args):
         print(json.dumps(state["draft"], ensure_ascii=False))
 
 
-def code_block(code):
-    return f"```python\n{code}\n```"
+def code_block(code, lang="python"):
+    return f"```{lang}\n{code}\n```"
 
 
 def cmd_draft(args):
@@ -254,7 +291,14 @@ def cmd_draft(args):
         die("기록된 코드가 없다. solve.py code 로 마지막 코드를 넣는다")
     if state["finished"] is None:
         state["finished"] = time.time()
-    velog_title, link_text, file_name = names(state, args.emoji)
+    sql = is_sql(state)
+    if sql and not args.keywords:
+        die("SQL 문제는 --keywords 가 필요하다 (예: \"JOIN,GROUP BY\")")
+    if not sql and not (args.category and args.emoji):
+        die("--category 와 --emoji 가 필요하다")
+    emoji = args.emoji or state.get("emoji", "")
+    velog_title, link_text, file_name = names(state, emoji)
+    lang = "sql" if sql else "python"
     failed = [int(n) for n in args.failed.split(",")] if args.failed else []
     submits = state["submits"]
     counts = ", ".join(f"{label} {submits.count(result)}번" for result, label in SUBMIT_LABELS.items())
@@ -270,22 +314,23 @@ def cmd_draft(args):
             snapshot = state["codes"][index - 1]
             suffix = f" {order}" if len(failed) > 1 else ""
             out += ["", f"## 실패한 코드 흐름{suffix}", "TODO 접근 방식과 문제점을 번호 목록으로",
-                    "", f"## 실패한 코드{suffix}", code_block(snapshot["code"]), "",
+                    "", f"## 실패한 코드{suffix}", code_block(snapshot["code"], lang), "",
                     f"**문제점**: {snapshot['note'] or 'TODO 한 줄'}"]
         out += ["", "---", "", "## 성공한 코드 흐름", "", "TODO 번호 목록", "", "## 성공한 코드"]
     else:
         out += ["## 흐름", "", "TODO 번호 목록", "", "## 코드"]
-    out += [code_block(state["codes"][-1]["code"]), ""] + (["---", ""] if failed else [])
+    out += [code_block(state["codes"][-1]["code"], lang), ""] + (["---", ""] if failed else [])
     out += ["## 질문 & 실수 정리", "",
             "### 새로 배운 것", "", "TODO 처음 알게 된 알고리즘·문법 개념만. 없으면 이 소제목째 지운다", "",
             "### 실수했던 부분", "", "|틀린 것|올바른 것|", "|---|---|"]
     out += [f"|{wrong}|{right}|" for wrong, right in state["misses"]] or ["|TODO|TODO|"]
     out += ["", "## AI 코드 리뷰", "", "### 개선할 점", "", "TODO 번호 목록", "", "## 수정된 코드",
-            code_block("TODO"), ""]
+            code_block("TODO", lang), ""]
     draft_path = STATE_DIR / f"{state['key']}.md"
     draft_path.write_text("\n".join(out), encoding="utf-8")
-    state["draft"] = {"velog_title": velog_title, "category": args.category, "emoji": args.emoji,
-                      "file": f"solutions/{args.category}/{file_name}", "comment": args.comment or ""}
+    state["draft"] = {"velog_title": velog_title, "category": args.category, "emoji": emoji,
+                      "file": f"SQL/solves/{file_name}" if sql else f"solutions/{args.category}/{file_name}",
+                      "keywords": args.keywords or "", "comment": args.comment or ""}
     save_state(state)
     print(f"뼈대: {draft_path}")
     print(f"제목: {velog_title}")
@@ -340,8 +385,11 @@ def cmd_save(args):
     target.write_text(f"# {title}\n" + source.read_text(encoding="utf-8"), encoding="utf-8")
     date = datetime.datetime.fromtimestamp(state["started"]).strftime("%Y-%m-%d")
     command = [sys.executable, "scripts/add.py", "--file", draft["file"], "--title", state["title"],
-               "--emoji", draft["emoji"], "--url", state["url"], "--source", state["site"], "--tier", state["tier"],
-               "--date", date, "--comment", draft["comment"]]
+               "--url", state["url"], "--source", state["site"], "--date", date, "--comment", draft["comment"]]
+    if is_sql(state):
+        command += ["--keywords", draft["keywords"]]
+    else:
+        command += ["--emoji", draft["emoji"], "--tier", state["tier"]]
     command += ["--practice", state["practice"]] if state["practice"] else []
     command += ["--retry"] if args.retry else []
     for step in (command, [sys.executable, "scripts/build.py"], ["git", "diff", "--check"], ["git", "status", "--short"]):
@@ -365,6 +413,7 @@ def main():
     start.add_argument("--tier")
     start.add_argument("--url")
     start.add_argument("--restart", action="store_true", help="기존 기록을 버리고 새로 시작")
+    start.add_argument("--sql", action="store_true", help="SQL 문제 (프로그래머스·해커랭크 등)")
     start.set_defaults(run=cmd_start)
 
     commands.add_parser("desc").set_defaults(run=cmd_desc)
@@ -396,8 +445,9 @@ def main():
     commands.add_parser("info").set_defaults(run=cmd_info)
 
     draft = commands.add_parser("draft")
-    draft.add_argument("--category", required=True)
-    draft.add_argument("--emoji", required=True)
+    draft.add_argument("--category", help="solutions/ 아래 폴더 (알고리즘)")
+    draft.add_argument("--emoji", help="알고리즘은 필수, SQL 은 선택 (자작 SQL 은 문제의 이모지)")
+    draft.add_argument("--keywords", help="SQL 키워드, 쉼표로 (SQL 문제)")
     draft.add_argument("--failed", help="실패한 코드로 넣을 코드 번호 (예: 1,2)")
     draft.add_argument("--comment", help="목록에 남길 한 줄 메모")
     draft.set_defaults(run=cmd_draft)

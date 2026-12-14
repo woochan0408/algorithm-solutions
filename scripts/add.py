@@ -107,7 +107,7 @@ def main():
     ap.add_argument("--source", default="백준"); ap.add_argument("--tier"); ap.add_argument("--keywords")
     ap.add_argument("--date", default=date.today().isoformat()); ap.add_argument("--comment", default="")
     ap.add_argument("--retry", action="store_true")
-    ap.add_argument("--practice", help="자작 문제 id (practice/problems/<id>.json) 또는 프리미엄 문제 id(lc-146). 지정하면 페이지에서 '여기서 풀기'가 붙는다")
+    ap.add_argument("--practice", help="자작 문제 id (practice/problems/<id>.json), 자작 SQL id(sql-…) 또는 프리미엄 문제 id(lc-146). 지정하면 페이지에서 '여기서 풀기'가 붙는다")
     a = ap.parse_args()
     if a.retry:
         print("참고: 다시 풀 문제는 이제 페이지에서 표시합니다(--retry 는 무시합니다).")
@@ -118,8 +118,10 @@ def main():
     else:
         ap.error("표 한 줄을 주거나 --file 과 --title 을 지정하세요")
     if a.practice:
-        if not re.fullmatch(r"lc-\d+", a.practice) and not (ROOT / "practice/problems" / f"{a.practice}.json").is_file():
-            sys.exit(f"자작 문제가 없습니다: practice/problems/{a.practice}.json")
+        sql_ids = {p["id"] for p in json.loads((ROOT / "practice/sql/index.json").read_text(encoding="utf-8"))}
+        if not re.fullmatch(r"lc-\d+", a.practice) and a.practice not in sql_ids \
+                and not (ROOT / "practice/problems" / f"{a.practice}.json").is_file():
+            sys.exit(f"자작 문제가 없습니다: {a.practice} (practice/problems/ 또는 practice/sql/index.json)")
         e["practice"] = a.practice
     if not (ROOT / e["file"]).is_file():
         sys.exit(f"풀이 파일이 없습니다: {e['file']} (먼저 파일을 제자리에 넣으세요)")
