@@ -13,7 +13,7 @@ private/solve/<키>.json 한 파일에 모은다. 세션이 바뀌어도 이 파
                                                       받은 코드를 기록 (--file 없으면 표준 입력)
   solve.py hint | answer                              힌트 요청 / 정답 요청 횟수 +1
   solve.py submit ok|wrong|syntax|runtime             제출 결과 기록
-  solve.py say "사용자가 한 말"                        느낀점 재료
+  solve.py say "사용자가 한 말"                        감상 기록 (리뷰 글에는 넣지 않는다 — 느낀점은 사용자가 쓴다)
   solve.py miss "틀린 것" "올바른 것"                  실수 표 한 줄
   solve.py status [--codes]                           경과 시간과 셈 한 줄
   solve.py info                                       제목·링크·난이도·파일 경로
@@ -304,7 +304,7 @@ def cmd_draft(args):
     counts = ", ".join(f"{label} {submits.count(result)}번" for result, label in SUBMIT_LABELS.items())
     examples = clock(state["examples_at"]) if state["examples_at"] is not None else "기록 없음"
     out = [f"> 문제: [{link_text}]({state['url']})", "", "## 느낀점", ">"]
-    out += [f"- {line}" for line in state["says"]] or ["- "]
+    out += ["- "]   # 느낀점은 사용자가 벨로그에서 직접 쓴다 (says 는 기록으로만 남긴다)
     out += ["", "## 풀이 시간", "", "| 항목 | 기록 |", "|---|---|",
             f"| 총 풀이 시간 | **{clock(elapsed(state))}** |", f"| 예제 첫 통과 | {examples} |",
             f"| 제출 횟수 | {len(submits)}번 ({counts}) |", f"| 힌트 요청 | {state['hints']}번 |", ""]

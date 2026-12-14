@@ -1,6 +1,19 @@
 [
  {
   "keywords": [
+   "GROUP BY",
+   "HAVING"
+  ],
+  "title": "드래곤 영혼을 얻은 팀",
+  "url": "https://woochan0408.github.io/algorithm-solutions/#solve/sql-lol-dragon-soul",
+  "source": "자작",
+  "file": "SQL/solves/자작문제_드래곤영혼을얻은팀.md",
+  "date": "2026-12-14",
+  "comment": "",
+  "practice": "sql-lol-dragon-soul"
+ },
+ {
+  "keywords": [
    "날짜",
    "GROUP BY"
   ],
