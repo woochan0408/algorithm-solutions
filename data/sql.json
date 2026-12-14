@@ -1,6 +1,19 @@
 [
  {
   "keywords": [
+   "날짜",
+   "GROUP BY"
+  ],
+  "title": "일기 앱 일간 활성 사용자",
+  "url": "https://woochan0408.github.io/algorithm-solutions/#solve/sql-diary-dau",
+  "source": "자작",
+  "file": "SQL/solves/자작문제_일기앱일간활성사용자.md",
+  "date": "2026-12-14",
+  "comment": "",
+  "practice": "sql-diary-dau"
+ },
+ {
+  "keywords": [
    "GROUP BY",
    "NULL 처리"
   ],
