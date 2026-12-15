@@ -1,0 +1,1 @@
+DROP TABLE 휴면회원 CASCADE;

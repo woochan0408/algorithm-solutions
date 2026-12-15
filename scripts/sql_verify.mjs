@@ -3,6 +3,7 @@
 //   - 정답은 예시 결과와 같아야 한다(행 순서 포함, 숫자는 값으로 비교 — 페이지의 sqlDiff·sqlNorm 과 같은 규칙, altSwap 도 받는다).
 //   - 오답은 하나하나 에러 없이 실행되고, 예시 결과와 **달라야** 한다.
 //   node scripts/sql_verify.mjs [id…]     (인자가 없으면 answers/ 에 정답이 있는 문제 전부)
+// 실습 문제(문제 글에 '확인 쿼리'가 있는 문제)는 제출한 문장 뒤에 확인 쿼리를 이어 돌린 결과로 견준다. 이때 오답은 실행 에러가 나도 된다.
 // 오답 파일 형식: 줄 맨 앞의 "-- 이름: 설명" 주석이 오답 하나의 시작이다.
 // sql.js 는 private/lc/sqltool 에 설치한다:  (cd private/lc/sqltool && npm install sql.js@1.10.3)
 import { createRequire } from "node:module";
@@ -19,7 +20,7 @@ const SQL = await initSqlJs();
 // scripts/build.py 의 자작 SQL 처리와 같은 방식으로 문제 글을 읽는다
 function parse(text, src) {
   const cut = /^##\s*💻?\s*(실습 코드|SQL 작성용)/m.exec(text);
-  const res = /^##\s*✅?\s*(예시 결과|기대 출력)/m.exec(text);
+  const res = /^##\s*✅?\s*(예시 결과|기대 출력|실행 후 결과)/m.exec(text);
   const code = cut ? /```sql\n([\s\S]*?)```/.exec(text.slice(cut.index)) : null;
   if (!(cut && res && code)) throw new Error(`${src}: '예시 결과' 표와 '실습 코드' sql 블록이 필요합니다`);
   const row = l => l.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(c => c.trim());
@@ -28,7 +29,8 @@ function parse(text, src) {
     if (l.trim().startsWith("|")) rows.push(row(l));
     else if (rows.length) break;
   }
-  return { setup: code[1], expected: { columns: rows[0], rows: rows.slice(2).map(r => r.map(v => (v === "NULL" ? null : v))) } };
+  const chk = /^##\s*🔎?\s*확인 쿼리[\s\S]*?```sql\n([\s\S]*?)```/m.exec(text.slice(cut.index));   // 실습 문제: 제출한 문장 뒤에 돌리는 쿼리
+  return { after: chk ? chk[1].trim() : "", setup: code[1], expected: { columns: rows[0], rows: rows.slice(2).map(r => r.map(v => (v === "NULL" ? null : v))) } };
 }
 
 // site/template.html 의 sqlNorm·sqlDiff 와 같은 규칙
@@ -42,7 +44,7 @@ function diff(exp, got) {
 }
 function judge(p, query) {
   let out;
-  try { out = compat.run(SQL, p.setup, query); } catch (e) { return { error: String((e && e.message) || e) }; }
+  try { out = compat.run(SQL, p.setup, p.after ? query.trim().replace(/;\s*$/, "") + ";\n" + p.after : query); } catch (e) { return { error: String((e && e.message) || e) }; }
   const why = diff(p.expected, out);
   return { out, why: !why || p.alts.some(a => !diff(a, out)) ? "" : why };
 }
@@ -80,7 +82,7 @@ for (const x of targets) {
     if (ws.length < 2) errs.push(`오답이 ${ws.length}개뿐입니다 (2개 이상)`);
     for (const w of ws) {
       const r = judge(p, w.sql);
-      if (r.error) errs.push(`오답 '${w.name}' 실행 에러: ${r.error}`);
+      if (r.error) { if (!p.after) errs.push(`오답 '${w.name}' 실행 에러: ${r.error}`); }   // 실습 문제(확인 쿼리가 있는 문제)의 오답은 실행 에러도 걸러진 것이다
       else if (!r.why) errs.push(`오답 '${w.name}'(${w.desc})이 예시 결과와 같아 걸러지지 않습니다`);
     }
     console.log(errs.length ? `✗ ${x.id}` : `✓ ${x.id} · 오답 ${ws.length}개 걸러짐`);

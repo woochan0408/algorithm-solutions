@@ -8,7 +8,7 @@
 //   store.thL     {'과목:쪽': 읽은 시각}   개념서에서 읽은 쪽 (쪽을 열어 내용이 뜨면 읽은 것으로 치고, 다시 열면 시각을 새로 적는다)
 //   store.thLast  {과목: {l: 쪽 id, t: 쪽 제목, at: 본 시각, y: 쪽 안에서 내려간 정도 0~1}}   책마다 마지막으로 보던 쪽 (이어서 보기)
 // GPT 키는 이 브라우저(localStorage th:key)에만 두고 기록 동기화에는 넣지 않는다. 책마다 고른 정렬(th:view)도 이 브라우저에만 둔다.
-// 구현 문제(type code)는 자작 문제(#solve/<id>)에서 풀고, store.problems 의 통과한 제출을 보고 store.th 에 맞힌 것으로 적는다.
+// 구현 문제(type code)는 자작 문제(#solve/<id>: 파이썬 구현 · C/Java 코드 읽기 · SQL 실습)에서 풀고, store.problems 의 통과한 제출을 보고 store.th 에 맞힌 것으로 적는다.
 // template.html 의 $, esc, state, store, saveStore, render, DATA, fmtClock, sb, sbUser 를 쓴다(부를 때 찾으므로 이 파일을 먼저 불러도 된다).
 const Theory = (() => {
   const INTERVALS = [1, 3, 7, 14, 30, 60], KEY_LS = 'th:key', MODEL_LS = 'th:model', DEF_MODEL = 'gpt-6-luna';
@@ -289,6 +289,9 @@ const Theory = (() => {
   // 암기법·요령 글에 쓰는 굵게(**…**)와 코드(`…`)만 바꾼다
   const inl = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
   const chip = (cls, text) => `<span class="status ${cls}">${text}</span>`;
+  // 구현 문제(type code)가 가리키는 자작 문제와 그 종류
+  const prOf = id => (DATA.practice || []).concat(DATA.sqlPractice || []).find(x => x.id === id);
+  const prKind = P => /^sql-/.test(P.id) ? 'SQL 실습' : P.kind ? (P.lang === 'java' ? 'Java' : 'C') + (P.kind === 'blank' ? ' 빈칸 채우기' : ' 출력 쓰기') : '파이썬 구현';
   const stChip = key => { const g = lastG(key); return g == null ? '' : chip(G_CLS[g], G_KO[g]) + (isDue(key) ? '<span class="tag re">복습</span>' : ''); };
   function inputHtml(q, val, name) {
     const v = esc(val || ''), n = name ? ` data-ans="${esc(name)}"` : ' id="th-ans"';
@@ -433,12 +436,12 @@ const Theory = (() => {
     if (!q) { shell(`${subnav(sid, 'all')}<div class="empty">문제를 찾지 못했습니다.</div>`); return; }
     if (!cur || cur.key !== q.key) cur = {key: q.key, hints: 0, res: null, ans: '', busy: false};
     // 구현 문제: 통과한 제출이 있으면(syncCode 가 이미 맞힌 것으로 적었다) 결과 화면을 보여 준다
-    const code = q.type === 'code', ci = code ? {P: (DATA.practice || []).find(x => x.id === q.practice), at: passAt(pRec(q.practice)), tried: ((pRec(q.practice) || {}).submissions || []).length > 0} : null;
+    const code = q.type === 'code', ci = code ? {P: prOf(q.practice), at: passAt(pRec(q.practice)), tried: ((pRec(q.practice) || {}).submissions || []).length > 0} : null;
     if (code && ci.at && lastG(q.key) != null) { cur.res = {g: lastG(q.key), by: cur.res && cur.res.by === 'self' && cur.at === ci.at ? 'self' : 'run'}; cur.at = ci.at; }
     if (!queue.includes(q.key)) { queue = S.questions.map(x => x.key); from = null; }
     const L0 = from && from.sid === sid ? S.lessonById[from.lid] : null, home = L0 ? back(`#th/${sid}/l/${L0.id}`, '개념서') : back(listHref(sid), '문제집');
     const hist = r => r && r.h.length ? `<span class="th-hist">지난 기록 ${r.h.slice(-5).map(x => `<i class="${G_CLS[x[1]]}"></i>`).join('')}${r.d ? ` · 다음 복습 ${r.d}` : ''}</span>` : '';
-    const goSolve = code ? `<div class="th-code"><div><b>${esc(ci.P ? ci.P.title : q.practice)}</b><span>파이썬으로 구현하고 실제로 돌려 채점합니다. 통과하면 이 문제를 맞힌 것으로 적습니다.</span></div>${ci.at ? chip('solved', '통과') : ci.tried ? chip('tried', '통과 전') : '<span class="tag">아직 안 풂</span>'}
+    const goSolve = code ? `<div class="th-code"><div><b>${esc(ci.P ? ci.P.title : q.practice)}</b><span>${/^sql-/.test(q.practice) ? 'SQL 문장을 직접 쓰고 실행해 채점합니다.' : ci.P && ci.P.kind ? (ci.P.kind === 'blank' ? '코드의 빈칸을 채워 채점합니다.' : '코드를 읽고 출력을 직접 써서 채점합니다.') : '파이썬으로 구현하고 실제로 돌려 채점합니다.'} 통과하면 이 문제를 맞힌 것으로 적습니다.</span></div>${ci.at ? chip('solved', '통과') : ci.tried ? chip('tried', '통과 전') : '<span class="tag">아직 안 풂</span>'}
         ${ci.P ? `<a class="ib ${ci.at && !isDue(q.key) ? '' : 'primary'}" href="#solve/${esc(q.practice)}" data-go="solve" data-pid="${esc(q.practice)}">${ci.at ? '다시 풀러 가기' : ci.tried ? '이어서 풀기' : '풀러 가기'} →</a>` : '<span class="th-cnt">자작 문제를 아직 만들지 않았습니다</span>'}</div>
         ${ci.at && isDue(q.key) ? '<p class="th-cnt th-again">복습할 때가 됐습니다. 풀이 화면에서 코드를 초기화하고 다시 풀어 통과하면 복습한 것으로 적습니다.</p>' : ''}` : '';
     const nextL = L0 ? lessonOrder(sid, S)[lessonOrder(sid, S).indexOf(L0) + 1] : null, more = L0 ? (S.byLesson[L0.id] || []).filter(x => lastG(x.key) !== 2).length : 0;
@@ -621,15 +624,20 @@ const Theory = (() => {
     const isRead = l => l === L || !!read()[sid + ':' + l.id], order = lessonOrder(sid, S), q = seqOf(order, S.toc.stages, L, imp, isRead), prev = q.prev, next = q.next, st = lStat(S, L);
     const nRead = order.filter(isRead).length, href = l => `#th/${sid}/l/${l.id}`;
     const nq = lqN(S, L), qbtn = st.n ? `<button class="ib primary" data-go="lq" data-l="${L.id}" title="틀린 문제·안 푼 문제·빈출을 섞어 뽑습니다">확인 문제 ${nq}개${st.ok ? ` · 맞힘 ${st.ok}/${st.n}` : ''}</button>${st.n > nq ? `<button class="ib th-lqall" data-go="lqall" data-l="${L.id}" title="이 개념의 문제를 모두 풉니다">전체 ${st.n}</button>` : ''}` : '';
+    // 이 쪽의 실습 문제(풀이 화면에서 푸는 것)는 확인 문제로 뽑히기를 기다리지 않고 쪽에서 바로 연다
+    const labs = (S.byLesson[L.id] || []).filter(x => x.type === 'code').map(x => ({P: prOf(x.practice), r: pRec(x.practice)})).filter(x => x.P);
+    const labBtn = labs.length ? `<button class="ib" type="button" data-go="labs" title="이 쪽의 실습 문제로 내려갑니다">실습 ${labs.length}</button>` : '';
+    const labBox = labs.length ? `<section class="th-labs" id="th-labs"><h3>실습<small>배운 것을 바로 풀어 봅니다 · 통과하면 이 쪽의 문제를 맞힌 것으로 적습니다</small></h3>${labs.map(x => { const at = passAt(x.r), tried = ((x.r || {}).submissions || []).length > 0;
+      return `<a class="th-lab" href="#solve/${esc(x.P.id)}" data-go="solve" data-pid="${esc(x.P.id)}"><span class="tag">${prKind(x.P)}</span><b>${esc(x.P.title)}</b>${at ? chip('solved', '통과') : tried ? chip('tried', '통과 전') : ''}<em>${at ? '다시 풀기' : tried ? '이어서 풀기' : '풀기'} →</em></a>`; }).join('')}</section>` : '';
     const where = `<b>${q.i + 1} / ${q.n}</b>${imp ? ' · 중요도순' : q.stageNo ? ` · ${q.stageNo}단계 ${q.stageI + 1}/${q.stageN}` : ''}`;
     const note = imp || !q.stageEnd || !q.stageNo ? '' : `<span class="th-lnote ${q.stageLeft ? '' : 'ok'}">${q.stageLeft ? `${q.stageNo}단계의 마지막 쪽입니다 · 이 단계에 안 읽은 쪽 ${q.stageLeft}개` : `${q.stageNo}단계를 다 읽었습니다`}</span>`;
     const nextBtn = next ? `<a class="th-lnext" href="${href(next)}"><small>다음 쪽${!imp && q.stageEnd && q.nextStageNo ? ` · ${q.nextStageNo}단계 ${esc(q.nextStageTitle)}` : ''}</small><b>${esc(next.title)}</b><em>→</em></a>`
       : S.questions.length ? `<a class="th-lnext" href="${listHref(sid)}"><small>책의 마지막 쪽입니다</small><b>문제집으로</b><em>→</em></a>` : `<span class="th-lnext off"><small>책의 마지막 쪽입니다</small><b>끝까지 읽었습니다</b></span>`;
     shell(`<div class="th-nav">${back('#th/' + sid, '목차')}<span class="th-pos">${q.stageNo ? q.stageNo + '단계 · ' : ''}${esc(q.stageTitle || (S.toc.stages.find(x => x.id === L.stage) || {}).title || '')}</span>${stars(L, S.maxStars)}${L.src ? `<span class="th-src">${esc(srcLabel(L.src))}</span>` : ''}<span class="grow"></span>
-        ${prev ? `<a class="ib" href="${href(prev)}" title="이전 쪽 (←)">이전</a>` : ''}${next ? `<a class="ib" href="${href(next)}" title="다음 쪽 (→)">다음 →</a>` : ''}${qbtn}</div>
+        ${prev ? `<a class="ib" href="${href(prev)}" title="이전 쪽 (←)">이전</a>` : ''}${next ? `<a class="ib" href="${href(next)}" title="다음 쪽 (→)">다음 →</a>` : ''}${labBtn}${qbtn}</div>
       <div class="th-lprog" title="이 책에서 읽은 쪽"><div class="bar2"><i style="width:${q.n ? Math.round(nRead / q.n * 100) : 0}%"></i></div><small>읽은 쪽 ${nRead} / ${q.n}</small>${visit.prev ? `<small class="ago">지난번에 읽은 때 · ${ago(visit.prev)}</small>` : ''}</div>
       <div class="th-stick"><a class="th-fab" href="#th/${sid}" aria-label="목차로 돌아가기" tabindex="-1"><i><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M9.5 3.5 5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></i>목차</a></div>
-      <div id="th-lesson"><div class="empty">여는 중…</div></div>
+      <div id="th-lesson"><div class="empty">여는 중…</div></div>${labBox}
       <nav class="th-lnav" aria-label="쪽 이동"><p class="th-lwhere">${where}${note}</p>
         <div class="th-lbtn">${prev ? `<a class="th-lprev" href="${href(prev)}"><small>← 이전 쪽</small><span>${esc(prev.title)}</span></a>` : ''}${qbtn}${nextBtn}</div></nav>`);
     // 위쪽 막대가 화면 밖으로 올라가면 '목차' 버튼만 떼어 위에 띄운다
@@ -895,6 +903,7 @@ const Theory = (() => {
       const p = (state.th || '').split('/'), x = p[0] === 'exam' && p[1] ? exGet(p[1]) : null;
       if (t.dataset.view) { setView(p[0], t.dataset.view, t.dataset.v); limit = 100; go(); return; }
       if (t.dataset.go === 'set') { setAt = setOpen() ? null : state.th; go(); return; }
+      if (t.dataset.go === 'labs') { const el = $('th-labs'); if (el) el.scrollIntoView({block: 'center'}); return; }   // 쪽이 아직 늘어나는 중일 수 있어 부드럽게 굴리지 않는다
       if (t.dataset.go === 'solve') { try { sessionStorage.setItem(FROM_SS, JSON.stringify({id: t.dataset.pid, hash: '#th/' + state.th})); } catch (_) {} return; }   // 풀이 화면이 돌아올 곳을 알게
       if (t.dataset.jump != null) { ev.preventDefault(); const el = $('th-q' + t.dataset.jump); if (el) el.scrollIntoView({behavior: 'smooth', block: 'start'}); return; }
       if (t.dataset.preset) { const sid = document.querySelector('#th-exnew input[name=sid]:checked').value, ex = subjects[sid].subject.exam; $('th-excount').value = ex.count; $('th-exmin').value = ex.minutes; $('th-presets').dataset.on = '1'; t.classList.add('on'); return; }

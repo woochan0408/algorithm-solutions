@@ -351,8 +351,9 @@ def build_site(problems, sql, out: Path):
         folder = by_label.get(x["type"], CATEGORIES[-1][0])
         lv = re.search(r"(\d)", x["level"])
         tier = {"kind": "prog", "level": int(lv.group(1))} if lv else {"kind": "etc", "label": x["level"]}
+        # 코드 읽기 문제(C · Java, practice/tools/build_code.py)는 분류 대신 "C 코드 읽기" 같은 이름으로 묶는다
         algo.insert(0, {"kind": "algo", "slug": None, "id": "practice-" + x["id"], "practice": x["id"], "todo": True,
-                        "category": folder, "cat": CAT_LABEL[folder], "tier": tier, "tierText": tier_text(tier),
+                        "category": folder, "cat": x["type"] if x.get("kind") else CAT_LABEL[folder], "tier": tier, "tierText": tier_text(tier),
                         "tierGroup": tier_group(tier), "emoji": "", "title": x["title"], "url": None, "source": "자작",
                         "file": None, "date": "", "comment": "", "num": ""})
     shutil.copytree(ROOT / "practice/problems", out / "problems")
@@ -387,7 +388,7 @@ def build_site(problems, sql, out: Path):
     for x in sidx:
         text = (ROOT / "practice/sql" / x["src"]).read_text(encoding="utf-8")
         cut = re.search(r"^##\s*💻?\s*(실습 코드|SQL 작성용)", text, re.M)
-        res = re.search(r"^##\s*✅?\s*(예시 결과|기대 출력)", text, re.M)
+        res = re.search(r"^##\s*✅?\s*(예시 결과|기대 출력|실행 후 결과)", text, re.M)
         code = re.search(r"```sql\n(.*?)```", text[cut.start():], re.S) if cut else None
         if not (cut and res and code):
             raise SystemExit(f"::error::practice/sql/{x['src']}: '예시 결과'(또는 '기대 출력') 표와 '실습 코드' sql 블록이 필요합니다")
@@ -405,10 +406,16 @@ def build_site(problems, sql, out: Path):
             r2[a], r2[b] = r2[b], r2[a]
             alts.append({"columns": expected["columns"], "rows": r2})
         body = re.sub(r"\n-{3,}\s*$", "\n", text[:cut.start()].rstrip())
-        (out / "sqlp" / f"{x['id']}.json").write_text(json.dumps({
+        # 실습 문제(INSERT·CREATE·GRANT …): 제출한 문장을 실행한 뒤 '확인 쿼리'를 돌려 그 결과를 표와 견준다
+        chk = re.search(r"^##\s*🔎?\s*확인 쿼리.*?```sql\n(.*?)```", text[cut.start():], re.S | re.M)
+        packed = {
             "id": x["id"], "title": x["title"], "description": md_plain.render(body), "setup": code.group(1),
-            "expected": expected, "expectedAlt": alts, "template": "-- 코드를 입력하세요\nSELECT \n",
-        }, ensure_ascii=False), encoding="utf-8")
+            "expected": expected, "expectedAlt": alts, "template": x.get("template", "-- 코드를 입력하세요\nSELECT \n"),
+        }
+        if chk:
+            packed["after"] = chk.group(1).strip()
+            packed["description"] += md_plain.render("### 채점 방법\n\n제출한 문장을 실행한 뒤 아래 확인 쿼리를 돌려, 그 결과를 **실행 후 결과** 표와 비교합니다.\n\n```sql\n" + packed["after"] + "\n```\n")
+        (out / "sqlp" / f"{x['id']}.json").write_text(json.dumps(packed, ensure_ascii=False), encoding="utf-8")
     sql_packed = [pack(e, "sql") for e in sorted(sql, key=lambda e: e["date"], reverse=True)]
     slinked = {e.get("practice") for e in sql}
     for e in sql:
@@ -437,7 +444,7 @@ def build_site(problems, sql, out: Path):
         "practice": pidx,
         "sql": sql_packed,
         "sqlPractice": [{"id": x["id"], "title": x["title"]} for x in sidx],
-        "categories": [l for _, l, _ in CATEGORIES],
+        "categories": [l for _, l, _ in CATEGORIES] + sorted({x["type"] for x in pidx if x.get("kind")}),
         "blob": BLOB,
         "repo": f"https://github.com/{REPO}",
         "boj": BOJ_HANDLE,

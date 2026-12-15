@@ -1673,6 +1673,9 @@ def main():
         (OUT / f"{p['id']}.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
         index.append({k: p[k] for k in ("id", "title", "type", "level")})
         print(f"{p['id']}: 예제 {len(examples)}개, 숨은 테스트 {len(hidden)}개, 예제 정답 {[e['expected'] for e in examples]}")
+    # 코드 읽기 문제(kind 가 있는 항목)는 practice/tools/build_code.py 가 쓴다. 여기서는 그대로 둔다
+    old = json.loads((OUT / "index.json").read_text(encoding="utf-8")) if (OUT / "index.json").exists() else []
+    index += [x for x in old if x.get("kind")]
     (OUT / "index.json").write_text(json.dumps(index, ensure_ascii=False, indent=2))
 
 

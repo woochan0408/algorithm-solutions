@@ -8,7 +8,7 @@
   books/            개념서 (index.json, <책>.json, assets/)
 
 문제 유형: short(단답) · calc(계산) · output(코드·SQL 결과) · essay(서술) · interview(면접) · mcq(객관식)
-          task(실습 과제·손코딩: answer·rubric 필수, check·lang 선택) · code(자작 문제를 실행해 채점: practice 필수, interview 선택)
+          task(실습 과제·손코딩: answer·rubric 필수, check·lang 선택) · code(자작 문제를 풀이 화면에서 풀어 채점 — 파이썬 구현 · C/Java 코드 읽기 · SQL 실습(sql-…): practice 필수, interview 선택)
   mcq 의 correct 가 배열이면 여러 개 고르기다(보기 4~6개, 전부 맞아야 정답).
 책(과목)의 약속은 private/theory/BOOKS.md. 문제가 아직 없는 책(쪽만 먼저 쓴 책)도 그대로 지나간다.
 혼자 돌리면 검사만 한다:  python3 scripts/theory_build.py
@@ -26,6 +26,10 @@ ROOTS = [ROOT / "private/theory", ROOT / "practice/theory"]   # 앞의 것이 �
 if os.environ.get("THEORY_EXTRA_ROOT"):
     ROOTS.append(Path(os.environ["THEORY_EXTRA_ROOT"]))
 TYPES = {"short", "calc", "output", "essay", "interview", "mcq", "task", "code"}
+try:
+    SQL_IDS = {x["id"] for x in json.loads((ROOT / "practice/sql/index.json").read_text(encoding="utf-8"))}
+except (OSError, ValueError):
+    SQL_IDS = set()
 AUTO = {"short", "calc", "output"}          # 허용 답과 견주어 바로 채점
 WRITTEN = {"essay", "interview"}            # 채점 기준으로 판정
 
@@ -115,6 +119,9 @@ def load_subject(d: Path, errors: list, warns: list | None = None):
             pid = q.get("practice")
             if not (isinstance(pid, str) and pid.strip()):
                 errors.append(f"{where}: 구현 문제(code)에는 practice(자작 문제 id)가 필요합니다")
+            elif pid.startswith("sql-"):                                   # SQL 실습 문제는 practice/sql/index.json 에 있다
+                if pid not in SQL_IDS:
+                    warns.append(f"{where}: 자작 SQL 문제 {pid} 가 practice/sql/index.json 에 없습니다")
             elif not (ROOT / "practice/problems" / f"{pid}.json").exists():
                 warns.append(f"{where}: 자작 문제 practice/problems/{pid}.json 이 아직 없습니다")
         if q.get("interview") is not None and not (isinstance(q["interview"], list)

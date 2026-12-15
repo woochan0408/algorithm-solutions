@@ -1,0 +1,8 @@
+UPDATE 계좌 SET 잔액 = 잔액 - 50000 WHERE 계좌번호 = 'A-100';
+UPDATE 계좌 SET 잔액 = 잔액 + 50000 WHERE 계좌번호 = 'B-200';
+SAVEPOINT SP1;
+DELETE FROM 계좌 WHERE 잔액 < 100000;
+ROLLBACK TO SP1;
+INSERT INTO 계좌 (계좌번호, 예금주, 잔액) VALUES ('D-400', '오세린', 10000);
+COMMIT;
+ROLLBACK;

@@ -9,6 +9,7 @@
 - `scripts/solve.py` — 풀이 한 번의 기록(시작 시각·코드·힌트·제출)과 리뷰 글 뼈대·벨로그 최종본 받기·등록. `solve` 스킬이 쓴다. 기록은 `private/solve/`에 두고 올리지 않는다.
 - `site/template.html` — 찾아보기 페이지 화면
 - `practice/problems/` · `practice/worker.js` — 자작 문제와 브라우저 채점기(예전 `coding-practice` 저장소의 연습장을 합친 것). 문제 파일은 `practice/tools/build_problems.py`가 만든다.
+- `practice/code/` · `practice/tools/build_code.py` — C·Java 코드 읽기 문제(출력 쓰기·빈칸 채우기)의 원본과 빌드 도구. 아래 "코드 읽기 문제"
 - `practice/harness.py` — 파이썬 채점 하니스. 브라우저 채점기와 `scripts/lc_build.py`가 같은 파일을 쓴다.
 - `practice/lc/` — 리트코드 연습 문제. **암호화된 파일만 있다.** 원본은 `private/lc/`(gitignore, 저장소에 올리지 않는다).
 - `practice/theory-lock/` · `site/theory.js` · `site/kit/` · `scripts/theory_build.py` · `scripts/theory_lock.py` — 이론 탭(책장: 정보처리기사·CS·도커 등 책마다 개념서·문제집·모의고사). **암호화된 파일만 있다.** 원본은 `private/theory/`(gitignore). 아래 "이론 탭"
@@ -78,6 +79,16 @@ python3 scripts/add.py --file solutions/DP/문제이름_1234.md --title "문제 
 3. **커밋하지 않고 기다린다.** 사용자가 벨로그에서 느낀점이나 다른 부분을 다듬은 뒤 알려 주면, 벨로그 글을 다시 읽어 저장소 md에 반영한다.
 4. 반영 후 커밋·푸시까지 한다. 문제를 풀 때마다 커밋이 하나씩 남아야 한다(GitHub 잔디).
 
+### 코드 읽기 문제 (C · Java: 출력 쓰기 · 빈칸 채우기)
+
+정보처리기사 실기처럼 코드를 손으로 따라가 답을 쓰는 문제다. 브라우저에 C·Java 실행기가 없으므로 **페이지에서는 실행하지 않고 글자로 채점**하고, 대신 빌드할 때 실제로 컴파일·실행해 정답을 확인한다.
+
+- 문제 하나가 `practice/code/<id>.md`다(id는 `c-…` 또는 `java-…`, 파일 이름과 같다). 머리말 `- id` · `- lang`(c|java) · `- kind`(trace 출력 쓰기 | blank 빈칸 채우기) · `- level`(1~3) · `- topic`, 구획 `## 문제 설명` · `## 코드` · `## 출력` · (`## 빈칸` · `## 오답`) · `## 해설`. 형식은 `practice/tools/build_code.py` 머리말에 있다.
+- 빈칸은 코드 안에 주석 한 쌍으로 표시한다: `sum += /*①*/arr[i]/*①*/;`. 원본이 그대로 컴파일되고, 페이지에서는 그 자리가 빈칸 상자로 보인다. `## 빈칸`에는 `① 정답 | 같은 뜻의 다른 답`, `## 오답`에는 넣으면 컴파일이 안 되거나 출력이 달라지는 답을 적는다.
+- 빌드: `uv run --no-project --with-requirements requirements.txt python practice/tools/build_code.py`(clang · javac 필요). 코드를 돌린 출력이 `## 출력`과 같은지, 빈칸의 다른 답을 넣어도 같은 출력인지, 오답은 걸러지는지 검사한 뒤 `practice/problems/<id>.json`과 `index.json`의 항목(`kind` · `lang`이 붙는다)을 쓴다. 검사만 하려면 `python3 practice/tools/build_code.py --check [id…]`. `build_problems.py`는 `kind`가 있는 색인 항목을 그대로 둔다.
+- 채점(`site/template.html`의 `codeGo`): 출력 쓰기는 줄마다 견준다(앞뒤 공백과 겹친 공백은 정리, 줄 수가 다르면 틀림. 정답은 보여 주지 않고 어느 줄이 다른지만 알린다). 빈칸 채우기는 빈칸마다 공백과 끝의 `;`를 지우고 인정 답과 견준다. 답은 한 줄에 하나씩, `①`을 앞에 붙여도 된다. 해설은 "해설" 버튼(두 번 누름)과 정답 화면에서 연다.
+- 목록에서는 알고리즘 탭의 분류 `C 코드 읽기` · `Java 코드 읽기`로 묶인다(README의 분류에는 넣지 않는다). Java 코드는 `public class Main` 하나에 담고, 정의되지 않은 동작·주소 값처럼 실행마다 달라지는 출력은 쓰지 않는다.
+
 ### 자작 SQL 문제
 
 - 문제 글(벨로그에 올린 것과 같은 형식의 Markdown)을 `practice/sql/<이름>.md`로 넣고 `practice/sql/index.json`에 `id`(반드시 `sql-`로 시작)·`title`·`emoji`·`src`·`date`·`url`을 한 줄 추가한다.
@@ -86,6 +97,18 @@ python3 scripts/add.py --file solutions/DP/문제이름_1234.md --title "문제 
 - 제목이 `## 기대 출력`, `## SQL 작성용 CREATE & INSERT`인 글도 읽는다. 기대 결과는 제목 바로 아래 첫 표만 쓴다.
 - 문제 글의 정렬 규칙이 두 가지로 읽혀 예시 표의 두 행 순서가 바뀌어도 정답이어야 하면 `index.json`에 `"altSwap": [[행, 행]]`(0부터 센 행 번호)을 적는다.
 - 풀이 글을 등록할 때는 `data/sql.json`의 해당 항목에 `"practice": "sql-…"`를 넣는다.
+
+### SQL 실습 문제 (SELECT가 아닌 문장: DML · DDL · DCL · TCL)
+
+- 문제 글에 `## ✅ 실행 후 결과`(예시 결과 대신) · `## 💻 실습 코드` · `## 🔎 확인 쿼리`(```` ```sql ```` 블록, SELECT 하나)를 둔다. 페이지는 **제출한 문장 뒤에 확인 쿼리를 이어 실행**해 그 결과를 "실행 후 결과" 표와 견준다("실행" 버튼도 확인 쿼리의 결과를 보여 준다). 결과 표는 한 행 이상이어야 한다(비어 있으면 아무 문장이나 통과한다). `index.json`의 `template`이 시작 코드, `kw`의 첫 값이 `DML`·`DDL`·`DCL`·`TCL`, `domain`은 `정처기 실습`, 파일 이름은 `lab-…`이다.
+- 권한·트랜잭션은 `practice/sqlcompat.js`가 흉내 낸다(SQLite에는 사용자와 권한이 없다). 이런 문장이 하나라도 있을 때만 문장을 하나씩 나눠 실행하고, 없으면 예전처럼 통째로 실행한다.
+  - `GRANT` · `REVOKE`는 표 `_grants(grantor, grantee, priv, obj, col, opt)`에, `CREATE ROLE` · `CREATE USER`는 `_roles` · `_users`에 적는다. 이름은 영문 대문자로 저장한다(`kim` → `KIM`). 확인 쿼리는 이 표를 조회한다.
+  - 처음 접속한 사용자는 `ADMIN`이고 `CONNECT kim;`으로 바꾼다. 관리자(`ADMIN` · `DBA` · `ROOT` · `SYSTEM` · `SYS`)가 아니면 `WITH GRANT OPTION`으로 받은 권한만 다시 줄 수 있다. `ALL`은 SELECT · INSERT · UPDATE · DELETE 네 줄로 풀린다. `UPDATE(성적)`처럼 열 권한은 `col`에, 역할 부여는 `priv = 'ROLE'`, 시스템 권한은 `obj = ''`로 적힌다. `SHOW GRANTS [FOR 사용자]`도 된다.
+  - `REVOKE`는 그 사용자가 남에게 다시 준 권한이 있으면 `CASCADE` 없이는 오류다(`CASCADE`면 사슬을 따라 함께 회수). `REVOKE GRANT OPTION FOR …`는 권한은 남기고 다시 줄 권한만 뺀다. 이 약속은 문제 글의 조건에 적어 준다.
+  - `COMMIT` · `ROLLBACK` · `SAVEPOINT` · `ROLLBACK TO`: 이런 문장이 있으면 첫 문장부터 트랜잭션이 열린 것으로 친다(자동 커밋 꺼짐). `DROP TABLE|VIEW … CASCADE|RESTRICT`: RESTRICT는 참조하는 뷰·외래 키가 있으면 오류, CASCADE는 참조하는 뷰까지 지운다. `CREATE OR REPLACE VIEW`, `AUTO_INCREMENT`, `TRUNCATE TABLE`, `ALTER TABLE 표 ADD (열 정의)`도 받는다. 뷰의 `WITH CHECK OPTION`은 받기만 하고 검사하지 않는다.
+  - 받지 못하는 것: `ALTER TABLE … MODIFY / ADD CONSTRAINT`, `CREATE DOMAIN`, `INSERT … VALUES (…, DEFAULT, …)`.
+  - 채점은 확인 쿼리의 결과만 본다. 글의 조건("문장 하나로" 등)을 어긴 답도 결과가 같으면 통과한다.
+- 정답·오답은 다른 자작 SQL과 같이 `practice/sql/answers/`에 두고 `node scripts/sql_verify.mjs`로 검사한다. 실습 문제의 오답은 실행 오류가 나도 걸러진 것으로 친다.
 
 ## 이론 탭 (단답·서술·코드 결과 문제와 개념서)
 
@@ -99,7 +122,8 @@ python3 scripts/add.py --file solutions/DP/문제이름_1234.md --title "문제 
 - 문제별 빈출 표시 `hot`(1~3): 쪽의 별(`stars` → 문제의 `importance`)이 쪽끼리의 중요도라면, `hot`은 **한 쪽 안에서** 어느 문제가 시험·면접에 더 자주 나오는가다. `private/theory/<책 id>/hot.json`에 `{문제 id: 1|2|3}`으로 두고(없으면 2), 내 문제 묶음은 `private/theory-src/<책 id>/bank/hot.json`에 둔다. 매기고 검사하는 도구는 `python3 scripts/theory_hot.py dump|check|merge <책 id>`(한 쪽의 문제가 4개 이상이면 3은 20~50%, 1은 하나 이상). 새 문제를 더하면 그 쪽의 값을 다시 매긴다.
 - 개념서의 **확인 문제**는 그 쪽의 문제를 다 내지 않고 뽑아서 섞어 낸다(`site/theory.js`의 `lqPick`). 개수는 쪽의 별과 문제 수로 정한다(`lqN`: 별 3개 이상 8개·문제가 16개 넘으면 10개, 2개 6~7개, 그 밖은 5개). 틀렸거나 복습할 문제 → 안 푼 문제(빈출 `hot`이 높은 것부터, 유형이 번갈아 나오게) 순으로 채우고 맞힌 문제는 한두 개만 섞는다. 문제가 더 있으면 옆의 "전체 n" 버튼으로 모두 풀 수 있고, 묶음을 다 풀면 "이 개념 더 풀기"가 나온다. 쪽이 끝난 것으로 치는 기준(읽고 그 쪽의 문제를 모두 맞힘)은 그대로다.
 - **보는 사람**: 이론 탭은 개인 학습용이라 `site/template.html`의 `TH_OWNER` 아이디로 로그인했을 때만 탭과 `#th` 주소가 열린다(`thOk()`). 자료는 암호화되어 있고(`private/theory/password.txt`에서 만든 열쇠, 프리미엄과 다른 비밀번호), 열쇠는 DB의 `theory_key`에 두어 주인(`premium_users`의 `admin`)에게만 준다(`theory_access()`). 주인이 이론 탭에서 비밀번호를 한 번 입력하면 열쇠가 DB에 올라가고, 그 뒤로는 로그인만으로 열린다. 비밀번호를 바꿔 다시 빌드하면 한 번 더 입력한다. **`private/theory/`와 그 내용을 커밋하거나 채팅에 옮겨 적지 않는다.** `practice/theory-lock/index.json`(책 제목·설명·쪽 수)만 평문이다.
-- 유형(`type`): `short` 단답 · `calc` 계산 · `output` 코드·SQL 결과 · `essay` 서술 · `interview` 면접 · `mcq` 객관식(`choices`, `correct` — 배열이면 여러 개 고르기) · `task` 실습 과제·손코딩(모범 답과 견줘 스스로 또는 GPT가 `rubric`으로 채점) · `code` 구현(`practice`가 가리키는 자작 문제를 풀이 화면에서 풀고, 통과한 제출이 있으면 맞힌 것으로 본다).
+- 유형(`type`): `short` 단답 · `calc` 계산 · `output` 코드·SQL 결과 · `essay` 서술 · `interview` 면접 · `mcq` 객관식(`choices`, `correct` — 배열이면 여러 개 고르기) · `task` 실습 과제·손코딩(모범 답과 견줘 스스로 또는 GPT가 `rubric`으로 채점) · `code` 구현·실습(`practice`가 가리키는 자작 문제를 풀이 화면에서 풀고, 통과한 제출이 있으면 맞힌 것으로 본다. 파이썬 구현, C·Java 코드 읽기, SQL 실습(`sql-…`) 모두 된다).
+- **개념서 쪽의 실습 칸**: 쪽에 `code` 유형 문제가 달려 있으면 쪽 아래에 "실습" 칸이 생기고(위쪽 막대의 `실습 n` 버튼으로 내려간다) 거기서 바로 풀이 화면으로 넘어간다. 풀이 화면의 "← 개념서"가 그 쪽으로 돌아온다. 정보처리기사 책의 실습 연결은 `private/theory/ipe/extra-lab.json`에 있다.
 - 채점: 단답·계산·코드 결과는 `accepted`와 견준다(단답은 공백·문장부호·대소문자 무시, 코드 결과는 줄 안의 공백만 정리, 계산은 숫자로 비교). 목록에 없는 단답과 서술·면접은 GPT가 `rubric` 문장마다 판정한다. GPT 키는 이론 탭의 설정 칸에 넣고 **그 브라우저의 localStorage(`th:key`)에만** 둔다 — 저장소·기록 동기화에 넣지 않는다. 키가 없으면 모범 답안을 보고 스스로 채점한다. 판정은 언제든 직접 바꿀 수 있다.
 - 기록은 `cp:v1`의 `th`(문제별 최근 결과·복습 단계·다음 복습일) · `thExams`(이론 모의고사) · `thL`(쪽을 읽은 때) · `thLast`(책마다 마지막으로 보던 쪽과 위치 — "이어서 보기")에 있고 로그인하면 함께 동기화된다. 정렬 선택(`th:view`)은 그 브라우저에만 둔다. 간격 복습은 맞히면 1·3·7·14·30·60일로 늘고, 틀리면 내일 다시 나온다.
 - 이론 모의고사는 코딩테스트 모의고사(프리미엄 탭)와 별개다. 과목을 고르고, 과목에 `exam`이 있으면 그 형식(정보처리기사: 20문제·150분)으로 뽑는다. 뽑는 방식은 `추천`(기본) · `안 푼 문제만` · `틀린 문제·복습할 문제만` 가운데 고른다(`site/theory.js`의 `exPick`). 추천은 안 푼 문제를 절반쯤, 틀렸거나 복습할 때가 된 문제를 35%, 틀렸다가 맞힌 지 얼마 안 된 문제 10%, 맞힌 문제 5%로 섞는다(`EX_SHARE`, 어느 상태가 모자라면 다른 상태로 채운다). 어느 방식이든 빈출 3·2·1을 4:2:1의 무게로 뽑고(`IMP_W`. 빈출은 쪽의 별과 문제의 `hot`을 합친 값 `impOf`), 한 단원에 몰리지 않게 단원마다 무게 합에 비례한 몫을 나눠 뽑는다(`takeBalanced`).

@@ -250,5 +250,230 @@
     "title": "두 기록 잇기",
     "type": "구현",
     "level": "Lv. 2"
+  },
+  {
+    "id": "c-bit-shift",
+    "title": "비트 연산과 시프트",
+    "type": "C 코드 읽기",
+    "level": "Lv. 1",
+    "kind": "trace",
+    "lang": "c",
+    "topic": "비트 연산자"
+  },
+  {
+    "id": "c-ptr-walk",
+    "title": "포인터로 배열 걷기",
+    "type": "C 코드 읽기",
+    "level": "Lv. 1",
+    "kind": "trace",
+    "lang": "c",
+    "topic": "포인터와 배열"
+  },
+  {
+    "id": "c-static-counter",
+    "title": "static 지역 변수",
+    "type": "C 코드 읽기",
+    "level": "Lv. 1",
+    "kind": "trace",
+    "lang": "c",
+    "topic": "static 변수"
+  },
+  {
+    "id": "c-string-walk",
+    "title": "문자열을 포인터로 걷기",
+    "type": "C 코드 읽기",
+    "level": "Lv. 1",
+    "kind": "trace",
+    "lang": "c",
+    "topic": "문자열과 포인터"
+  },
+  {
+    "id": "c-switch-fall",
+    "title": "break 없는 switch와 continue",
+    "type": "C 코드 읽기",
+    "level": "Lv. 1",
+    "kind": "trace",
+    "lang": "c",
+    "topic": "switch · continue"
+  },
+  {
+    "id": "c-bubble-pass",
+    "title": "버블 정렬 2회전",
+    "type": "C 코드 읽기",
+    "level": "Lv. 2",
+    "kind": "trace",
+    "lang": "c",
+    "topic": "버블 정렬"
+  },
+  {
+    "id": "c-func-pointer",
+    "title": "함수 포인터 배열",
+    "type": "C 코드 읽기",
+    "level": "Lv. 2",
+    "kind": "trace",
+    "lang": "c",
+    "topic": "함수 포인터"
+  },
+  {
+    "id": "c-gcd-blank",
+    "title": "유클리드 호제법 완성하기",
+    "type": "C 코드 읽기",
+    "level": "Lv. 2",
+    "kind": "blank",
+    "lang": "c",
+    "topic": "최대공약수"
+  },
+  {
+    "id": "c-operators-mix",
+    "title": "증감 연산과 단락 평가",
+    "type": "C 코드 읽기",
+    "level": "Lv. 2",
+    "kind": "trace",
+    "lang": "c",
+    "topic": "증감 · 논리 연산자"
+  },
+  {
+    "id": "c-ptr-2d",
+    "title": "2차원 배열과 행 포인터",
+    "type": "C 코드 읽기",
+    "level": "Lv. 2",
+    "kind": "trace",
+    "lang": "c",
+    "topic": "2차원 배열과 포인터"
+  },
+  {
+    "id": "c-recursion-trace",
+    "title": "재귀: 들어갈 때와 나올 때",
+    "type": "C 코드 읽기",
+    "level": "Lv. 2",
+    "kind": "trace",
+    "lang": "c",
+    "topic": "재귀 호출"
+  },
+  {
+    "id": "c-selection-blank",
+    "title": "선택 정렬 완성하기",
+    "type": "C 코드 읽기",
+    "level": "Lv. 2",
+    "kind": "blank",
+    "lang": "c",
+    "topic": "선택 정렬"
+  },
+  {
+    "id": "c-struct-pointer",
+    "title": "구조체를 값으로, 주소로 넘기기",
+    "type": "C 코드 읽기",
+    "level": "Lv. 2",
+    "kind": "trace",
+    "lang": "c",
+    "topic": "구조체와 포인터"
+  },
+  {
+    "id": "c-linked-list-walk",
+    "title": "연결 리스트의 연결 바꾸기",
+    "type": "C 코드 읽기",
+    "level": "Lv. 3",
+    "kind": "trace",
+    "lang": "c",
+    "topic": "연결 리스트"
+  },
+  {
+    "id": "java-overload-pick",
+    "title": "인자 타입으로 고르는 메서드",
+    "type": "Java 코드 읽기",
+    "level": "Lv. 1",
+    "kind": "trace",
+    "lang": "java",
+    "topic": "오버로딩"
+  },
+  {
+    "id": "java-override-blank",
+    "title": "부모 메서드 불러 쓰기",
+    "type": "Java 코드 읽기",
+    "level": "Lv. 1",
+    "kind": "blank",
+    "lang": "java",
+    "topic": "상속과 오버라이딩"
+  },
+  {
+    "id": "java-static-count",
+    "title": "함께 쓰는 번호표",
+    "type": "Java 코드 읽기",
+    "level": "Lv. 1",
+    "kind": "trace",
+    "lang": "java",
+    "topic": "static 필드"
+  },
+  {
+    "id": "java-string-equals",
+    "title": "문자열이 같다는 것",
+    "type": "Java 코드 읽기",
+    "level": "Lv. 1",
+    "kind": "trace",
+    "lang": "java",
+    "topic": "String 비교"
+  },
+  {
+    "id": "java-array-reference",
+    "title": "메서드에 넘긴 배열",
+    "type": "Java 코드 읽기",
+    "level": "Lv. 2",
+    "kind": "trace",
+    "lang": "java",
+    "topic": "참조와 배열"
+  },
+  {
+    "id": "java-constructor-chain",
+    "title": "생성자가 불리는 순서",
+    "type": "Java 코드 읽기",
+    "level": "Lv. 2",
+    "kind": "trace",
+    "lang": "java",
+    "topic": "생성자 호출 순서"
+  },
+  {
+    "id": "java-dynamic-binding",
+    "title": "부모 타입으로 부른 메서드",
+    "type": "Java 코드 읽기",
+    "level": "Lv. 2",
+    "kind": "trace",
+    "lang": "java",
+    "topic": "동적 바인딩"
+  },
+  {
+    "id": "java-field-hiding",
+    "title": "같은 이름의 필드",
+    "type": "Java 코드 읽기",
+    "level": "Lv. 2",
+    "kind": "trace",
+    "lang": "java",
+    "topic": "필드 숨김"
+  },
+  {
+    "id": "java-interface-poly",
+    "title": "결제 수단마다 다른 수수료",
+    "type": "Java 코드 읽기",
+    "level": "Lv. 2",
+    "kind": "trace",
+    "lang": "java",
+    "topic": "인터페이스와 추상 클래스"
+  },
+  {
+    "id": "java-singleton-blank",
+    "title": "하나뿐인 카운터",
+    "type": "Java 코드 읽기",
+    "level": "Lv. 2",
+    "kind": "blank",
+    "lang": "java",
+    "topic": "싱글톤"
+  },
+  {
+    "id": "java-try-finally",
+    "title": "예외가 지나간 자리",
+    "type": "Java 코드 읽기",
+    "level": "Lv. 2",
+    "kind": "trace",
+    "lang": "java",
+    "topic": "예외 처리"
   }
 ]
