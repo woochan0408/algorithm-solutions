@@ -1,5 +1,20 @@
 [
  {
+  "category": "Stack_Queue",
+  "tier": {
+   "kind": "etc",
+   "label": "Easy"
+  },
+  "emoji": "🧱",
+  "title": "올바른 괄호",
+  "url": "https://leetcode.com/problems/valid-parentheses/description/",
+  "source": "리트코드",
+  "file": "solutions/Stack_Queue/올바른괄호_20.md",
+  "date": "2026-12-15",
+  "comment": "스택으로 괄호 짝 맞추기, 짝이 안 맞으면 바로 False",
+  "practice": "lc-20"
+ },
+ {
   "category": "Greedy",
   "tier": {
    "kind": "etc",
