@@ -1,6 +1,18 @@
 [
  {
   "keywords": [
+   "문자열"
+  ],
+  "title": "명예의 전당 소환사 이름표",
+  "url": "https://woochan0408.github.io/algorithm-solutions/#solve/sql-lol-name-tag",
+  "source": "자작",
+  "file": "SQL/solves/자작문제_명예의전당소환사이름표.md",
+  "date": "2026-12-15",
+  "comment": "CONCAT으로 이름 잇기, IN 목록, 정렬 두 기준",
+  "practice": "sql-lol-name-tag"
+ },
+ {
+  "keywords": [
    "GROUP BY",
    "HAVING"
   ],

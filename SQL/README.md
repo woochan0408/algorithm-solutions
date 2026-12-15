@@ -1,11 +1,12 @@
 <!-- 이 파일은 scripts/build.py 가 data/ 에서 만듭니다. 직접 고치지 마세요. -->
 
-# SQL 문제 풀이 (41문제)
+# SQL 문제 풀이 (42문제)
 
 <a href="https://woochan0408.github.io/algorithm-solutions/#sql"><img src="https://img.shields.io/badge/%EA%B2%80%EC%83%89%20%C2%B7%20%ED%82%A4%EC%9B%8C%EB%93%9C%20%ED%95%84%ED%84%B0-%ED%8E%98%EC%9D%B4%EC%A7%80%EC%97%90%EC%84%9C%20%EB%B3%B4%EA%B8%B0-1F6FEB?style=for-the-badge" alt="검색 · 키워드 필터 페이지에서 보기"></a> <a href="../README.md"><img src="https://img.shields.io/badge/%EC%95%8C%EA%B3%A0%EB%A6%AC%EC%A6%98-README-24292F?style=for-the-badge" alt="알고리즘 README"></a>
 
 | 날&#8288;짜 | 문제 | 키워드 | 출&#8288;처 | 풀&#8288;이 | 메모 |
 |:--:|:--|:--|:--:|:--:|:--|
+| 2026&#8209;12&#8209;15 | [명예의 전당 소환사 이름표](https://woochan0408.github.io/algorithm-solutions/#solve/sql-lol-name-tag) | <img src="https://img.shields.io/badge/%EB%AC%B8%EC%9E%90%EC%97%B4-4CAF50?style=flat-square" alt="문자열"> | 자&#8288;작 | [풀&#8288;이](solves/%EC%9E%90%EC%9E%91%EB%AC%B8%EC%A0%9C_%EB%AA%85%EC%98%88%EC%9D%98%EC%A0%84%EB%8B%B9%EC%86%8C%ED%99%98%EC%82%AC%EC%9D%B4%EB%A6%84%ED%91%9C.md) | CONCAT으로 이름 잇기, IN 목록, 정렬 두 기준 |
 | 2026&#8209;12&#8209;14 | [드래곤 영혼을 얻은 팀](https://woochan0408.github.io/algorithm-solutions/#solve/sql-lol-dragon-soul) | <img src="https://img.shields.io/badge/GROUP%20BY-9B59B6?style=flat-square" alt="GROUP BY"> <img src="https://img.shields.io/badge/HAVING-8E44AD?style=flat-square" alt="HAVING"> | 자&#8288;작 | [풀&#8288;이](solves/%EC%9E%90%EC%9E%91%EB%AC%B8%EC%A0%9C_%EB%93%9C%EB%9E%98%EA%B3%A4%EC%98%81%ED%98%BC%EC%9D%84%EC%96%BB%EC%9D%80%ED%8C%80.md) |  |
 | 2026&#8209;12&#8209;14 | [일기 앱 일간 활성 사용자](https://woochan0408.github.io/algorithm-solutions/#solve/sql-diary-dau) | <img src="https://img.shields.io/badge/%EB%82%A0%EC%A7%9C-009688?style=flat-square" alt="날짜"> <img src="https://img.shields.io/badge/GROUP%20BY-9B59B6?style=flat-square" alt="GROUP BY"> | 자&#8288;작 | [풀&#8288;이](solves/%EC%9E%90%EC%9E%91%EB%AC%B8%EC%A0%9C_%EC%9D%BC%EA%B8%B0%EC%95%B1%EC%9D%BC%EA%B0%84%ED%99%9C%EC%84%B1%EC%82%AC%EC%9A%A9%EC%9E%90.md) |  |
 | 2026&#8209;03&#8209;06 | [UFO 목격 신고 집계](https://woochan0408.github.io/algorithm-solutions/#solve/sql-ufo) | <img src="https://img.shields.io/badge/GROUP%20BY-9B59B6?style=flat-square" alt="GROUP BY"> <img src="https://img.shields.io/badge/NULL%20%EC%B2%98%EB%A6%AC-F44336?style=flat-square" alt="NULL 처리"> | 자&#8288;작 | [풀&#8288;이](solves/%EC%9E%90%EC%9E%91%EB%AC%B8%EC%A0%9C_UFO%EB%AA%A9%EA%B2%A9%EC%8B%A0%EA%B3%A0%EC%A7%91%EA%B3%84.md) |  |

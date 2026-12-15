@@ -2,9 +2,9 @@
 
 # Algorithm Solutions
 
-코딩테스트 문제 풀이 기록입니다. 알고리즘 **205**문제, SQL **41**문제 · 마지막 풀이 2026-12-15
+코딩테스트 문제 풀이 기록입니다. 알고리즘 **205**문제, SQL **42**문제 · 마지막 풀이 2026-12-15
 
-<a href="https://woochan0408.github.io/algorithm-solutions/"><img src="https://img.shields.io/badge/%ED%92%80%EC%9D%B4%20%EC%B0%BE%EC%95%84%EB%B3%B4%EA%B8%B0-%ED%8E%98%EC%9D%B4%EC%A7%80%20%EC%97%B4%EA%B8%B0-1F6FEB?style=for-the-badge" alt="풀이 찾아보기 페이지 열기"></a> <a href="LIST.md"><img src="https://img.shields.io/badge/%EC%A0%84%EC%B2%B4%20%EB%AA%A9%EB%A1%9D-205%EB%AC%B8%EC%A0%9C-24292F?style=for-the-badge" alt="전체 목록 205문제"></a> <a href="SQL/README.md"><img src="https://img.shields.io/badge/SQL-41%EB%AC%B8%EC%A0%9C-24292F?style=for-the-badge" alt="SQL 41문제"></a> <a href="https://solved.ac/tesabel48"><img src="http://mazassumnida.wtf/api/mini/generate_badge?boj=tesabel48" height="28" alt="solved.ac"></a>
+<a href="https://woochan0408.github.io/algorithm-solutions/"><img src="https://img.shields.io/badge/%ED%92%80%EC%9D%B4%20%EC%B0%BE%EC%95%84%EB%B3%B4%EA%B8%B0-%ED%8E%98%EC%9D%B4%EC%A7%80%20%EC%97%B4%EA%B8%B0-1F6FEB?style=for-the-badge" alt="풀이 찾아보기 페이지 열기"></a> <a href="LIST.md"><img src="https://img.shields.io/badge/%EC%A0%84%EC%B2%B4%20%EB%AA%A9%EB%A1%9D-205%EB%AC%B8%EC%A0%9C-24292F?style=for-the-badge" alt="전체 목록 205문제"></a> <a href="SQL/README.md"><img src="https://img.shields.io/badge/SQL-42%EB%AC%B8%EC%A0%9C-24292F?style=for-the-badge" alt="SQL 42문제"></a> <a href="https://solved.ac/tesabel48"><img src="http://mazassumnida.wtf/api/mini/generate_badge?boj=tesabel48" height="28" alt="solved.ac"></a>
 
 페이지에서 문제 이름·번호·풀이 본문 검색, 분류·난이도·출처 필터, 다시 풀 문제 모아 보기를 하고, 자작 문제는 그 자리에서 풀고 채점합니다.
 
@@ -37,7 +37,7 @@
 
 ## SQL
 
-SQL 풀이 41문제
+SQL 풀이 42문제
 
 <a href="SQL/README.md"><img src="https://img.shields.io/badge/SQL%20%EB%AA%A9%EB%A1%9D-SQL%2FREADME.md-24292F?style=for-the-badge" alt="SQL 목록 SQL/README.md"></a> <a href="https://woochan0408.github.io/algorithm-solutions/#sql"><img src="https://img.shields.io/badge/SQL-%ED%8E%98%EC%9D%B4%EC%A7%80%EC%97%90%EC%84%9C%20%EB%B3%B4%EA%B8%B0-1F6FEB?style=for-the-badge" alt="SQL 페이지에서 보기"></a>
 
