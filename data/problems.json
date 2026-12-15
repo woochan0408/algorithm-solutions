@@ -1,5 +1,20 @@
 [
  {
+  "category": "Two_Pointer",
+  "tier": {
+   "kind": "etc",
+   "label": "Easy"
+  },
+  "emoji": "0️⃣",
+  "title": "0을 뒤로 옮기기",
+  "url": "https://leetcode.com/problems/move-zeroes/description/",
+  "source": "리트코드",
+  "file": "solutions/Two_Pointer/0을뒤로옮기기_283.md",
+  "date": "2026-12-15",
+  "comment": "읽기·쓰기 두 포인터로 제자리 교환, 다시 풀기",
+  "practice": "lc-283"
+ },
+ {
   "category": "Stack_Queue",
   "tier": {
    "kind": "etc",
