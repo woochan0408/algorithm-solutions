@@ -40,9 +40,9 @@
   "title": "면접",
   "emoji": "🎤",
   "desc": "면접마다 목차 하나. 예상 질문에 말로 답하기",
-  "count": 43,
+  "count": 59,
   "order": 45,
-  "lessons": 12
+  "lessons": 17
  },
  {
   "id": "docker",
