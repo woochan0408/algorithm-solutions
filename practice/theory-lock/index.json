@@ -42,7 +42,7 @@
   "desc": "면접마다 목차 하나. 예상 질문에 말로 답하기",
   "count": 59,
   "order": 45,
-  "lessons": 17
+  "lessons": 23
  },
  {
   "id": "docker",
