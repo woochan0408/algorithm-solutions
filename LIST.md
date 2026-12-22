@@ -1,11 +1,12 @@
 <!-- 이 파일은 scripts/build.py 가 data/ 에서 만듭니다. 직접 고치지 마세요. -->
 
-# 알고리즘 풀이 전체 목록 (206문제)
+# 알고리즘 풀이 전체 목록 (207문제)
 
 <a href="https://woochan0408.github.io/algorithm-solutions/"><img src="https://img.shields.io/badge/%EA%B2%80%EC%83%89%20%C2%B7%20%ED%95%84%ED%84%B0-%ED%8E%98%EC%9D%B4%EC%A7%80%EC%97%90%EC%84%9C%20%EB%B3%B4%EA%B8%B0-1F6FEB?style=for-the-badge" alt="검색 · 필터 페이지에서 보기"></a> <a href="README.md"><img src="https://img.shields.io/badge/%EC%B2%98%EC%9D%8C%EC%9C%BC%EB%A1%9C-README-24292F?style=for-the-badge" alt="처음으로 README"></a>
 
 | 날&#8288;짜 | 난이도 | 문제 | 분류 | 출처 | 풀&#8288;이 | 메모 |
 |:--:|:--:|:--|:--:|:--:|:--:|:--|
+| 2026&#8209;12&#8209;22 | Medium | [🍌 바나나를 먹는 코코](https://leetcode.com/problems/koko-eating-bananas/description/) | 이분탐색 | 리트코드 | [풀&#8288;이](solutions/Binary_Search/%EB%B0%94%EB%82%98%EB%82%98%EB%A5%BC%EB%A8%B9%EB%8A%94%EC%BD%94%EC%BD%94_875.md) | 가능한 최소 속도를 찾는 파라메트릭 서치 |
 | 2026&#8209;12&#8209;15 | Easy | [0️⃣ 0을 뒤로 옮기기](https://leetcode.com/problems/move-zeroes/description/) | 투포인터 | 리트코드 | [풀&#8288;이](solutions/Two_Pointer/0%EC%9D%84%EB%92%A4%EB%A1%9C%EC%98%AE%EA%B8%B0%EA%B8%B0_283.md) | 읽기·쓰기 두 포인터로 제자리 교환, 다시 풀기 |
 | 2026&#8209;12&#8209;15 | Easy | [🧱 올바른 괄호](https://leetcode.com/problems/valid-parentheses/description/) | 스택/큐 | 리트코드 | [풀&#8288;이](solutions/Stack_Queue/%EC%98%AC%EB%B0%94%EB%A5%B8%EA%B4%84%ED%98%B8_20.md) | 스택으로 괄호 짝 맞추기, 짝이 안 맞으면 바로 False |
 | 2026&#8209;12&#8209;11 | Easy | [📈 주식을 사고팔기 가장 좋은 때](https://leetcode.com/problems/best-time-to-buy-and-sell-stock/description/) | 그리디 | 리트코드 | [풀&#8288;이](solutions/Greedy/%EC%A3%BC%EC%8B%9D%EC%9D%84%EC%82%AC%EA%B3%A0%ED%8C%94%EA%B8%B0%EA%B0%80%EC%9E%A5%EC%A2%8B%EC%9D%80%EB%95%8C_121.md) | 최저가를 갱신하며 한 번 순회 |
