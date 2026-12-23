@@ -1,5 +1,20 @@
 [
  {
+  "category": "Linked_List",
+  "tier": {
+   "kind": "etc",
+   "label": "Medium"
+  },
+  "emoji": "🔗",
+  "title": "두 수 더하기",
+  "url": "https://leetcode.com/problems/add-two-numbers/description/",
+  "source": "리트코드",
+  "file": "solutions/Linked_List/두수더하기_2.md",
+  "date": "2026-12-23",
+  "comment": "길이가 다른 연결 리스트의 자릿수 덧셈과 마지막 올림 처리",
+  "practice": "lc-2"
+ },
+ {
   "category": "Binary_Search",
   "tier": {
    "kind": "etc",
