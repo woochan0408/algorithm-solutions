@@ -1,0 +1,11 @@
+{
+  "name": "algorithm-theory-grade",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-10-25",
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": {
+    "SUPABASE_URL": "https://zpyofithluboiknotgbw.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_2xEuVdSC9o-L6Wv9mBZaDA_sb5yoa6y"
+  }
+}
