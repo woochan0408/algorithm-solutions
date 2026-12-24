@@ -1,5 +1,20 @@
 [
  {
+  "category": "Sliding_Window",
+  "tier": {
+   "kind": "etc",
+   "label": "Medium"
+  },
+  "emoji": "🪟",
+  "title": "중복 문자 없는 가장 긴 부분 문자열",
+  "url": "https://leetcode.com/problems/longest-substring-without-repeating-characters/description/",
+  "source": "리트코드",
+  "file": "solutions/Sliding_Window/중복문자없는가장긴부분문자열_3.md",
+  "date": "2026-12-24",
+  "comment": "오른쪽에 추가한 문자가 중복되면 그 문자가 하나만 남을 때까지 왼쪽을 줄인다.",
+  "practice": "lc-3"
+ },
+ {
   "category": "Linked_List",
   "tier": {
    "kind": "etc",

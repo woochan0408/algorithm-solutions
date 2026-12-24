@@ -1,11 +1,12 @@
 <!-- 이 파일은 scripts/build.py 가 data/ 에서 만듭니다. 직접 고치지 마세요. -->
 
-# 알고리즘 풀이 전체 목록 (208문제)
+# 알고리즘 풀이 전체 목록 (209문제)
 
 <a href="https://woochan0408.github.io/algorithm-solutions/"><img src="https://img.shields.io/badge/%EA%B2%80%EC%83%89%20%C2%B7%20%ED%95%84%ED%84%B0-%ED%8E%98%EC%9D%B4%EC%A7%80%EC%97%90%EC%84%9C%20%EB%B3%B4%EA%B8%B0-1F6FEB?style=for-the-badge" alt="검색 · 필터 페이지에서 보기"></a> <a href="README.md"><img src="https://img.shields.io/badge/%EC%B2%98%EC%9D%8C%EC%9C%BC%EB%A1%9C-README-24292F?style=for-the-badge" alt="처음으로 README"></a>
 
 | 날&#8288;짜 | 난이도 | 문제 | 분류 | 출처 | 풀&#8288;이 | 메모 |
 |:--:|:--:|:--|:--:|:--:|:--:|:--|
+| 2026&#8209;12&#8209;24 | Medium | [🪟 중복 문자 없는 가장 긴 부분 문자열](https://leetcode.com/problems/longest-substring-without-repeating-characters/description/) | 슬라이딩윈도우 | 리트코드 | [풀&#8288;이](solutions/Sliding_Window/%EC%A4%91%EB%B3%B5%EB%AC%B8%EC%9E%90%EC%97%86%EB%8A%94%EA%B0%80%EC%9E%A5%EA%B8%B4%EB%B6%80%EB%B6%84%EB%AC%B8%EC%9E%90%EC%97%B4_3.md) | 오른쪽에 추가한 문자가 중복되면 그 문자가 하나만 남을 때까지 왼쪽을 줄인다. |
 | 2026&#8209;12&#8209;23 | Medium | [🔗 두 수 더하기](https://leetcode.com/problems/add-two-numbers/description/) | 연결리스트 | 리트코드 | [풀&#8288;이](solutions/Linked_List/%EB%91%90%EC%88%98%EB%8D%94%ED%95%98%EA%B8%B0_2.md) | 길이가 다른 연결 리스트의 자릿수 덧셈과 마지막 올림 처리 |
 | 2026&#8209;12&#8209;22 | Medium | [🍌 바나나를 먹는 코코](https://leetcode.com/problems/koko-eating-bananas/description/) | 이분탐색 | 리트코드 | [풀&#8288;이](solutions/Binary_Search/%EB%B0%94%EB%82%98%EB%82%98%EB%A5%BC%EB%A8%B9%EB%8A%94%EC%BD%94%EC%BD%94_875.md) | 가능한 최소 속도를 찾는 파라메트릭 서치 |
 | 2026&#8209;12&#8209;15 | Easy | [0️⃣ 0을 뒤로 옮기기](https://leetcode.com/problems/move-zeroes/description/) | 투포인터 | 리트코드 | [풀&#8288;이](solutions/Two_Pointer/0%EC%9D%84%EB%92%A4%EB%A1%9C%EC%98%AE%EA%B8%B0%EA%B8%B0_283.md) | 읽기·쓰기 두 포인터로 제자리 교환, 다시 풀기 |
