@@ -339,7 +339,7 @@ pre.out{background:var(--panel);color:var(--ink)}
     <button class="btn" id="btn-retry" title="다시 풀 문제만 보기">다시 풀 문제</button>
     <select class="btn" id="lc-win" aria-label="목록 기간" hidden><option value="1">최근 30일</option><option value="3">최근 3개월</option><option value="6">최근 6개월</option></select>
     <a class="btn" id="lc-exam" href="#exam" hidden title="시간을 정하면 빈출·최근 동향·내 약점으로 문제 묶음을 뽑습니다">모의고사</a>
-    <select class="btn" id="sort" aria-label="정렬">
+    <select class="btn" id="sort" aria-label="정렬" autocomplete="off">
       <option value="new">최신순</option><option value="old">오래된순</option><option value="hard">난이도 높은순</option><option value="easy">난이도 낮은순</option>
     </select>
     <button class="btn" id="rand" title="지금 목록에서 무작위로 한 문제 열기">무작위</button>
@@ -382,8 +382,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 const TIER_ORDER = ['Bronze','Silver','Gold','Platinum','Diamond','Ruby','Lv.1','Lv.2','Lv.3','Lv.4','Lv.5','기타'];
 const TIER_KO = {Bronze:'브론즈',Silver:'실버',Gold:'골드',Platinum:'플래티넘',Diamond:'다이아',Ruby:'루비'};
 const LC_SORTS=[['ov','여러 기업에 나온 순'],['imp','중요도 높은 순'],['freq','빈도 높은 순'],['easy','난이도 낮은순'],['hard','난이도 높은순'],['num','번호순']];
-function savedLcSort(){ try{ const v=localStorage.getItem('lc:sort'); if(LC_SORTS.some(([k])=>k===v)) return v; }catch(_){} return 'ov'; }
-const state = {solving:null, tab:'algo', q:'', retry:false, sort:'new', lcSort:savedLcSort(), f:{cat:new Set(), tier:new Set(), source:new Set(), kw:new Set(), co:new Set(), ov:new Set(), diff:new Set(), st:new Set(), where:new Set(), topic:new Set(), plan:new Set(), lv:new Set(), dom:new Set()}, limit:80, cur:null, exam:null, th:''};
+const state = {solving:null, tab:'algo', q:'', retry:false, sort:'new', lcSort:'ov', f:{cat:new Set(), tier:new Set(), source:new Set(), kw:new Set(), co:new Set(), ov:new Set(), diff:new Set(), st:new Set(), where:new Set(), topic:new Set(), plan:new Set(), lv:new Set(), dom:new Set()}, limit:80, cur:null, exam:null, th:''};
 let LC = null;   // 리트코드 목록 (비밀번호로 연 뒤에만 채워진다)
 // 숨기기 설정: n=안 푼 문제, s=푼 문제 / d=난이도, t=알고리즘 (localStorage lc:hide)
 let lcHideSet = (()=>{ try{ return Object.assign({nd:false,nt:false,sd:false,st:false}, JSON.parse(localStorage.getItem('lc:hide')||'{}')); }catch(_){ return {nd:false,nt:false,sd:false,st:false}; } })();
@@ -413,6 +412,26 @@ function groups(){
   return state.tab==='algo'
     ? [['cat','분류',e=>[e.cat],DATA.categories],['tier','난이도',e=>[e.tierGroup],TIER_ORDER],['source','출처',e=>[e.source],null]]
     : [['lv','난이도',e=>e.lv?['Lv.'+e.lv]:[],['Lv.1','Lv.2','Lv.3','Lv.4','Lv.5']],['kw','키워드',e=>e.keywords,null],['dom','도메인',e=>e.domain?[e.domain]:[],null],['source','출처',e=>[e.source],null]];
+}
+// 프리미엄은 탭을 다시 열 때 마지막 선택을 복원한다. 검색어와 다른 탭의 조건은 제외한다.
+function restoreLcView(){
+  if(state.tab!=='lc') return;
+  try{
+    const sort=localStorage.getItem('lc:sort');
+    state.lcSort=LC_SORTS.some(([k])=>k===sort)?sort:'ov';
+    if(!LC) return;
+    const filters=JSON.parse(localStorage.getItem('lc:filters')||'{}');
+    for(const [key] of groups()){
+      const values=filters?.[key];
+      state.f[key]=new Set(Array.isArray(values)?values.filter(v=>typeof v==='string'):[]);
+    }
+  }catch(_){}
+}
+function saveLcFilters(){
+  if(state.tab!=='lc'||!LC) return;
+  const filters={};
+  for(const [key] of groups()) if(state.f[key].size) filters[key]=[...state.f[key]];
+  try{ localStorage.setItem('lc:filters',JSON.stringify(filters)); }catch(_){}
 }
 function match(e, skip){
   if(state.retry && state.tab!=='lc' && !isRetry(e)) return false;
@@ -453,7 +472,8 @@ function render(){
   const sortSel=$('sort'), wantSort=lc?'lc':'base';
   if(sortSel.dataset.kind!==wantSort){ sortSel.dataset.kind=wantSort;
     sortSel.innerHTML=(lc?LC_SORTS:[['new','최신순'],['old','오래된순'],['hard','난이도 높은순'],['easy','난이도 낮은순']]).map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
-    sortSel.value=lc?state.lcSort:state.sort; }
+  }
+  sortSel.value=lc?state.lcSort:state.sort;
   const searching=!!state.q;
   if(lc&&!LC&&!searching){ $('filters').innerHTML=''; $('count').textContent=''; $('active').innerHTML=''; $('more').hidden=true; shown=[];
     $('list').innerHTML=lcLockHtml(); return; }
@@ -473,7 +493,7 @@ function render(){
   shown=(searching&&lc&&LC?LC.all:all).filter(e=>match(e));      // 검색할 때는 기간과 상관없이 전체에서 찾는다
   const s=state.sort;
   const dk=e=>e.date||'9999';
-  if(lc){ if(LC) shown.sort(lcCmp()); } else shown.sort((a,b)=> s==='new' ? dk(b).localeCompare(dk(a)) : s==='old' ? dk(a).localeCompare(dk(b)) : s==='hard' ? score(b)-score(a)||b.date.localeCompare(a.date) : score(a)-score(b)||b.date.localeCompare(a.date));
+  if(lc){ if(LC) shown.sort(lcCmp(shown)); } else shown.sort((a,b)=> s==='new' ? dk(b).localeCompare(dk(a)) : s==='old' ? dk(a).localeCompare(dk(b)) : s==='hard' ? score(b)-score(a)||b.date.localeCompare(a.date) : score(a)-score(b)||b.date.localeCompare(a.date));
   $('count').textContent=`${shown.length}문제`+(shown.length!==all.length?` / 전체 ${all.length}`:'');
   const act=[]; if(state.retry) act.push(['retry','','다시 풀 문제']);
   groups().forEach(([key])=>state.f[key].forEach(v=>act.push([key,v,TIER_KO[v]||v])));
@@ -535,7 +555,7 @@ async function openEntry(id, push){
 }
 function closeEntry(){ state.cur=null; document.body.classList.remove('open'); if(!state.solving) history.replaceState(null,'',location.pathname+location.search+(state.tab==='algo'?'':'#'+state.tab)); document.querySelectorAll('.row.cur').forEach(r=>r.classList.remove('cur')); }
 function step(d){ const i=shown.findIndex(x=>x.id===state.cur); const n=shown[i+d]; if(n){ if(i+d>=state.limit){state.limit+=80;render();} openEntry(n.id); const el=document.querySelector(`.row[data-id="${n.id}"]`); if(el) el.scrollIntoView({block:'nearest'}); } }
-function setTab(t){ if(state.tab===t) return; state.tab=t; state.th=''; state.limit=80; Object.values(state.f).forEach(s=>s.clear()); }
+function setTab(t){ if(state.tab===t) return; state.tab=t; state.th=''; state.limit=80; Object.values(state.f).forEach(s=>s.clear()); restoreLcView(); }
 function route(){
   const h=decodeURIComponent(location.hash.slice(1));
   const sm=h.match(/^solve\/([\w-]+)$/);
@@ -556,11 +576,12 @@ function route(){
 document.addEventListener('click',ev=>{
   const t=ev.target.closest('[data-tab],[data-f],[data-clear],[data-rm],.row'); if(!t) return;
   if(t.dataset.tab){ state.exam=null; setTab(t.dataset.tab); if(t.dataset.tab==='th') state.th=''; history.replaceState(null,'',t.dataset.tab==='algo'?location.pathname:'#'+t.dataset.tab); const pr=t.dataset.tab==='lc'?lcLoad():null; render(); if(pr) pr.then(ok=>state.tab==='lc'&&render()); }
-  else if(t.dataset.f){ const s=state.f[t.dataset.f], v=t.dataset.v; s.has(v)?s.delete(v):s.add(v); state.limit=80; render(); }
-  else if(t.dataset.clear){ state.f[t.dataset.clear].clear(); render(); }
-  else if(t.dataset.rm){ const k=t.dataset.rm;
-    if(k==='all'){ Object.values(state.f).forEach(s=>s.clear()); state.retry=false; state.q=''; $('q').value=''; }
+  else if(t.dataset.f||t.dataset.clear||t.dataset.rm){ const k=t.dataset.rm;
+    if(t.dataset.f){ const s=state.f[t.dataset.f], v=t.dataset.v; s.has(v)?s.delete(v):s.add(v); state.limit=80; }
+    else if(t.dataset.clear) state.f[t.dataset.clear].clear();
+    else if(k==='all'){ Object.values(state.f).forEach(s=>s.clear()); state.retry=false; state.q=''; $('q').value=''; }
     else if(k==='retry') state.retry=false; else if(k==='q'){ state.q=''; $('q').value=''; } else state.f[k].delete(t.dataset.v);
+    if(k!=='q'&&k!=='retry') saveLcFilters();
     render(); }
   else if(t.classList.contains('row')){ if(ev.metaKey||ev.ctrlKey||t.dataset.lc||t.getAttribute('href').startsWith('#solve/')||t.getAttribute('href').startsWith('#th')||(t.dataset.kind&&t.dataset.kind!==state.tab)) return; ev.preventDefault(); openEntry(t.dataset.id); }
 });
@@ -589,6 +610,13 @@ document.addEventListener('keydown',ev=>{
   if(document.body.classList.contains('open')){ if(ev.key==='ArrowLeft'||ev.key==='k') step(-1); if(ev.key==='ArrowRight'||ev.key==='j') step(1); }
 });
 window.addEventListener('hashchange',route);
+function refreshLcView(){
+  if(state.tab!=='lc') return;
+  restoreLcView();
+  if(!state.solving&&!state.exam) render();
+}
+window.addEventListener('pageshow',e=>{ if(e.persisted) refreshLcView(); });
+window.addEventListener('storage',e=>{ if(e.key==='lc:sort'||e.key==='lc:filters') refreshLcView(); });
 async function loadBodies(){ if(bodies) return; try{ bodies=await (await fetch('search.json')).json(); if(state.q) render(); }catch(_){ bodies={}; } }
 
 // ---------- 화면 색 (밝게 / 어둡게) ----------
@@ -813,7 +841,7 @@ async function lcLoad(password){ if(LC) return true; if(lcBusy) return false; lc
   try{ if(!lcCrypto&&!(await lcUnlock(password))) return false;
     const d=await lcFetch('index.bin'), names=d.companies;
     d.has6=d.problems.some(p=>p.rank6&&Object.keys(p.rank6).length);
-    const w=localStorage.getItem('lc:win'); d.win=d.has6&&(w==='6'||w==='1')?w:'3'; lcApply(d); LC=d; return true; }
+    const w=localStorage.getItem('lc:win'); d.win=d.has6&&(w==='6'||w==='1')?w:'3'; lcApply(d); LC=d; restoreLcView(); return true; }
   catch(_){ return false; } finally{ lcBusy=false; } }
 // 목록 기간(최근 3개월·6개월)에 맞춰 빈도 순위와 겹침을 다시 계산한다
 function lcApply(d){ const names=d.companies; d.window={1:'30일',3:'3개월',6:'6개월'}[d.win];
@@ -827,10 +855,10 @@ function lcApply(d){ const names=d.companies; d.window={1:'30일',3:'3개월',6:
 document.addEventListener('submit',async ev=>{ if(ev.target.id!=='lc-lock') return; ev.preventDefault();
   const pw=$('lc-pw').value; if(!pw) return; $('lc-msg').className=''; $('lc-msg').textContent='여는 중…';
   const ok=await lcLoad(pw); render(); if(!ok){ const m=$('lc-msg'); if(m){ m.className='bad'; m.textContent=premium.msg||'비밀번호가 맞지 않습니다.'; } } });
-function lcCmp(){ const D={E:0,M:1,H:2}, s=state.lcSort, sel=Object.keys(LC.companies).filter(c=>state.f.co.has(LC.companies[c]));
+function lcCmp(rows){ const D={E:0,M:1,H:2}, s=state.lcSort, sel=Object.keys(LC.companies).filter(c=>state.f.co.has(LC.companies[c]));
   const freq=e=>sel.length?Math.min(...sel.map(c=>e.rank[c]||1e9)):e.best;
   const tie=(a,b)=>b.overlap-a.overlap||a.avg-b.avg||a.n-b.n;
-  if(s==='imp'){ const cs=sel.length?sel:Object.keys(LC.companies), m=new Map(LC.entries.map(e=>[e,lcImportance(e,cs)])); return (a,b)=>m.get(b)-m.get(a)||tie(a,b); }
+  if(s==='imp'){ const cs=sel.length?sel:Object.keys(LC.companies), m=new Map(rows.map(e=>[e,lcImportance(e,cs)])); return (a,b)=>m.get(b)-m.get(a)||tie(a,b); }
   if(s==='freq') return (a,b)=>freq(a)-freq(b)||tie(a,b);
   if(s==='easy') return (a,b)=>D[a.d]-D[b.d]||tie(a,b);
   if(s==='hard') return (a,b)=>D[b.d]-D[a.d]||tie(a,b);
