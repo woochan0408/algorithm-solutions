@@ -5,6 +5,7 @@
 private/solve/<키>.json 한 파일에 모은다. 세션이 바뀌어도 이 파일만 읽으면 이어 갈 수 있고,
 리뷰 글 뼈대(시간 표·실패한 코드·성공한 코드)를 기록에서 바로 만든다.
 
+  solve.py login                                      연습장 로그인 (세션은 루트 .env)
   solve.py start <키> [--title T --tier G4 --url U] [--sql]
                                                       시작. 키: 121 | lc-121 | boj-1234 | prog-42584 | <자작 id> | sql-<자작 SQL id>
                                                       프로그래머스·해커랭크 등 SQL 문제는 --sql 을 붙인다 (리트코드 SQL·sql-… 는 저절로)
@@ -15,7 +16,9 @@ private/solve/<키>.json 한 파일에 모은다. 세션이 바뀌어도 이 파
   solve.py submit ok|wrong|syntax|runtime             제출 결과 기록
   solve.py say "사용자가 한 말"                        감상 기록 (리뷰 글에는 넣지 않는다 — 느낀점은 사용자가 쓴다)
   solve.py miss "틀린 것" "올바른 것"                  실수 표 한 줄
-  solve.py status [--codes]                           경과 시간과 셈 한 줄
+  solve.py status [--codes] [--sync]                  로컬 요약, --sync 로 서버 새로 조회
+  solve.py finish [--minutes 20]                      연습장 정답 코드와 시간·횟수 확정
+  solve.py time 20 | time auto                        로컬 총 시간 지정(분) 또는 해제
   solve.py info                                       제목·링크·난이도·파일 경로
   solve.py draft --category Greedy --emoji 📈 [--failed 1,2] [--comment 메모]
   solve.py draft --keywords "JOIN,GROUP BY" [--emoji 📔] [--failed 1] [--comment 메모]   (SQL 문제)
@@ -38,6 +41,8 @@ import time
 import urllib.parse
 import urllib.request
 from pathlib import Path
+
+import solve_server
 
 ROOT = Path(__file__).resolve().parent.parent
 STATE_DIR = ROOT / "private" / "solve"   # private/ 는 gitignore — 풀이 기록은 저장소에 올리지 않는다
@@ -155,14 +160,94 @@ def save_state(state):
 
 
 def elapsed(state):
+    if "minutes" in state:
+        return state["minutes"] * 60
+    server = state.get("server", {})
+    if server.get("seconds") is not None:
+        return server["seconds"]
+    timer = server.get("timer")
+    if timer is not None:
+        running = timer.get("running") and timer.get("startedAt")
+        now = state.get("finished") or time.time()
+        delta = max(0, now - timer["startedAt"] / 1000) if running else 0
+        return timer.get("elapsed", 0) + delta
     return (state.get("finished") or time.time()) - state["started"]
 
 
+def submissions(state):
+    # 같은 제출을 대화와 웹에서 각각 기록해도 서버의 전체 건수 한 번만 반영한다.
+    return state["server"]["results"] if "server" in state else state["submits"]
+
+
 def status_line(state):
-    submits = state["submits"]
+    submits = submissions(state)
     failed = sum(1 for result in submits if result != "ok")
+    source = ""
+    if state.get("practice"):
+        source = " · 서버" if "server" in state else " · 로컬"
+        if state.get("sync_error"):
+            source += f"({state['sync_error']})"
+    if "minutes" in state:
+        source += " · 시간 지정"
     return f"⏱ {clock(elapsed(state))} · 힌트 {state['hints']} · 제출 {len(submits)}(실패 {failed})" + (
-        f" · 정답 요청 {state['answers']}" if state["answers"] else "")
+        f" · 정답 요청 {state['answers']}" if state["answers"] else "") + source
+
+
+def sync(state, finish=False):
+    if not state.get("practice"):
+        if finish:
+            die("연습장 문제만 finish를 쓸 수 있다")
+        return
+    try:
+        record = solve_server.read_record(state["practice"], finish)
+    except solve_server.SyncError as e:
+        if finish:
+            raise
+        state["sync_error"] = str(e)
+        return
+    state.pop("sync_error", None)
+    if finish:
+        code = record.pop("code")
+        state["finished"] = record["at"]
+        if not state["codes"] or state["codes"][-1]["code"] != code:
+            state["codes"].append({"at": record["seconds"] or 0, "code": code, "note": ""})
+    elif state.get("server", {}).get("at"):
+        # 단순 상태 조회가 확정한 정답 시각을 바꾸지 않도록 한다.
+        for key in ("at", "seconds"):
+            record[key] = state["server"][key]
+    state["server"] = record
+
+
+def minutes(value):
+    if not value.isdecimal():
+        raise argparse.ArgumentTypeError("분 단위 정수를 입력하세요")
+    return int(value)
+
+
+def cmd_finish(args):
+    state = load(args)
+    sync(state, finish=True)
+    if args.minutes is not None:
+        state["minutes"] = args.minutes
+    save_state(state)
+    print(f"정답 코드 {len(state['codes'])}번 · {status_line(state)}")
+
+
+def cmd_time(args):
+    state = load(args)
+    if args.value == "auto":
+        state.pop("minutes", None)
+    else:
+        state["minutes"] = args.value
+    if state.get("draft") and not state.get("velog"):
+        path = draft_file(state)
+        body, count = re.subn(r"^\| 총 풀이 시간 \| .*? \|$",
+                              f"| 총 풀이 시간 | **{clock(elapsed(state))}** |",
+                              path.read_text(), flags=re.M)
+        if count == 1:
+            path.write_text(body)
+    save_state(state)
+    print(status_line(state))
 
 
 def cmd_start(args):
@@ -175,17 +260,17 @@ def cmd_start(args):
                 state[name] = getattr(args, name)
                 state["link_title"] = state["title"] if name == "title" else state.get("link_title")
         state.setdefault("kind", info["kind"])
-        save_state(state)
         note = "이어서"
     else:
         state = {**info, "started": time.time(), "finished": None, "hints": 0, "answers": 0,
                  "submits": [], "examples_at": None, "codes": [], "says": [], "misses": []}
-        save_state(state)
         note = "시작"
+    sync(state)
+    save_state(state)
     CURRENT.write_text(state["key"], encoding="utf-8")
     began = datetime.datetime.fromtimestamp(state["started"]).strftime("%H:%M:%S")
     label = f"{state['site']} {state['number']} {state['title'] or ''} ({state['tier'] or '난이도 미정'})"
-    print(f"{note} {began} · {label}")
+    print(f"{note} {began} · {label}" + (f" · {status_line(state)}" if state.get("practice") else ""))
     if missing_info(state):
         print("나중에 필요: " + ", ".join(missing_info(state)) + " (start 에 --title/--tier/--url 로 다시 넣는다)")
 
@@ -209,6 +294,7 @@ def cmd_code(args):
         state["examples_at"] = at
     if args.submit:
         state["submits"].append(args.submit)
+        sync(state)
         if args.submit == "ok":
             state["finished"] = time.time()
     save_state(state)
@@ -223,6 +309,7 @@ def cmd_count(args):
         state["answers"] += 1
     else:
         state["submits"].append(args.result)
+        sync(state)
         if args.result == "ok":
             state["finished"] = time.time()
     save_state(state)
@@ -243,6 +330,9 @@ def cmd_miss(args):
 
 def cmd_status(args):
     state = load(args)
+    if args.sync:
+        sync(state)
+        save_state(state)
     print(status_line(state))
     if args.codes:
         for index, snapshot in enumerate(state["codes"], 1):
@@ -300,11 +390,12 @@ def cmd_draft(args):
     velog_title, link_text, file_name = names(state, emoji)
     lang = "sql" if sql else "python"
     failed = [int(n) for n in args.failed.split(",")] if args.failed else []
-    submits = state["submits"]
+    submits = submissions(state)
     counts = ", ".join(f"{label} {submits.count(result)}번" for result, label in SUBMIT_LABELS.items())
+    if "server" in state:
+        counts = f"정답 {submits.count('ok')}번, 실패 {submits.count('wrong')}번"
     examples = clock(state["examples_at"]) if state["examples_at"] is not None else "기록 없음"
-    out = [f"> 문제: [{link_text}]({state['url']})", "", "## 느낀점", ">"]
-    out += ["- "]   # 느낀점은 사용자가 벨로그에서 직접 쓴다 (says 는 기록으로만 남긴다)
+    out = [f"> 문제: [{link_text}]({state['url']})", "", "## 느낀점", "> - "]
     out += ["", "## 풀이 시간", "", "| 항목 | 기록 |", "|---|---|",
             f"| 총 풀이 시간 | **{clock(elapsed(state))}** |", f"| 예제 첫 통과 | {examples} |",
             f"| 제출 횟수 | {len(submits)}번 ({counts}) |", f"| 힌트 요청 | {state['hints']}번 |", ""]
@@ -407,6 +498,7 @@ def main():
     parser.add_argument("--key", help="마지막에 시작한 문제 대신 가리킬 키")
     commands = parser.add_subparsers(dest="command", required=True)
 
+    commands.add_parser("login").set_defaults(run=lambda args: solve_server.login())
     start = commands.add_parser("start")
     start.add_argument("problem")
     start.add_argument("--title")
@@ -441,14 +533,21 @@ def main():
 
     status = commands.add_parser("status")
     status.add_argument("--codes", action="store_true")
+    status.add_argument("--sync", action="store_true")
     status.set_defaults(run=cmd_status)
+    finish = commands.add_parser("finish")
+    finish.add_argument("--minutes", type=minutes)
+    finish.set_defaults(run=cmd_finish)
+    adjust = commands.add_parser("time")
+    adjust.add_argument("value", type=lambda s: s if s == "auto" else minutes(s))
+    adjust.set_defaults(run=cmd_time)
     commands.add_parser("info").set_defaults(run=cmd_info)
 
     draft = commands.add_parser("draft")
     draft.add_argument("--category", help="solutions/ 아래 폴더 (알고리즘)")
     draft.add_argument("--emoji", help="알고리즘은 필수, SQL 은 선택 (자작 SQL 은 문제의 이모지)")
     draft.add_argument("--keywords", help="SQL 키워드, 쉼표로 (SQL 문제)")
-    draft.add_argument("--failed", help="실패한 코드로 넣을 코드 번호 (예: 1,2)")
+    draft.add_argument("--failed", help="사용자가 실패한 코드 흐름에 넣으라고 명시한 코드 번호 (예: 1,2)")
     draft.add_argument("--comment", help="목록에 남길 한 줄 메모")
     draft.set_defaults(run=cmd_draft)
 
@@ -461,7 +560,10 @@ def main():
     save.set_defaults(run=cmd_save)
 
     args = parser.parse_args()
-    args.run(args)
+    try:
+        args.run(args)
+    except solve_server.SyncError as e:
+        die(str(e))
 
 
 if __name__ == "__main__":

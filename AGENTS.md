@@ -208,22 +208,18 @@ python3 scripts/add.py --file solutions/DP/문제이름_1234.md --title "문제 
 
 `solutions/add_category_guide.md`를 따른다.
 
-## 작업 완료 후 명령어
+## 작업 완료 후 커밋·배포
 
-- 커밋이나 푸시는 사용자가 명시적으로 요청한 경우에만 직접 실행한다.
-- 직접 실행하지 않은 경우, 답변 마지막에 사용자가 실행할 수 있는 한 줄 명령어를 반드시 제공한다.
+- 이 저장소에서는 사용자가 보류를 요청하지 않는 한 맡긴 변경을 검증한 뒤 별도 확인 없이 커밋·푸시하고 배포 결과까지 확인한다.
+- 벨로그에서 사용자가 느낀점 등을 다듬는 동안에는 해당 풀이 글과 목록 등록만 보류한다. 같은 작업에서 완료한 도구·사이트 변경은 따로 커밋하고 배포한다. 출간·수정 완료 후 최종본을 반영해 문제별로 커밋한다.
+- `.env`와 `private/`는 커밋하지 않는다.
 - 모든 저장소 및 파일 위치는 절대경로로 적는다.
-- 형식:
 
-```bash
-git -C "/Users/woochan0408/Desktop/코딩" add -A "/Users/woochan0408/Desktop/코딩/data" "/Users/woochan0408/Desktop/코딩/README.md" "/Users/woochan0408/Desktop/코딩/LIST.md" "/Users/woochan0408/Desktop/코딩/SQL/README.md" "/Users/woochan0408/Desktop/코딩/<풀이 파일 경로>" && git -C "/Users/woochan0408/Desktop/코딩" commit -m "docs: <문제명> 풀이 추가" && git -C "/Users/woochan0408/Desktop/코딩" push origin main
-```
-
-## 푸시 요청을 받은 경우
+### 배포 순서
 
 1. 변경 범위와 현재 브랜치 상태를 확인한다.
 2. 원격 변경이 있으면 로컬 변경을 보존하면서 `git pull --rebase origin main`으로 정리한다.
 3. 의도한 파일만 스테이징하고 커밋한다.
 4. `git push origin main`을 실행한다.
-5. 마지막으로 로컬 `main`과 `origin/main`이 동기화되었는지 확인한다.
-6. 배포 결과는 `gh run list --workflow deploy.yml --limit 1`로 확인할 수 있다.
+5. `gh run list --workflow deploy.yml --commit "$(git rev-parse HEAD)"`로 해당 커밋의 실행을 찾아 빌드와 배포 성공을 확인한다.
+6. Actions의 자동 커밋까지 포함해 로컬 `main`과 `origin/main`이 동기화되었는지 확인한다.
