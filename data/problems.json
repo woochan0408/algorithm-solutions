@@ -1,5 +1,20 @@
 [
  {
+  "category": "Sorting",
+  "tier": {
+   "kind": "etc",
+   "label": "Medium"
+  },
+  "emoji": "🔤",
+  "title": "애너그램끼리 묶기",
+  "url": "https://leetcode.com/problems/group-anagrams/description/",
+  "source": "리트코드",
+  "file": "solutions/Sorting/애너그램끼리묶기_49.md",
+  "date": "2026-12-26",
+  "comment": "중복을 보존한 정렬 문자열을 키로 애너그램 묶기",
+  "practice": "lc-49"
+ },
+ {
   "category": "Sliding_Window",
   "tier": {
    "kind": "etc",
