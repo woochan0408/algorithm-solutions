@@ -1,4 +1,5 @@
-"""연습장 계정으로 본인의 문제 기록만 읽는다. .env는 Git에서 제외한다."""
+"""본인 계정의 풀이 기록을 조회하고 요청한 풀이에만 다시 풀기 표시를 켠다."""
+import datetime
 import fcntl
 import getpass
 import json
@@ -54,17 +55,20 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         raise SyncError("서버 주소 확인 필요")
 
 
-def request(cfg, path, body=None):
+def request(cfg, path, body=None, *, method=None):
     headers = {"apikey": cfg["SOLVE_PUBLISHABLE_KEY"], "Content-Type": "application/json"}
-    if body is None:
+    auth = path.startswith("/auth/")
+    if not auth:
         headers["Authorization"] = "Bearer " + cfg["SOLVE_ACCESS_TOKEN"]
-    req = urllib.request.Request(ORIGIN + path, data=json.dumps(body).encode() if body else None,
-                                 headers=headers)
+    if method == "PATCH":
+        headers["Prefer"] = "return=representation"
+    payload = json.dumps(body, ensure_ascii=False, allow_nan=False).encode() if body is not None else None
+    req = urllib.request.Request(ORIGIN + path, data=payload, headers=headers, method=method)
     try:
         with urllib.request.build_opener(NoRedirect).open(req, timeout=10) as response:
             return json.load(response)
     except urllib.error.HTTPError as e:
-        if body and e.code in (400, 401):
+        if auth and e.code in (400, 401):
             raise SyncError("연습장 로그인 필요") from None
         raise SyncError(f"서버 HTTP {e.code}") from None
     except (OSError, ValueError):
@@ -107,6 +111,33 @@ def credentials():
                                   {"refresh_token": cfg["SOLVE_REFRESH_TOKEN"]}))
             cfg = config()
         return cfg
+
+
+def mark_retry(file):
+    """페이지의 setRetry와 같은 키와 시각을 사용한다. 이미 켜져 있으면 쓰지 않는다."""
+    cfg = credentials()
+    path = "/rest/v1/user_records?user_id=eq." + urllib.parse.quote(cfg["SOLVE_USER_ID"], safe="")
+    stamp = int(time.time() * 1000)
+    # data는 JSONB 한 열이다. syncNow처럼 읽은 버전이 그대로일 때만 전체 열을 교체한다.
+    for _ in range(5):
+        rows = request(cfg, path + "&select=rev,data")
+        if not rows:
+            raise SyncError("계정 기록 없음. 연습장에서 한 번 동기화하세요")
+        rev, data = rows[0]["rev"], rows[0]["data"]
+        if not isinstance(data, dict) or not isinstance(data.setdefault("retry", {}), dict):
+            raise SyncError("연습장 기록 형식 확인 필요")
+        flags = data["retry"]
+        old = flags.get(file) or {}
+        if old.get("on"):
+            return False
+        if old.get("m", 0) >= stamp:
+            raise SyncError("더 최근에 해제한 표시가 있어 변경하지 않았습니다")
+        flags[file] = {"on": True, "m": stamp}
+        body = {"data": data, "rev": rev + 1,
+                "updated_at": datetime.datetime.now(datetime.timezone.utc).isoformat()}
+        if request(cfg, path + f"&rev=eq.{rev}&select=rev", body, method="PATCH"):
+            return True
+    raise SyncError("다른 기기에서 기록 변경 중. 다시 시도하세요")
 
 
 def read_record(problem, finish=False):

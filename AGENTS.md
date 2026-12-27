@@ -59,7 +59,7 @@ python3 scripts/add.py --file solutions/DP/문제이름_1234.md --title "문제 
   --url https://boj.kr/1234 --source 백준 --tier G4 --date 2026-12-02 --comment "메모"
 ```
 
-난이도는 백준 `G4`(또는 solved.ac 숫자 `12`), 프로그래머스 `Lv.2`, 그 밖은 적은 글자 그대로 저장된다. 메모를 고칠 때는 `data/*.json`의 해당 항목을 직접 고친 뒤 `scripts/build.py`를 실행한다. 표 행의 마지막 칸(다시 풀기)과 `--retry`는 더는 쓰지 않는다. 다시 풀 문제는 페이지의 풀이 화면에서 표시한다.
+난이도는 백준 `G4`(또는 solved.ac 숫자 `12`), 프로그래머스 `Lv.2`, 그 밖은 적은 글자 그대로 저장된다. 메모를 고칠 때는 `data/*.json`의 해당 항목을 직접 고친 뒤 `scripts/build.py`를 실행한다. 표 행의 마지막 칸은 무시한다. `solve.py save --retry`나 `add.py --retry`는 연습장 계정에만 다시 풀 문제로 표시한다. 이미 등록한 풀이는 `solve.py --key <키> retry` 또는 `add.py --file <풀이 경로> --retry`로 표시할 수 있다.
 
 ## 자작 문제 (페이지에서 직접 푸는 문제)
 

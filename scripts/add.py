@@ -106,11 +106,12 @@ def main():
     ap.add_argument("--file"); ap.add_argument("--title"); ap.add_argument("--emoji"); ap.add_argument("--url")
     ap.add_argument("--source", default="백준"); ap.add_argument("--tier"); ap.add_argument("--keywords")
     ap.add_argument("--date", default=date.today().isoformat()); ap.add_argument("--comment", default="")
-    ap.add_argument("--retry", action="store_true")
+    ap.add_argument("--retry", action="store_true", help="연습장 계정에 다시 풀 문제로 표시 (등록된 풀이면 --file만 지정)")
     ap.add_argument("--practice", help="자작 문제 id (practice/problems/<id>.json), 자작 SQL id(sql-…) 또는 프리미엄 문제 id(lc-146). 지정하면 페이지에서 '여기서 풀기'가 붙는다")
     a = ap.parse_args()
-    if a.retry:
-        print("참고: 다시 풀 문제는 이제 페이지에서 표시합니다(--retry 는 무시합니다).")
+    if a.retry and a.file and not a.title and not a.row:
+        mark_registered(a.file.removeprefix("./"))
+        return
     if a.row:
         kind, e = from_row(a.row)
     elif a.file and a.title:
@@ -133,6 +134,21 @@ def main():
     data.insert(i, e)
     path.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"등록: {e['title']} ({e['date']}) → {path.relative_to(ROOT)} {i + 1}번째")
+    if a.retry:
+        mark_registered(e["file"])
+
+
+def mark_registered(file):
+    import solve_server
+
+    path = ROOT / ("data/sql.json" if file.startswith("SQL/") else "data/problems.json")
+    if not any(e.get("file") == file for e in json.loads(path.read_text(encoding="utf-8"))):
+        sys.exit(f"등록되지 않은 풀이: {file}")
+    try:
+        changed = solve_server.mark_retry(file)
+    except solve_server.SyncError as error:
+        sys.exit(f"풀이 등록됨 · 다시 풀기 확인 실패: {error}\n표시만 재시도: python3 scripts/add.py --file '{file}' --retry")
+    print("다시 풀 문제: " + ("표시 완료" if changed else "이미 표시됨"))
 
 
 if __name__ == "__main__":

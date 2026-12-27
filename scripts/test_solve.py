@@ -1,7 +1,9 @@
 """python3 -m unittest discover -s scripts -p test_solve.py"""
+import io
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
 
@@ -95,3 +97,51 @@ class SolveTest(unittest.TestCase):
                 req.assert_called_once()
             self.assertIn("OTHER=keep", server.ENV.read_text())
             self.assertEqual(server.ENV.stat().st_mode & 0o777, 0o600)
+
+    def test_review_time_rows(self):
+        args = SimpleNamespace(category="String", emoji="🪞", failed=None, comment="", keywords=None)
+        self.state.update(key="test", site="백준", number="1", title="테스트", url="https://boj.kr/1",
+                          tier="S3", finished=70, codes=[{"code": "print(1)"}], misses=[])
+        with tempfile.TemporaryDirectory() as folder, patch.object(solve, "STATE_DIR", Path(folder)), \
+                patch.object(solve, "load", return_value=self.state), patch("builtins.print"):
+            for old_time in (None, 15):
+                self.state["examples_at"] = old_time
+                solve.cmd_draft(args)
+                table = solve.draft_file(self.state).read_text().split("## 풀이 시간")[1].split("## 흐름")[0]
+                self.assertEqual([r.split("|")[1].strip() for r in table.strip().splitlines()[2:]],
+                                 ["총 풀이 시간", "제출 횟수", "힌트 요청"])
+
+    def test_velog_markdown(self):
+        page = r'post:$R[17]={id:"abc",title:"제목",released_at:"date",tags:$R[18]=[],body:"a \x3C b\n\\x3C \"ok\""}'
+        with patch("urllib.request.urlopen", return_value=io.BytesIO(page.encode())) as fetch:
+            post = solve.velog_post("https://velog.io/@user/한글-%23?abc=1")
+            self.assertEqual(fetch.call_args.args[0].full_url, "https://velog.io/@user/%ED%95%9C%EA%B8%80-%23")
+            self.assertEqual(post, {"title": "제목", "body": 'a < b\n\\x3C "ok"'})
+        with patch("urllib.request.urlopen", return_value=io.BytesIO(b'<title>preview</title>')):
+            with self.assertRaises(SystemExit):
+                solve.velog_post("https://velog.io/@user/slug")
+
+    @patch.object(server, "credentials", return_value={"SOLVE_USER_ID": "user"})
+    def test_retry_revision_conflict(self, _):
+        rows = [[{"rev": 5, "data": {}}], [], [{"rev": 6, "data": {
+            "problems": {"new": 1}, "retry": {"other": {"on": False, "m": 2}}}}], [{"rev": 7}]]
+        with patch.object(server, "request", side_effect=rows) as req, patch("time.time", return_value=42):
+            self.assertTrue(server.mark_retry("풀이.md"))
+            _, path, body = req.call_args.args
+            self.assertEqual(req.call_args.kwargs["method"], "PATCH")
+            self.assertIn("user_id=eq.user&rev=eq.6", path)
+            self.assertEqual(body["rev"], 7)
+            self.assertEqual(body["data"], {"problems": {"new": 1}, "retry": {
+                "other": {"on": False, "m": 2}, "풀이.md": {"on": True, "m": 42000}}})
+
+    @patch.object(server, "credentials", return_value={"SOLVE_USER_ID": "user"})
+    def test_retry_preserves_existing_or_newer_choice(self, _):
+        for on in (True, False):
+            row = {"rev": 3, "data": {"retry": {"f": {"on": on, "m": 43000}}}}
+            with patch.object(server, "request", return_value=[row]) as req, patch("time.time", return_value=42):
+                if on:
+                    self.assertFalse(server.mark_retry("f"))
+                else:
+                    with self.assertRaises(server.SyncError):
+                        server.mark_retry("f")
+                req.assert_called_once()

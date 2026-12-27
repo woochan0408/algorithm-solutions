@@ -10,7 +10,7 @@ private/solve/<키>.json 한 파일에 모은다. 세션이 바뀌어도 이 파
                                                       시작. 키: 121 | lc-121 | boj-1234 | prog-42584 | <자작 id> | sql-<자작 SQL id>
                                                       프로그래머스·해커랭크 등 SQL 문제는 --sql 을 붙인다 (리트코드 SQL·sql-… 는 저절로)
   solve.py desc                                       문제 설명만 출력 (해설·정답은 읽지 않는다)
-  solve.py code [--file F] [--note 메모] [--examples] [--submit ok|wrong|syntax|runtime]
+  solve.py code [--file F] [--note 메모] [--submit ok|wrong|syntax|runtime]
                                                       받은 코드를 기록 (--file 없으면 표준 입력)
   solve.py hint | answer                              힌트 요청 / 정답 요청 횟수 +1
   solve.py submit ok|wrong|syntax|runtime             제출 결과 기록
@@ -26,6 +26,7 @@ private/solve/<키>.json 한 파일에 모은다. 세션이 바뀌어도 이 파
   solve.py copy                                       리뷰 글을 클립보드에 넣고 벨로그 제목을 출력
   solve.py pull <글 주소>                              벨로그 최종본을 받아 초안과 다른 줄만 출력
   solve.py save [--retry]                             풀이 글 저장 + 목록 등록 + 검사
+  solve.py retry                                      등록된 풀이를 계정에 다시 풀 문제로 표시
 
 키를 생략한 명령은 마지막에 start 한 문제를 쓴다. 다른 문제를 가리키려면 --key 를 붙인다.
 """
@@ -263,7 +264,7 @@ def cmd_start(args):
         note = "이어서"
     else:
         state = {**info, "started": time.time(), "finished": None, "hints": 0, "answers": 0,
-                 "submits": [], "examples_at": None, "codes": [], "says": [], "misses": []}
+                 "submits": [], "codes": [], "says": [], "misses": []}
         note = "시작"
     sync(state)
     save_state(state)
@@ -290,8 +291,6 @@ def cmd_code(args):
         state["codes"].append({"at": at, "code": code, "note": args.note or ""})
     elif args.note:
         state["codes"][-1]["note"] = args.note
-    if args.examples and state["examples_at"] is None:
-        state["examples_at"] = at
     if args.submit:
         state["submits"].append(args.submit)
         sync(state)
@@ -394,10 +393,9 @@ def cmd_draft(args):
     counts = ", ".join(f"{label} {submits.count(result)}번" for result, label in SUBMIT_LABELS.items())
     if "server" in state:
         counts = f"정답 {submits.count('ok')}번, 실패 {submits.count('wrong')}번"
-    examples = clock(state["examples_at"]) if state["examples_at"] is not None else "기록 없음"
     out = [f"> 문제: [{link_text}]({state['url']})", "", "## 느낀점", "> - "]
     out += ["", "## 풀이 시간", "", "| 항목 | 기록 |", "|---|---|",
-            f"| 총 풀이 시간 | **{clock(elapsed(state))}** |", f"| 예제 첫 통과 | {examples} |",
+            f"| 총 풀이 시간 | **{clock(elapsed(state))}** |",
             f"| 제출 횟수 | {len(submits)}번 ({counts}) |", f"| 힌트 요청 | {state['hints']}번 |", ""]
     if failed:
         out.append("---")
@@ -444,14 +442,37 @@ def cmd_copy(args):
     print(f"클립보드에 본문 {len(body)}자 · 제목: {state['draft']['velog_title']}")
 
 
+def velog_post(url):
+    match = re.fullmatch(r"https://velog\.io/@([\w.-]+)/([^/?#]+)/?(?:[?#].*)?", url)
+    if not match:
+        die("벨로그 글 주소가 아니다")
+    slug = urllib.parse.quote(urllib.parse.unquote(match[2]), safe="")
+    request = urllib.request.Request(f"https://velog.io/@{match[1]}/{slug}",
+                                     headers={"User-Agent": "Mozilla/5.0", "Cache-Control": "no-cache"})
+    try:
+        with urllib.request.urlopen(request, timeout=20) as response:
+            page = response.read().decode()
+        # 공개 글에 포함된 post 데이터에서 문자열만 읽는다. HTML 미리보기는 원문이 아니다.
+        # JS의 \x3C 등을 JSON 표기로 바꾸되 코드 안의 리터럴 \\x3C는 유지한다.
+        page = re.sub(r'\\\\|\\x([0-9a-fA-F]{2})',
+                      lambda m: "\\u00" + m[1] if m[1] else m[0], page)
+        start = re.search(r'\bpost:(?:\$R\[\d+\]=)?\{id:"[^"]+",title:', page)
+        if start:
+            decoder = json.JSONDecoder()
+            title, pos = decoder.raw_decode(page, start.end())
+            body_start = re.match(r',released_at:[^{}]*?,body:', page[pos:])
+            if body_start:
+                body, _ = decoder.raw_decode(page, pos + body_start.end())
+                if isinstance(title, str) and isinstance(body, str) and body.strip():
+                    return {"title": title, "body": body}
+    except (OSError, ValueError) as error:
+        die(f"벨로그 원문 조회 실패: {error}")
+    die("벨로그 공개 글에서 마크다운 원문을 찾지 못했다")
+
+
 def cmd_pull(args):
     state = load(args)
-    match = re.search(r"velog\.io/@([^/]+)/([^?#]+)", urllib.parse.unquote(args.url)) or die("벨로그 글 주소가 아니다")
-    query = {"variables": {"username": match.group(1), "url_slug": match.group(2)},
-             "query": "query($username:String,$url_slug:String){post(username:$username,url_slug:$url_slug){title body}}"}
-    request = urllib.request.Request("https://v2.velog.io/graphql", data=json.dumps(query).encode("utf-8"),
-                                     headers={"Content-Type": "application/json", "User-Agent": "Mozilla/5.0"})
-    post = (json.load(urllib.request.urlopen(request, timeout=20)).get("data") or {}).get("post") or die("글을 찾지 못했다")
+    post = velog_post(args.url)
     final_path = STATE_DIR / f"{state['key']}.velog.md"
     final_path.write_text(post["body"].rstrip("\n") + "\n", encoding="utf-8")
     state["velog"] = {"url": args.url, "title": post["title"]}
@@ -482,7 +503,6 @@ def cmd_save(args):
     else:
         command += ["--emoji", draft["emoji"], "--tier", state["tier"]]
     command += ["--practice", state["practice"]] if state["practice"] else []
-    command += ["--retry"] if args.retry else []
     for step in (command, [sys.executable, "scripts/build.py"], ["git", "diff", "--check"], ["git", "status", "--short"]):
         result = subprocess.run(step, cwd=ROOT, capture_output=True, text=True)
         tail = "\n".join((result.stdout + result.stderr).strip().split("\n")[-6:])
@@ -490,6 +510,14 @@ def cmd_save(args):
         if result.returncode:
             die(f"실패: {' '.join(step[:3])}")
     print(f"저장: {draft['file']} (출처: {'벨로그 최종본' if source == final_path else '초안'})")
+    if args.retry:
+        cmd_retry(args)
+
+
+def cmd_retry(args):
+    from add import mark_registered
+    draft = load(args).get("draft") or die("등록한 풀이 경로가 없다")
+    mark_registered(draft["file"])
 
 
 def main():
@@ -513,7 +541,6 @@ def main():
     code = commands.add_parser("code")
     code.add_argument("--file")
     code.add_argument("--note", help="이 코드가 왜 틀렸는지 한 줄 (실패한 코드의 '문제점'으로 쓴다)")
-    code.add_argument("--examples", action="store_true", help="예제를 처음 통과한 코드")
     code.add_argument("--submit", choices=["ok", *SUBMIT_LABELS])
     code.set_defaults(run=cmd_code)
 
@@ -558,6 +585,7 @@ def main():
     save = commands.add_parser("save")
     save.add_argument("--retry", action="store_true")
     save.set_defaults(run=cmd_save)
+    commands.add_parser("retry").set_defaults(run=cmd_retry)
 
     args = parser.parse_args()
     try:
