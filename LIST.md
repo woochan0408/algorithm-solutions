@@ -110,7 +110,7 @@
 | 2026&#8209;02&#8209;19 | <img src="assets/tier/14.svg" height="18" alt="G2"> | [🤝 친구 네트워크](https://boj.kr/4195) | 유니온파인드 | 백준 | [풀&#8288;이](solutions/Union_Find/%EC%B9%9C%EA%B5%AC%EB%84%A4%ED%8A%B8%EC%9B%8C%ED%81%AC_4195.md) |  |
 | 2026&#8209;02&#8209;19 | <img src="assets/tier/8.svg" height="18" alt="S3"> | [🔢 N과 M (3)](https://boj.kr/15651) | 백트래킹 | 백준 | [풀&#8288;이](solutions/Backtracking/N%EA%B3%BCM%283%29_15651.md) |  |
 | 2026&#8209;02&#8209;19 | <img src="assets/tier/8.svg" height="18" alt="S3"> | [🔢 N과 M (2)](https://boj.kr/15650) | 백트래킹 | 백준 | [풀&#8288;이](solutions/Backtracking/N%EA%B3%BCM%282%29_15650_2.md) | N과M (1) 과 차이는 오름차순 |
-| 2026&#8209;02&#8209;19 | <img src="assets/tier/8.svg" height="18" alt="S3"> | [🔢 N과 M (1)](https://boj.kr/15649) | 백트래킹 | 백준 | — |  |
+| 2026&#8209;02&#8209;19 | <img src="assets/tier/8.svg" height="18" alt="S3"> | [🔢 N과 M (1)](https://boj.kr/15649) | 백트래킹 | 백준 | [풀&#8288;이](solutions/Backtracking/N%EA%B3%BCM%281%29_15649_2.md) |  |
 | 2026&#8209;02&#8209;18 | <img src="assets/tier/12.svg" height="18" alt="G4"> | [📚 도서관](https://boj.kr/1461) | 그리디 | 백준 | [풀&#8288;이](solutions/Greedy/%EB%8F%84%EC%84%9C%EA%B4%80_1461.md) |  |
 | 2026&#8209;02&#8209;18 | <img src="assets/tier/12.svg" height="18" alt="G4"> | [🤥 거짓말](https://boj.kr/1043) | BFS/DFS | 백준 | [풀&#8288;이](solutions/BFS_DFS/%EA%B1%B0%EC%A7%93%EB%A7%90_1043_2.md) |  |
 | 2026&#8209;02&#8209;18 | <img src="assets/tier/lv2.svg" height="18" alt="Lv.2"> | [🕵️ 완전범죄](https://school.programmers.co.kr/learn/courses/30/lessons/389480) | DP | 프로그래머스 | [풀&#8288;이](solutions/DP/%EC%99%84%EC%A0%84%EB%B2%94%EC%A3%84_389480.md) | 메모이제이션 |
