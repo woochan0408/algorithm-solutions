@@ -1,5 +1,20 @@
 [
  {
+  "category": "BFS_DFS",
+  "tier": {
+   "kind": "etc",
+   "label": "Medium"
+  },
+  "emoji": "🏝️",
+  "title": "섬의 개수",
+  "url": "https://leetcode.com/problems/number-of-islands/description/",
+  "source": "리트코드",
+  "file": "solutions/BFS_DFS/섬의개수_200.md",
+  "date": "2026-12-27",
+  "comment": "땅을 큐에 넣을 때 물로 바꿔 중복 방문을 막고, BFS를 시작한 횟수로 섬을 센다.",
+  "practice": "lc-200"
+ },
+ {
   "category": "Sorting",
   "tier": {
    "kind": "etc",
