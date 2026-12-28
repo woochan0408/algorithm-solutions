@@ -1,5 +1,20 @@
 [
  {
+  "category": "Two_Pointer",
+  "tier": {
+   "kind": "etc",
+   "label": "Medium"
+  },
+  "emoji": "💧",
+  "title": "물을 가장 많이 담는 용기",
+  "url": "https://leetcode.com/problems/container-with-most-water/description/",
+  "source": "리트코드",
+  "file": "solutions/Two_Pointer/물을가장많이담는용기_11.md",
+  "date": "2026-12-28",
+  "comment": "양끝에서 시작해 낮은 쪽을 옮기며 최대 넓이 갱신",
+  "practice": "lc-11"
+ },
+ {
   "category": "String",
   "tier": {
    "kind": "etc",

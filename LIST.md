@@ -1,11 +1,12 @@
 <!-- 이 파일은 scripts/build.py 가 data/ 에서 만듭니다. 직접 고치지 마세요. -->
 
-# 알고리즘 풀이 전체 목록 (213문제)
+# 알고리즘 풀이 전체 목록 (214문제)
 
 <a href="https://woochan0408.github.io/algorithm-solutions/"><img src="https://img.shields.io/badge/%EA%B2%80%EC%83%89%20%C2%B7%20%ED%95%84%ED%84%B0-%ED%8E%98%EC%9D%B4%EC%A7%80%EC%97%90%EC%84%9C%20%EB%B3%B4%EA%B8%B0-1F6FEB?style=for-the-badge" alt="검색 · 필터 페이지에서 보기"></a> <a href="README.md"><img src="https://img.shields.io/badge/%EC%B2%98%EC%9D%8C%EC%9C%BC%EB%A1%9C-README-24292F?style=for-the-badge" alt="처음으로 README"></a>
 
 | 날&#8288;짜 | 난이도 | 문제 | 분류 | 출처 | 풀&#8288;이 | 메모 |
 |:--:|:--:|:--|:--:|:--:|:--:|:--|
+| 2026&#8209;12&#8209;28 | Medium | [💧 물을 가장 많이 담는 용기](https://leetcode.com/problems/container-with-most-water/description/) | 투포인터 | 리트코드 | [풀&#8288;이](solutions/Two_Pointer/%EB%AC%BC%EC%9D%84%EA%B0%80%EC%9E%A5%EB%A7%8E%EC%9D%B4%EB%8B%B4%EB%8A%94%EC%9A%A9%EA%B8%B0_11.md) | 양끝에서 시작해 낮은 쪽을 옮기며 최대 넓이 갱신 |
 | 2026&#8209;12&#8209;28 | Easy | [🔤 가장 긴 공통 접두사](https://leetcode.com/problems/longest-common-prefix/description/) | 문자열 | 리트코드 | [풀&#8288;이](solutions/String/%EA%B0%80%EC%9E%A5%EA%B8%B4%EA%B3%B5%ED%86%B5%EC%A0%91%EB%91%90%EC%82%AC_14.md) | 첫 문자열을 기준으로 같은 위치의 문자를 비교하고, 하나라도 다르거나 끝나면 그 앞까지 반환한다. |
 | 2026&#8209;12&#8209;27 | Medium | [🪞 가장 긴 팰린드롬 부분 문자열](https://leetcode.com/problems/longest-palindromic-substring/description/) | 투포인터 | 리트코드 | [풀&#8288;이](solutions/Two_Pointer/%EA%B0%80%EC%9E%A5%EA%B8%B4%ED%8C%B0%EB%A6%B0%EB%93%9C%EB%A1%AC%EB%B6%80%EB%B6%84%EB%AC%B8%EC%9E%90%EC%97%B4_5.md) | 문자와 문자 사이를 각각 중심으로 삼아 양쪽으로 확장하기 |
 | 2026&#8209;12&#8209;27 | Medium | [🏝️ 섬의 개수](https://leetcode.com/problems/number-of-islands/description/) | BFS/DFS | 리트코드 | [풀&#8288;이](solutions/BFS_DFS/%EC%84%AC%EC%9D%98%EA%B0%9C%EC%88%98_200.md) | 땅을 큐에 넣을 때 물로 바꿔 중복 방문을 막고, BFS를 시작한 횟수로 섬을 센다. |
