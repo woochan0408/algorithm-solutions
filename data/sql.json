@@ -3,6 +3,18 @@
   "keywords": [
    "문자열"
   ],
+  "title": "외계 행성 정식 이름 붙이기",
+  "url": "https://woochan0408.github.io/algorithm-solutions/#solve/sql-exoplanet-names",
+  "source": "자작",
+  "file": "SQL/solves/자작문제_외계행성정식이름붙이기.md",
+  "date": "2026-12-28",
+  "comment": "CONCAT으로 항성 이름과 행성 문자 사이에 공백 넣기",
+  "practice": "sql-exoplanet-names"
+ },
+ {
+  "keywords": [
+   "문자열"
+  ],
   "title": "명예의 전당 소환사 이름표",
   "url": "https://woochan0408.github.io/algorithm-solutions/#solve/sql-lol-name-tag",
   "source": "자작",
