@@ -1,5 +1,20 @@
 [
  {
+  "category": "String",
+  "tier": {
+   "kind": "etc",
+   "label": "Easy"
+  },
+  "emoji": "🔤",
+  "title": "가장 긴 공통 접두사",
+  "url": "https://leetcode.com/problems/longest-common-prefix/description/",
+  "source": "리트코드",
+  "file": "solutions/String/가장긴공통접두사_14.md",
+  "date": "2026-12-28",
+  "comment": "첫 문자열을 기준으로 같은 위치의 문자를 비교하고, 하나라도 다르거나 끝나면 그 앞까지 반환한다.",
+  "practice": "lc-14"
+ },
+ {
   "category": "Two_Pointer",
   "tier": {
    "kind": "etc",
