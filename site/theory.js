@@ -220,7 +220,7 @@ const Theory = (() => {
       d.questions = d.questions || []; d.maxStars = 3;   // 별은 보통 1~3, 교안의 별을 그대로 쓰는 책은 0~4
       if (d.toc) { d.toc.stages = d.toc.stages || []; d.toc.recent = d.toc.recent || [];
         d.toc.lessons.forEach((l, i) => { l.i = i; l.stars = +l.stars || 0; if (l.stars > d.maxStars) d.maxStars = l.stars; d.lessonById[l.id] = l; d.byLesson[l.id] = []; }); }
-      d.questions.forEach(q => { q.sid = sid; q.key = sid + ':' + q.id; d.byId[q.id] = q; if (q.lesson && d.byLesson[q.lesson]) d.byLesson[q.lesson].push(q); });
+      d.questions.concat(d.paperQuestions || []).forEach(q => { q.sid = sid; q.key = sid + ':' + q.id; d.byId[q.id] = q; if (q.lesson && d.byLesson[q.lesson]) d.byLesson[q.lesson].push(q); });
       d.codeQs = d.questions.filter(q => q.type === 'code');
       return subjects[sid] = d; }).catch(e => { delete loading[sid]; throw e; });
     return loading[sid];
@@ -285,7 +285,7 @@ const Theory = (() => {
         `<label><input type="${m ? 'checkbox' : 'radio'}" name="mcq-${esc(q.key)}" value="${i}" ${sel.includes(i) ? 'checked' : ''}>${abc ? `<b class="abc">${String.fromCharCode(65 + i)}</b>` : ''}<span>${inl(c)}</span></label>`).join('')}</div>`; }
     if (q.type === 'short' || q.type === 'calc') return `<input class="th-in" type="text"${n} value="${v}" placeholder="답" autocomplete="off" autocapitalize="off" spellcheck="false">`;
     if (q.type === 'task') return `<textarea class="th-in mono th-task"${n} rows="12" data-ind="${/^(ya?ml|json|html|xml)$/i.test(q.lang || '') ? 2 : 4}" placeholder="답을 직접 써 보세요 · Tab 들여쓰기" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off">${v}</textarea>`;
-    return `<textarea class="th-in ${q.type === 'output' ? 'mono' : ''}"${n} rows="${q.type === 'output' ? 3 : 5}" placeholder="${q.type === 'output' ? '출력을 그대로 쓰세요' : q.type === 'interview' ? '면접에서 말하듯 쓰세요' : '답안'}" spellcheck="false">${v}</textarea>`;
+    return `<textarea class="th-in ${q.type === 'output' ? 'mono' : ''}"${n} rows="${q.type === 'output' ? 3 : q.paper ? 10 : 5}" placeholder="${q.type === 'output' ? '출력을 그대로 쓰세요' : q.type === 'interview' ? '면접에서 말하듯 쓰세요' : '답안'}" spellcheck="false">${v}</textarea>`;
   }
   const readAns = (root, q, name) => { const el = name ? root.querySelector(`[data-ans="${CSS.escape(name)}"]`) : root.querySelector('#th-ans'); if (!el) return ''; if (q.type === 'mcq') return [...el.querySelectorAll('input:checked')].map(c => c.value).join(','); return el.value == null ? '' : el.value; };
   // 별 = 쪽의 중요도. 0 이면 그리지 않는다. max 는 그 책에서 가장 많은 별 수(3 또는 4)
@@ -321,7 +321,7 @@ const Theory = (() => {
           ${q.checkH ? `<div class="th-sec"><h4>확인 방법</h4><div class="md th-ansmd">${q.checkH}</div></div>` : ''}`
       : `<div class="th-cmp"><div><h4>내 답</h4><pre>${mine || none}</pre></div><div><h4>${writ ? '모범 답안' : '정답'}</h4><pre>${model}</pre></div></div>`;
     const iv = Array.isArray(q.interview) && q.interview.length ? fold(`이어질 면접 질문 ${q.interview.length}개`, `<ol class="th-iv">${q.interview.map(x => `<li>${inl(x)}</li>`).join('')}</ol>`) : '';
-    const rub = writ && (q.rubric || []).length ? `<div class="th-sec"><h4>채점 기준</h4><ul class="th-rub">${q.rubric.map((r, i) => { const it = (res.items || [])[i];
+    const rub = writ && (q.rubric || []).length ? `<div class="th-sec"><h4>${q.practiceOnly ? '연습용 채점 기준' : '채점 기준'}</h4><ul class="th-rub">${q.rubric.map((r, i) => { const it = (res.items || [])[i];
       return `<li class="${it ? (it.ok ? 'ok' : 'no') : ''}"><span class="mk">${it ? (it.ok ? '✓' : '✗') : '·'}</span><div>${esc(r)}${it && it.why ? `<small>${esc(it.why)}</small>` : ''}</div></li>`; }).join('')}</ul>${res.feedback ? `<p class="th-fb">${esc(res.feedback)}</p>` : ''}</div>` : '';
     return `${verdict}${res.err ? `<p class="ex-msg">자동 채점 실패 · ${esc(res.err)}</p>` : ''}
       ${cmp}
@@ -381,7 +381,7 @@ const Theory = (() => {
     const T = th(), t = today(), per = {}, P = sid => per[sid] || (per[sid] = {done: 0, ok: 0, due: 0, read: 0});
     for (const k in T) { const p = P(k.slice(0, k.indexOf(':'))), r = T[k]; if (!r.h || !r.h.length) continue; p.done++; if (r.h[r.h.length - 1][1] === 2) p.ok++; if (r.d && r.d <= t) p.due++; }
     for (const k in read()) P(k.slice(0, k.indexOf(':'))).read++;
-    const B = DATA.theory, sum = k => B.reduce((a, s) => a + (per[s.id] ? per[s.id][k] : 0), 0), due = sum('due'), act = exams().find(x => x.startedAt && !x.endedAt);
+    const B = DATA.theory, sum = k => B.reduce((a, s) => a + (per[s.id] ? per[s.id][k] : 0), 0), due = sum('due'), act = exams().find(x => x.startedAt && !x.endedAt && availableExam(x));
     const rb = B.filter(s => last()[s.id] && last()[s.id].t && (s.lessons || s.count)).sort((a, b) => (last()[b.id].at || 0) - (last()[a.id].at || 0))[0], ra = rb && last()[rb.id];   // 가장 최근에 보던 책
     shell(`<div class="th-nav"><h2>책장</h2><span class="grow"></span>${gear()}</div>${setPanel()}
       ${act ? `<a class="ex-banner" href="#th/exam/${act.id}">진행 중인 모의고사가 있습니다 →</a>` : ''}
@@ -434,7 +434,7 @@ const Theory = (() => {
   }
   function questionView(sid, qid) {
     const S = subjects[sid], q = S.byId[qid]; $('filters').innerHTML = '';
-    if (!q) { shell(`${subnav(sid, 'all')}<div class="empty">문제를 찾지 못했습니다.</div>`); return; }
+    if (!q || q.paper) { shell(`${subnav(sid, 'all')}<div class="empty">문제를 찾지 못했습니다.</div>`); return; }
     if (!cur || cur.key !== q.key) cur = attempt(q.key);
     // 구현 문제: 통과한 제출이 있으면(syncCode 가 이미 맞힌 것으로 적었다) 결과 화면을 보여 준다
     const code = q.type === 'code', ci = code ? {P: prOf(q.practice), at: passAt(pRec(q.practice)), tried: ((pRec(q.practice) || {}).submissions || []).length > 0} : null;
@@ -634,6 +634,11 @@ const Theory = (() => {
     const nq = lqN(S, L), qbtn = st.n ? `<button class="ib primary" data-go="lq" data-l="${L.id}" title="틀린 문제·안 푼 문제·빈출을 섞어 뽑습니다">확인 문제 ${nq}개${st.ok ? ` · 맞힘 ${st.ok}/${st.n}` : ''}</button>${st.n > nq ? `<button class="ib th-lqall" data-go="lqall" data-l="${L.id}" title="이 개념의 문제를 모두 풉니다">전체 ${st.n}</button>` : ''}` : '';
     // 이 쪽의 실습 문제(풀이 화면에서 푸는 것)는 확인 문제로 뽑히기를 기다리지 않고 쪽에서 바로 연다
     const labs = (S.byLesson[L.id] || []).filter(x => x.type === 'code').map(x => ({P: prOf(x.practice), r: pRec(x.practice)})).filter(x => x.P);
+    const reading = (S.subject.reading?.[lid] || []).map(([label, href]) => {
+      const internal = /^#th\/[\w-]+\/l\/[\w-]+$/.test(href);
+      if (!internal && !/^https:\/\//.test(href)) return '';
+      return `<a class="ib" href="${esc(href)}"${internal ? '' : ' target="_blank" rel="noopener noreferrer"'}>${esc(label)} ${internal ? '→' : '↗'}</a>`;
+    }).join('');
     const labBtn = labs.length ? `<button class="ib" type="button" data-go="labs" title="이 쪽의 실습 문제로 내려갑니다">실습 ${labs.length}</button>` : '';
     const labBox = labs.length ? `<section class="th-labs" id="th-labs"><h3>실습<small>배운 것을 바로 풀어 봅니다 · 통과하면 이 쪽의 문제를 맞힌 것으로 적습니다</small></h3>${labs.map(x => { const at = passAt(x.r), tried = ((x.r || {}).submissions || []).length > 0;
       return `<a class="th-lab" href="#solve/${esc(x.P.id)}" data-go="solve" data-pid="${esc(x.P.id)}"><span class="tag">${prKind(x.P)}</span><b>${esc(x.P.title)}</b>${at ? chip('solved', '통과') : tried ? chip('tried', '통과 전') : ''}<em>${at ? '다시 풀기' : tried ? '이어서 풀기' : '풀기'} →</em></a>`; }).join('')}</section>` : '';
@@ -645,7 +650,7 @@ const Theory = (() => {
         ${prev ? `<a class="ib" href="${href(prev)}" title="이전 쪽 (←)">이전</a>` : ''}${next ? `<a class="ib" href="${href(next)}" title="다음 쪽 (→)">다음 →</a>` : ''}${labBtn}${qbtn}</div>
       <div class="th-lprog" title="이 책에서 읽은 쪽"><div class="bar2"><i style="width:${q.n ? Math.round(nRead / q.n * 100) : 0}%"></i></div><small>읽은 쪽 ${nRead} / ${q.n}</small>${visit.prev ? `<small class="ago">지난번에 읽은 때 · ${ago(visit.prev)}</small>` : ''}</div>
       <div class="th-stick"><a class="th-fab" href="#th/${sid}" aria-label="목차로 돌아가기" tabindex="-1"><i><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M9.5 3.5 5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></i>목차</a></div>
-      <div id="th-lesson"><div class="empty">여는 중…</div></div>${labBox}
+      <div id="th-lesson"><div class="empty">여는 중…</div></div>${reading ? `<div class="th-go"><b>함께 보기</b>${reading}</div>` : ''}${labBox}
       <nav class="th-lnav" aria-label="쪽 이동"><p class="th-lwhere">${where}${note}</p>
         <div class="th-lbtn">${prev ? `<a class="th-lprev" href="${href(prev)}"><small>← 이전 쪽</small><span>${esc(prev.title)}</span></a>` : ''}${qbtn}${nextBtn}</div></nav>`);
     // 위쪽 막대가 화면 밖으로 올라가면 '목차' 버튼만 떼어 위에 띄운다
@@ -739,15 +744,31 @@ const Theory = (() => {
     document.querySelectorAll('#th-exnew [data-pickn]').forEach(el => { el.textContent = ok ? qs.filter(exIn[el.dataset.pickn]).length : ''; });
     if (sids.length && !ok) Promise.all(sids.map(load)).then(pickCounts, () => {});
   }
+  // 고정 세트는 파일 순서대로만 풀고, 정답 기록도 해당 모의시험 안에만 남긴다.
+  function openPaper(sid, id) {
+    const S = subjects[sid], paper = S?.subject.papers?.find(p => p.id === id);
+    if (!paper) return;
+    const items = S.paperQuestions.filter(q => q.paper === id).map(q => q.key);
+    if (!items.length) return;
+    const x = {id: 't' + Date.now().toString(36), at: Date.now(), sids: [sid], label: paper.label,
+      paper: id, minutes: paper.minutes, items, ans: {}, res: {}, startedAt: 0, endedAt: 0};
+    exams().push(x); touch(x); location.hash = '#th/exam/' + x.id;
+  }
+  const availableExam = x => x.sids.every(sid => DATA.theory.some(s => s.id === sid));
   function examHome(pre) {
     $('filters').innerHTML = '';
-    const sel = pre && DATA.theory.some(s => s.id === pre) ? pre : null, act = exams().find(x => x.startedAt && !x.endedAt), inBook = sel && subjects[sel];
-    const rows = exams().filter(x => !sel || x.sids.includes(sel)).reverse().map(x => { const done = !!x.endedAt, sc = done ? exScore(x) : null;
+    const sel = pre && DATA.theory.some(s => s.id === pre) ? pre : null, act = exams().find(x => x.startedAt && !x.endedAt && availableExam(x)), inBook = sel && subjects[sel];
+    const papers = inBook?.subject.papers || [];
+    const rows = exams().filter(x => availableExam(x) && (!sel || x.sids.includes(sel))).reverse().map(x => { const done = !!x.endedAt, sc = done ? exScore(x) : null;
       return `<a class="row ex-row" href="#th/exam/${x.id}"><div><div class="t">${new Date(x.at).toLocaleDateString('ko-KR')} <span class="num">${esc(x.label)} · ${x.items.length}문제 · ${x.minutes}분</span></div></div>
-        <div class="r">${done ? (sc.pend ? `<span class="tag">채점할 문제 ${sc.pend}</span>` : '') + chip(sc.score >= (x.pass || 60) ? 'solved' : sc.score >= 40 ? 'helped' : 'tried', sc.score + '점') : x.startedAt ? chip('helped', '진행 중') : '<span class="tag">시작 전</span>'}</div></a>`; }).join('');
+        <div class="r">${done ? (sc.pend ? `<span class="tag">채점할 문제 ${sc.pend}</span>` : '') + chip(x.paper ? 'helped' : sc.score >= (x.pass || 60) ? 'solved' : sc.score >= 40 ? 'helped' : 'tried', sc.score + '점') : x.startedAt ? chip('helped', '진행 중') : '<span class="tag">시작 전</span>'}</div></a>`; }).join('');
     if (inBook && !inBook.questions.some(q => q.type !== 'code')) { shell(`${subnav(sel, 'exam')}<div class="empty">이 책에는 모의고사로 뽑을 문제가 아직 없습니다.</div>`); return; }
     shell(`${inBook ? subnav(sel, 'exam') : `<div class="th-nav">${back('#th', '책장')}<h2>이론 모의고사</h2></div>`}
       ${act ? `<a class="ex-banner" href="#th/exam/${act.id}">진행 중인 모의고사가 있습니다 →</a>` : ''}
+      ${papers.length ? `<section class="ex-new"><h3>실전 연습</h3>
+        <p>문항 수와 채점 기준은 연습용입니다. 외부 검색과 AI 없이 작성하고, 제출 후 해설을 확인하세요.</p>
+        <div class="ex-chips">${papers.map(p => `<button type="button" class="ib primary" data-go="paper" data-sid="${esc(sel)}" data-paper="${esc(p.id)}">${esc(p.label)} · ${p.minutes}분</button>`).join('')}</div>
+        </section><h3 class="ex-h">문제집에서 추가 연습</h3>` : ''}
       <form class="ex-new" id="th-exnew">
         <div class="ex-f"><label>책</label><div class="ex-chips">${DATA.theory.filter(s => s.count).map(s => `<label class="ex-co"><input type="checkbox" name="sid" value="${s.id}" ${!sel || sel === s.id ? (sel ? 'checked' : '') : ''}>${esc(s.emoji)} ${esc(s.title)}</label>`).join('')}</div></div>
         <div class="ex-f"><label>형식</label><div class="ex-chips" id="th-presets"></div></div>
@@ -783,12 +804,12 @@ const Theory = (() => {
   const exHome = x => '#th/exam' + (x && x.sids.length === 1 ? '?' + x.sids[0] : '');   // 책 하나로 본 모의고사는 그 책의 모의고사 칸으로 돌아간다
   async function examView(id) {
     $('filters').innerHTML = ''; const x = exGet(id);
-    if (!x) { shell(`<div class="th-nav">${back('#th/exam', '모의고사')}</div><div class="empty">모의고사를 찾지 못했습니다.</div>`); return; }
+    if (!x || !availableExam(x)) { shell(`<div class="th-nav">${back('#th/exam', '모의고사')}</div><div class="empty">모의고사를 찾지 못했습니다.</div>`); return; }
     if (x.sids.some(s => !subjects[s])) { shell('<div class="empty">여는 중…</div>'); try { await Promise.all(x.sids.map(load)); } catch (_) { shell('<div class="empty">문제를 불러오지 못했습니다.</div>'); return; } if (state.th !== 'exam/' + id) return; }
     const qs = x.items.map(qOf).filter(Boolean);
     if (!x.startedAt) { const tc = {}; qs.forEach(q => tc[q.type] = (tc[q.type] || 0) + 1);
       shell(`<div class="th-nav">${back(exHome(x), '모의고사')}<h2>${esc(x.label)}</h2></div>
-        <div class="ex-new"><div>${qs.length}문제 · ${x.minutes}분 · 합격선 ${x.pass}점</div><div class="th-les">${Object.keys(tc).map(t => `<span class="tag">${TYPE_KO[t]} ${tc[t]}</span>`).join('')}</div>
+        <div class="ex-new"><div>${qs.length}문제 · ${x.minutes}분 · ${x.paper ? '연습용 평가 · 공식 합격 기준 미공개' : `합격선 ${x.pass}점`}</div><div class="th-les">${Object.keys(tc).map(t => `<span class="tag">${TYPE_KO[t]} ${tc[t]}</span>`).join('')}</div>
           <div class="ex-f"><button class="ib primary" data-go="exstart">시작</button><button class="ib" data-go="exdel">지우기</button></div></div>`); return; }
     if (!x.endedAt) { examRun(x, qs); return; }
     examResult(x, qs);
@@ -809,7 +830,7 @@ const Theory = (() => {
     if (sbUser?.id !== uid || exGet(x.id) !== x) return;
     x.res[key] = res;
     x.m = Date.now();
-    if (res.g != null) record(key, res.g, ans);
+    if (res.g != null && !x.paper) record(key, res.g, ans);
     else saveStore();
   }
   async function exSubmit(x) {
@@ -825,7 +846,7 @@ const Theory = (() => {
     const sc = exScore(x), byT = {}; qs.forEach(q => { const r = x.res[q.key], t = byT[q.type] || (byT[q.type] = {n: 0, got: 0}); t.n++; if (r && r.g != null) t.got += r.g / 2; });
     const used = Math.min(x.minutes * 60, (x.endedAt - x.startedAt) / 1000);
     shell(`<div class="th-nav">${back(exHome(x), '모의고사')}<h2>${esc(x.label)}</h2><span class="grow"></span><button class="ib" data-go="exdel">지우기</button></div>
-      <div class="stats"><div class="stat"><b class="${sc.pend ? '' : sc.score >= x.pass ? 'th-ok' : 'th-bad'}">${sc.score}점</b><span>${sc.pend ? `채점 대기 ${sc.pend}문제` : sc.score >= x.pass ? `합격선 ${x.pass}점 통과` : `합격선 ${x.pass}점 미달`}</span></div>
+      <div class="stats"><div class="stat"><b class="${sc.pend || x.paper ? '' : sc.score >= x.pass ? 'th-ok' : 'th-bad'}">${sc.score}점</b><span>${sc.pend ? `채점 대기 ${sc.pend}문제` : x.paper ? '연습 점수 · 합격선 없음' : sc.score >= x.pass ? `합격선 ${x.pass}점 통과` : `합격선 ${x.pass}점 미달`}</span></div>
         <div class="stat"><b>${fmtClock(used)}</b><span>푼 시간 / ${x.minutes}분</span></div>
         ${Object.keys(byT).map(t => `<div class="stat"><b>${Math.round(byT[t].got * 10) / 10} / ${byT[t].n}</b><span>${TYPE_KO[t]}</span></div>`).join('')}</div>
       <div class="th-paper">${qs.map((q, i) => { const r = x.res[q.key] || {g: null, by: 'self'};
@@ -922,6 +943,7 @@ const Theory = (() => {
       if (t.dataset.go === 'labs') { const el = $('th-labs'); if (el) el.scrollIntoView({block: 'center'}); return; }   // 쪽이 아직 늘어나는 중일 수 있어 부드럽게 굴리지 않는다
       if (t.dataset.go === 'solve') { try { sessionStorage.setItem(FROM_SS, JSON.stringify({id: t.dataset.pid, hash: '#th/' + state.th})); } catch (_) {} return; }   // 풀이 화면이 돌아올 곳을 알게
       if (t.dataset.jump != null) { ev.preventDefault(); const el = $('th-q' + t.dataset.jump); if (el) el.scrollIntoView({behavior: 'smooth', block: 'start'}); return; }
+      if (t.dataset.go === 'paper') { openPaper(t.dataset.sid, t.dataset.paper); return; }
       if (t.dataset.preset) { const sid = document.querySelector('#th-exnew input[name=sid]:checked').value, ex = subjects[sid].subject.exam; $('th-excount').value = ex.count; $('th-exmin').value = ex.minutes; $('th-presets').dataset.on = '1'; t.classList.add('on'); return; }
       if (t.id === 'th-exsubmit') { if (t.dataset.armed) { exSubmit(x); return; } t.dataset.armed = '1'; const left = x.items.filter(k => !String(readAns(list, qOf(k), k) || '').trim()).length;
         t.textContent = left ? `안 쓴 문제 ${left}개 · 한 번 더 누르면 제출` : '한 번 더 누르면 제출'; clearTimeout(armT); armT = setTimeout(() => { delete t.dataset.armed; t.textContent = '제출'; }, 4000); return; }
@@ -936,7 +958,7 @@ const Theory = (() => {
         return;
       }
       if (t.dataset.reg != null) { const g = +t.dataset.reg, key = t.closest('.th-re').dataset.key, box = t.closest('[data-exkey]');
-        if (box && x) { const r = x.res[key] || (x.res[key] = {}); const first = r.g == null; r.g = g; r.by = 'self'; delete r.err; first ? record(key, g, x.ans[key] || '') : regrade(key, g); touch(x); go(); }
+        if (box && x) { const r = x.res[key] || (x.res[key] = {}); const first = r.g == null; r.g = g; r.by = 'self'; delete r.err; if (!x.paper) { if (first) record(key, g, x.ans[key] || ''); else regrade(key, g); } touch(x); go(); }
         else if (cur && cur.key === key && cur.res) { const first = cur.res.g == null; cur.res.g = g; cur.res.by = 'self'; delete cur.res.note; delete cur.res.err; keepPending(cur); first ? record(key, g, cur.ans) : regrade(key, g); go(); }
         return; }
       const a = t.dataset.go, sid = p[0];

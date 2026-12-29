@@ -192,7 +192,20 @@ def main():
                 q["book"] = hit[0] if hit else None
             if q.get("book") and q["book"] not in old:
                 q["book"] = None
+        papers = subject.get("papers", [])
+        paper_ids = {p["id"] for p in papers}
+        if len(paper_ids) != len(papers):
+            errors.append(f"{sid}: 모의시험 id 중복")
+        for p in papers:
+            if not any(q.get("paper") == p["id"] for q in qs) or not 5 <= p["minutes"] <= 300:
+                errors.append(f"{sid}: 모의시험 문항 또는 시간 확인 필요 ({p['id']})")
+        fixed = [q for q in qs if q.get("paper")]
+        if any(q["paper"] not in paper_ids or q.get("lesson") or q["type"] == "code" for q in fixed):
+            errors.append(f"{sid}: 모의시험 전용 문항의 시험 id·쪽·유형 확인 필요")
+        qs = [q for q in qs if not q.get("paper")]
         pack = {"subject": subject, "toc": toc, "books": books, "questions": [theory_build.pack_question(q, md) for q in qs]}
+        if fixed:
+            pack["paperQuestions"] = [theory_build.pack_question(q, md) for q in fixed]
         (PLAIN / f"{sid}.json").write_text(json.dumps(pack, ensure_ascii=False), encoding="utf-8")
         item = {"id": sid, "title": subject["title"], "emoji": subject.get("emoji", ""), "desc": subject.get("desc", ""),
                 "count": len(qs), "order": subject.get("order", 50),                 # lessons = 읽을 수 있는 쪽 수
