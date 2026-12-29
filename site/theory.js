@@ -634,7 +634,7 @@ const Theory = (() => {
     const nq = lqN(S, L), qbtn = st.n ? `<button class="ib primary" data-go="lq" data-l="${L.id}" title="틀린 문제·안 푼 문제·빈출을 섞어 뽑습니다">확인 문제 ${nq}개${st.ok ? ` · 맞힘 ${st.ok}/${st.n}` : ''}</button>${st.n > nq ? `<button class="ib th-lqall" data-go="lqall" data-l="${L.id}" title="이 개념의 문제를 모두 풉니다">전체 ${st.n}</button>` : ''}` : '';
     // 이 쪽의 실습 문제(풀이 화면에서 푸는 것)는 확인 문제로 뽑히기를 기다리지 않고 쪽에서 바로 연다
     const labs = (S.byLesson[L.id] || []).filter(x => x.type === 'code').map(x => ({P: prOf(x.practice), r: pRec(x.practice)})).filter(x => x.P);
-    const reading = (S.subject.reading?.[lid] || []).map(([label, href]) => {
+    const readingLinks = (S.subject.reading?.[lid] || []).map(([label, href]) => {
       const internal = /^#th\/[\w-]+\/l\/[\w-]+$/.test(href);
       if (!internal && !/^https:\/\//.test(href)) return '';
       return `<a class="ib" href="${esc(href)}"${internal ? '' : ' target="_blank" rel="noopener noreferrer"'}>${esc(label)} ${internal ? '→' : '↗'}</a>`;
@@ -650,7 +650,7 @@ const Theory = (() => {
         ${prev ? `<a class="ib" href="${href(prev)}" title="이전 쪽 (←)">이전</a>` : ''}${next ? `<a class="ib" href="${href(next)}" title="다음 쪽 (→)">다음 →</a>` : ''}${labBtn}${qbtn}</div>
       <div class="th-lprog" title="이 책에서 읽은 쪽"><div class="bar2"><i style="width:${q.n ? Math.round(nRead / q.n * 100) : 0}%"></i></div><small>읽은 쪽 ${nRead} / ${q.n}</small>${visit.prev ? `<small class="ago">지난번에 읽은 때 · ${ago(visit.prev)}</small>` : ''}</div>
       <div class="th-stick"><a class="th-fab" href="#th/${sid}" aria-label="목차로 돌아가기" tabindex="-1"><i><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M9.5 3.5 5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></i>목차</a></div>
-      <div id="th-lesson"><div class="empty">여는 중…</div></div>${reading ? `<div class="th-go"><b>함께 보기</b>${reading}</div>` : ''}${labBox}
+      <div id="th-lesson"><div class="empty">여는 중…</div></div>${readingLinks ? `<div class="th-go"><b>함께 보기</b>${readingLinks}</div>` : ''}${labBox}
       <nav class="th-lnav" aria-label="쪽 이동"><p class="th-lwhere">${where}${note}</p>
         <div class="th-lbtn">${prev ? `<a class="th-lprev" href="${href(prev)}"><small>← 이전 쪽</small><span>${esc(prev.title)}</span></a>` : ''}${qbtn}${nextBtn}</div></nav>`);
     // 위쪽 막대가 화면 밖으로 올라가면 '목차' 버튼만 떼어 위에 띄운다
