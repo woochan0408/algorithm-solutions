@@ -1,5 +1,20 @@
 [
  {
+  "category": "Sorting",
+  "tier": {
+   "kind": "etc",
+   "label": "Medium"
+  },
+  "emoji": "📊",
+  "title": "가장 자주 나오는 원소 k개",
+  "url": "https://leetcode.com/problems/top-k-frequent-elements/description/",
+  "source": "리트코드",
+  "file": "solutions/Sorting/가장자주나오는원소k개_347.md",
+  "date": "2026-12-30",
+  "comment": "같은 빈도의 원소를 묶고, 빈도가 높은 순서대로 원소 k개를 모은다.",
+  "practice": "lc-347"
+ },
+ {
   "category": "Two_Pointer",
   "tier": {
    "kind": "etc",
