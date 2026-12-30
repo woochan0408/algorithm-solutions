@@ -1,6 +1,20 @@
 [
  {
   "keywords": [
+   "JOIN",
+   "날짜",
+   "CTE"
+  ],
+  "title": "시간여행 관리국 — 같은 시대에 머문 요원",
+  "url": "https://woochan0408.github.io/algorithm-solutions/#solve/sql-time-travel-overlap",
+  "source": "자작",
+  "file": "SQL/solves/자작문제_시간여행관리국—같은시대에머문요원.md",
+  "date": "2026-12-30",
+  "comment": "같은 시대의 파견을 요원 ID 순으로 짝짓고, 늦은 도착일과 이른 출발일로 겹친 일수를 구한다.",
+  "practice": "sql-time-travel-overlap"
+ },
+ {
+  "keywords": [
    "문자열"
   ],
   "title": "외계 행성 정식 이름 붙이기",
