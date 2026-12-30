@@ -321,7 +321,7 @@ const Theory = (() => {
   }
   function resultHtml(q, res, ans, key) {
     const g = res.g, code = q.type === 'code', task = q.type === 'task', writ = !AUTO.has(q.type) && !code, S = subjects[q.sid], L = S.lessonById[q.lesson];
-    const sim = L ? S.byLesson[L.id].filter(x => x !== q).sort((a, b) => (lastG(a.key) === 2) - (lastG(b.key) === 2)).slice(0, 2) : [];
+    const sim = L && !q.designTitle ? S.byLesson[L.id].filter(x => x !== q).sort((a, b) => (lastG(a.key) === 2) - (lastG(b.key) === 2)).slice(0, 2) : [];
     const verdict = g == null ? `<div class="th-v self">채점 대기 중 <button class="ib primary" type="button" data-go="retry-grade">다시 채점</button></div>`
       : `<div class="th-v ${G_CLS[g]}"><b>${G_KO[g]}</b>${res.by === 'gpt' ? '<span>Luna 판정</span>' : res.by === 'self' ? '<span>스스로 채점</span>' : res.by === 'run' ? '<span>풀이 화면에서 통과</span>' : ''}${res.note ? `<span>${esc(res.note)}</span>` : ''}${res.reason ? `<p>${esc(res.reason)}</p>` : ''}</div>`;
     const mcq = q.type === 'mcq', many = multi(q), right = mcq ? (many ? q.correct : [q.correct]) : [];
@@ -337,10 +337,11 @@ const Theory = (() => {
     const rub = writ && (q.rubric || []).length ? `<div class="th-sec"><h4>${q.practiceOnly ? '연습용 채점 기준' : '채점 기준'}</h4><ul class="th-rub">${q.rubric.map((r, i) => { const it = (res.items || [])[i];
       return `<li class="${it ? (it.ok ? 'ok' : 'no') : ''}"><span class="mk">${it ? (it.ok ? '✓' : '✗') : '·'}</span><div>${esc(r)}${it && it.why ? `<small>${esc(it.why)}</small>` : ''}</div></li>`; }).join('')}</ul>${res.feedback ? `<p class="th-fb">${esc(res.feedback)}</p>` : ''}</div>` : '';
     return `${verdict}${res.err ? `<p class="ex-msg">자동 채점 실패 · ${esc(res.err)}</p>` : ''}
+      ${q.designTitle && q.explH ? `<div class="th-sec"><h4>풀이 과정</h4><div class="md">${q.explH}</div></div>` : ''}
       ${cmp}
       ${q.design ? designSummary(q, res) : ''}${rub}
       ${q.wrong_tip && g !== 2 ? `<div class="th-sec th-tip"><h4>틀렸다면 이렇게</h4><p>${inl(q.wrong_tip)}</p></div>` : ''}
-      ${q.explH ? (code ? fold('풀이 해설', `<div class="md th-ansmd">${q.explH}</div>`) : `<div class="th-sec"><h4>풀이</h4><div class="md">${q.explH}</div></div>`) : ''}
+      ${!q.designTitle && q.explH ? (code ? fold('풀이 해설', `<div class="md th-ansmd">${q.explH}</div>`) : `<div class="th-sec"><h4>풀이</h4><div class="md">${q.explH}</div></div>`) : ''}
       ${iv}
       ${q.mnemonic ? `<div class="th-mn"><b class="lb">암기법</b>${inl(q.mnemonic)}</div>` : ''}
       ${q.wrong_tip && g === 2 ? `<div class="th-sec th-tip"><h4>헷갈릴 때는</h4><p>${inl(q.wrong_tip)}</p></div>` : ''}
@@ -406,6 +407,24 @@ const Theory = (() => {
   // ---------- 과목의 문제 목록 ----------
   function matches(q) { if (f.unit.size && !f.unit.has(q.unit)) return false; if (f.type.size && !f.type.has(q.type)) return false;
     if (f.st.size) { const g = lastG(q.key), s = g == null ? 'new' : g === 2 ? 'ok' : 'bad'; if (!(f.st.has(s) || (f.st.has('due') && isDue(q.key)))) return false; } return true; }
+  // 실전 설계는 같은 문제집의 문제를 시나리오 순으로 이어서 푼다.
+  const designSet = S => S.questions.filter(q => q.designTitle).sort((a, b) => a.stepOrder - b.stepOrder);
+  function designView(sid) {
+    const S = subjects[sid], qs = designSet(S);
+    $('filters').innerHTML = '';
+    queue = qs.map(q => q.key); from = null;
+    const guides = S.toc.lessons.filter(l => l.type === 'design' && l.has);
+    const rows = qs.map(q => `<a class="th-lab" href="#th/${sid}/q/${q.id}">
+      <span class="tag">${String(q.stepOrder).padStart(2, '0')}</span>
+      <b>${esc(q.designTitle)}</b><span class="th-cnt">Lv.${q.designLevel} · ${q.minutes}분</span>${stChip(q.key)}</a>`).join('');
+    shell(`${subnav(sid, 'all')}
+      <section class="th-labs"><h3>DB &amp; API 설계 실전 <small>작성법 ${guides.length}쪽</small></h3>
+        <div class="th-go">${guides.map(l => `<a class="ib" href="#th/${sid}/l/${l.id}">${esc(l.title)}</a>`).join('')}</div>
+      </section>
+      <section class="th-labs"><h3>실전 ${qs.length}문제 <small>난이도순 · 권장 시간</small></h3>
+        <p class="th-cnt">한 칸에 테이블, 관계, API, 인덱스를 모두 작성하세요. 제출한 뒤 풀이 과정과 답안 예시를 비교할 수 있습니다. 모든 과제와 평가 기준은 연습용입니다.</p>
+        ${rows}</section>`);
+  }
   function subjectView(sid) {
     const S = subjects[sid], qs = S.questions, imp = viewOf(sid, 'qs') === 'imp', shownQ = imp ? byImportance(qs.filter(matches)) : qs.filter(matches);
     if (!qs.length) { $('filters').innerHTML = ''; queue = []; shell(`${subnav(sid, 'all')}<div class="empty">이 책에는 아직 문제가 없습니다.</div>`); return; }
@@ -448,13 +467,16 @@ const Theory = (() => {
   }
   function questionView(sid, qid) {
     const S = subjects[sid], q = S.byId[qid]; $('filters').innerHTML = '';
+    if (q?.archived && q.design && S.questions.some(x => x.designTitle)) {
+      location.replace(`#th/${sid}/design`); return;
+    }
     if (!q || q.paper) { shell(`${subnav(sid, 'all')}<div class="empty">문제를 찾지 못했습니다.</div>`); return; }
     if (!cur || cur.key !== q.key) cur = attempt(q.key);
     // 구현 문제: 통과한 제출이 있으면(syncCode 가 이미 맞힌 것으로 적었다) 결과 화면을 보여 준다
     const code = q.type === 'code', ci = code ? {P: prOf(q.practice), at: passAt(pRec(q.practice)), tried: ((pRec(q.practice) || {}).submissions || []).length > 0} : null;
     if (code && ci.at && lastG(q.key) != null) { cur.res = {g: lastG(q.key), by: cur.res && cur.res.by === 'self' && cur.at === ci.at ? 'self' : 'run'}; cur.at = ci.at; }
-    if (!queue.includes(q.key)) { queue = S.questions.map(x => x.key); from = null; }
-    const L0 = from && from.sid === sid ? S.lessonById[from.lid] : null, home = L0 ? back(`#th/${sid}/l/${L0.id}`, '개념서') : back(listHref(sid), '문제집');
+    if (!queue.includes(q.key)) { queue = (q.designTitle ? designSet(S) : S.questions).map(x => x.key); from = null; }
+    const L0 = from && from.sid === sid ? S.lessonById[from.lid] : null, home = q.designTitle && !L0 ? back(`#th/${sid}/design`, '설계 실전') : L0 ? back(`#th/${sid}/l/${L0.id}`, '개념서') : back(listHref(sid), '문제집');
     const hist = r => r && r.h.length ? `<span class="th-hist">지난 기록 ${r.h.slice(-5).map(x => `<i class="${G_CLS[x[1]]}"></i>`).join('')}${r.d ? ` · 다음 복습 ${r.d}` : ''}</span>` : '';
     const goSolve = code ? `<div class="th-code"><div><b>${esc(ci.P ? ci.P.title : q.practice)}</b><span>${/^sql-/.test(q.practice) ? 'SQL 문장을 직접 쓰고 실행해 채점합니다.' : ci.P && ci.P.kind ? (ci.P.kind === 'blank' ? '코드의 빈칸을 채워 채점합니다.' : '코드를 읽고 출력을 직접 써서 채점합니다.') : '파이썬으로 구현하고 실제로 돌려 채점합니다.'} 통과하면 이 문제를 맞힌 것으로 적습니다.</span></div>${ci.at ? chip('solved', '통과') : ci.tried ? chip('tried', '통과 전') : '<span class="tag">아직 안 풂</span>'}
         ${ci.P ? `<a class="ib ${ci.at && !isDue(q.key) ? '' : 'primary'}" href="#solve/${esc(q.practice)}" data-go="solve" data-pid="${esc(q.practice)}">${ci.at ? '다시 풀러 가기' : ci.tried ? '이어서 풀기' : '풀러 가기'} →</a>` : '<span class="th-cnt">자작 문제를 아직 만들지 않았습니다</span>'}</div>
@@ -465,7 +487,7 @@ const Theory = (() => {
     shell(`<div class="th-nav">${home}<span class="th-pos">${L0 ? esc(L0.title) + ' · ' : ''}${i + 1} / ${queue.length}</span><span class="grow"></span>
         ${prev ? `<a class="ib" href="#th/${prev.sid}/q/${prev.id}">이전</a>` : ''}${next ? `<a class="ib" href="#th/${next.sid}/q/${next.id}" id="th-next">다음 →</a>` : ''}</div>
       <article class="th-q">${headHtml(q, S, 0, !!cur.res)}<div class="md th-p">${q.promptH}</div>${goSolve}
-        ${cur.res ? resultHtml(q, cur.res, cur.ans, q.key) + `<div class="th-foot">${next ? `<a class="ib primary" href="#th/${next.sid}/q/${next.id}">다음 문제 →</a>` : L0 ? (more ? `<button class="ib primary" type="button" data-go="lq" data-l="${L0.id}">이 개념 더 풀기 · 남은 ${more}개</button>` : '') + (nextL ? `<a class="ib ${more ? '' : 'primary'}" href="#th/${sid}/l/${nextL.id}">다음 개념: ${esc(nextL.title)} →</a>` : '') + back(`#th/${sid}`, '개념서 목록') : back(listHref(sid), '문제집으로')}${code ? '' : '<button class="ib" type="button" data-go="again">다시 풀기</button>'}</div>`
+        ${cur.res ? resultHtml(q, cur.res, cur.ans, q.key) + `<div class="th-foot">${next ? `<a class="ib primary" href="#th/${next.sid}/q/${next.id}">다음 문제 →</a>` : L0 ? (more ? `<button class="ib primary" type="button" data-go="lq" data-l="${L0.id}">이 개념 더 풀기 · 남은 ${more}개</button>` : '') + (nextL ? `<a class="ib ${more ? '' : 'primary'}" href="#th/${sid}/l/${nextL.id}">다음 개념: ${esc(nextL.title)} →</a>` : '') + back(`#th/${sid}`, '개념서 목록') : q.designTitle ? back(`#th/${sid}/design`, '설계 실전') : back(listHref(sid), '문제집으로')}${code ? '' : '<button class="ib" type="button" data-go="again">다시 풀기</button>'}</div>`
         : code ? `${cur.hints ? `<ol class="th-hints">${hs.slice(0, cur.hints).map(h => `<li>${inl(h)}</li>`).join('')}</ol>` : ''}
             <div class="th-foot">${hs.length > cur.hints ? `<button class="ib" type="button" data-go="hint">힌트 ${cur.hints + 1}/${hs.length}</button>` : ''}<button class="ib" type="button" data-go="reveal">풀이 먼저 보기</button>${hist(r)}</div>`
         : `<form id="th-form">${inputHtml(q, cur.ans)}
@@ -527,7 +549,7 @@ const Theory = (() => {
     const sid = S.subject.id, st = lStat(S, l);
     return `<div class="th-lrow ${lDone(st) ? 'done' : ''} ${st.read ? 'read' : ''} ${turn ? 'turn' : ''}"${turn ? ' id="th-turn"' : ''}><span class="th-rm ${l.has ? '' : 'off'}" aria-hidden="true"></span>
       <${l.has ? `a href="#th/${sid}/l/${l.id}"` : 'span'} class="th-lt"><b>${esc(l.title)}</b><span>${turn ? '<i class="tn">읽을 차례</i>' : ''}${stars(l, S.maxStars)}<i>${esc(TYPE_L[l.type] || '')}</i>${l.has ? (st.read ? `<i class="rd">읽음 · ${ago(st.at)}</i>` : '') : '<i>개념서 준비 중</i>'}</span></${l.has ? 'a' : 'span'}>${mid || ''}
-      ${st.n ? `<button type="button" class="ib th-lq" data-go="lq" data-l="${l.id}" title="이 개념의 문제 풀기">문제 <b>${st.ok}</b>/${st.n}${st.bad ? `<em>틀림 ${st.bad}</em>` : ''}</button>` : '<span class="th-lq none">문제 없음</span>'}</div>`;
+      ${st.n ? `<button type="button" class="ib th-lq" data-go="lq" data-l="${l.id}" title="이 개념의 문제 풀기">${l.type === 'design' ? '실전' : '문제'} <b>${st.ok}</b>/${st.n}${st.bad ? `<em>틀림 ${st.bad}</em>` : ''}</button>` : '<span class="th-lq none">문제 없음</span>'}</div>`;
   }
   // 개념서 탭: 새 개념서(목차) → 예전 개념서(books) → 없으면 빈 상태
   function conceptView(sid, fresh) {
@@ -565,7 +587,8 @@ const Theory = (() => {
       const now = !nowSet && done < ls.length; if (now) nowSet = true;
       return `<details class="th-stage ${now ? 'now' : ''} ${ls.length && done === ls.length ? 'done' : ''}" ${now || (turn && turn.stage === sg.id) ? 'open' : ''}><summary><span class="no">${i + 1}</span><div><b>${esc(sg.title)}${now ? '<i>지금</i>' : ''}</b><span>${esc(sg.why || '')}</span>
         <div class="th-pg"><div class="bar2"><i style="width:${ls.length ? Math.round(done / ls.length * 100) : 0}%"></i></div><small>읽음 ${sts.filter(x => x.read).length}/${ls.filter(l => l.has).length} · 개념 ${done}/${ls.length} · 문제 ${qok}/${qn}</small></div></div></summary>
-        <div class="th-ls">${ls.map(l => lRow(S, l, l === turn)).join('')}</div></details>`; }).join('');
+        <div class="th-ls">${ls.map(l => lRow(S, l, l === turn)).join('')}</div>
+        ${ls.some(l => l.type === 'design') ? `<div class="th-go"><a class="ib primary" href="#th/${sid}/design">설계 실전 ${qn}문제 · 난이도순 →</a></div>` : ''}</details>`; }).join('');
     shell(`${subnav(sid, '')}
       ${lsHead(sid, S, '위에서부터 따라가면 됩니다. 쪽을 읽고 그 개념의 문제를 모두 맞히면 끝난 것으로 칩니다.')}
       <div class="th-path">${stages || '<div class="empty">목차를 아직 쓰지 않았습니다.</div>'}</div>`);
@@ -637,7 +660,11 @@ const Theory = (() => {
     el.innerHTML = ''; el.appendChild(fr); fr.srcdoc = html;
   }
   async function lessonView(sid, lid, fresh) {
-    const S = subjects[sid], L = S.lessonById[lid]; $('filters').innerHTML = '';
+    const S = subjects[sid], alias = S.subject.lessonAliases?.[lid];
+    if (typeof alias === 'string' && S.lessonById[alias]) {
+      location.replace(`#th/${sid}/l/${alias}`); return;
+    }
+    const L = S.lessonById[lid]; $('filters').innerHTML = '';
     if (!L || !L.has) { reading = null; shell(`${subnav(sid, '')}<div class="empty">${L ? `「${esc(L.title)}」 쪽은 아직 준비 중입니다.` : '쪽을 찾지 못했습니다.'}</div>`); return; }
     // 동기화 같은 바깥 일로 다시 그릴 때는 읽고 있는 쪽을 건드리지 않는다(쪽이 다시 뜨면 읽던 자리를 잃는다)
     if (!fresh && reading && reading.k === state.th && reading.fr.isConnected) return;
@@ -646,7 +673,7 @@ const Theory = (() => {
     else if (visit.up && !pend) { const a = last()[sid]; if (a && a.l === lid) pend = {k: at, y: a.y || 0}; }   // 띄워 두고 다른 탭에 다녀왔으면 보던 자리로
     const isRead = l => l === L || !!read()[sid + ':' + l.id], order = lessonOrder(sid, S), q = seqOf(order, S.toc.stages, L, imp, isRead), prev = q.prev, next = q.next, st = lStat(S, L);
     const nRead = order.filter(isRead).length, href = l => `#th/${sid}/l/${l.id}`;
-    const nq = lqN(S, L), qbtn = st.n ? `<button class="ib primary" data-go="lq" data-l="${L.id}" title="${S.byLesson[L.id]?.[0]?.stepOrder ? '단계 순서대로 풉니다' : '틀린 문제·안 푼 문제·빈출을 섞어 뽑습니다'}">확인 문제 ${nq}개${st.ok ? ` · 맞힘 ${st.ok}/${st.n}` : ''}</button>${st.n > nq ? `<button class="ib th-lqall" data-go="lqall" data-l="${L.id}" title="이 개념의 문제를 모두 풉니다">전체 ${st.n}</button>` : ''}` : '';
+    const nq = lqN(S, L), qbtn = L.type === 'design' ? `<a class="ib primary" href="#th/${sid}/design">실전 문제 목록</a>` : st.n ? `<button class="ib primary" data-go="lq" data-l="${L.id}" title="${S.byLesson[L.id]?.[0]?.stepOrder ? '단계 순서대로 풉니다' : '틀린 문제·안 푼 문제·빈출을 섞어 뽑습니다'}">확인 문제 ${nq}개${st.ok ? ` · 맞힘 ${st.ok}/${st.n}` : ''}</button>${st.n > nq ? `<button class="ib th-lqall" data-go="lqall" data-l="${L.id}" title="이 개념의 문제를 모두 풉니다">전체 ${st.n}</button>` : ''}` : '';
     // 이 쪽의 실습 문제(풀이 화면에서 푸는 것)는 확인 문제로 뽑히기를 기다리지 않고 쪽에서 바로 연다
     const labs = (S.byLesson[L.id] || []).filter(x => x.type === 'code').map(x => ({P: prOf(x.practice), r: pRec(x.practice)})).filter(x => x.P);
     const readingLinks = (S.subject.reading?.[lid] || []).map(([label, href]) => {
@@ -910,6 +937,7 @@ const Theory = (() => {
     cur = null;
     if (p[1] === 'book') { if (p[2]) bookView(sid, p[2], p[3]); else bookIndex(sid); return; }
     if (S.toc && p[1] === 'l') { lessonView(sid, p[2], fresh); return; }
+    if (p[1] === 'design' && S.questions.some(q => q.designTitle)) { designView(sid); return; }
     if (p[1] === 'all') { subjectView(sid); return; }
     if (p[1] === 'freq') { setView(sid, 'ls', 'imp'); state.th = sid; seenTh = sid; history.replaceState(null, '', '#th/' + sid); }   // 예전 빈출순 주소 → 개념서의 중요도순
     conceptView(sid, fresh);

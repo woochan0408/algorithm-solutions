@@ -223,6 +223,16 @@ def main():
             errors.append(f"{sid}: 모의시험 전용 문항의 시험 id·쪽·유형 확인 필요")
         qs = [q for q in qs if not q.get("paper")]
         pack = {"subject": subject, "toc": toc, "books": books, "questions": [theory_build.pack_question(q, md) for q in qs]}
+        # 기존 시험의 문항 키는 유지하되 새 문제집·출제 목록에는 포함하지 않는다.
+        history = d / "exam-history.json"
+        if not draft and history.is_file():
+            seen = {q["id"] for q in qs + fixed}
+            for q in json.loads(history.read_text(encoding="utf-8")):
+                if not q.get("id") or q["id"] in seen or q.get("lesson") or not q.get("paper"):
+                    errors.append(f"{sid}: 이전 시험 문항 id·쪽·시험 구분 확인 필요")
+                    continue
+                seen.add(q["id"])
+                fixed.append(dict(q, archived=True))
         if fixed:
             pack["paperQuestions"] = [theory_build.pack_question(q, md) for q in fixed]
         (PLAIN / f"{sid}.json").write_text(json.dumps(pack, ensure_ascii=False), encoding="utf-8")
