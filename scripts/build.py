@@ -442,7 +442,8 @@ def build_site(problems, sql, out: Path):
     data = {
         "algo": algo,
         "practice": pidx,
-        "sql": sql_packed,
+        # 정처기 실습은 이론 책에서 열 수 있도록 풀이용 색인에만 남긴다.
+        "sql": [e for e in sql_packed if e.get("domain") != "정처기 실습"],
         "sqlPractice": [{"id": x["id"], "title": x["title"]} for x in sidx],
         "categories": [l for _, l, _ in CATEGORIES] + sorted({x["type"] for x in pidx if x.get("kind")}),
         "blob": BLOB,
