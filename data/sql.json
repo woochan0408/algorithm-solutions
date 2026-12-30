@@ -1,6 +1,19 @@
 [
  {
   "keywords": [
+   "집합 연산",
+   "GROUP BY"
+  ],
+  "title": "심해 기지 두 곳의 관측 합치기",
+  "url": "https://woochan0408.github.io/algorithm-solutions/#solve/sql-deep-sea-union",
+  "source": "자작",
+  "file": "SQL/solves/자작문제_심해기지두곳의관측합치기.md",
+  "date": "2026-12-30",
+  "comment": "UNION ALL로 관측 기록을 모두 남기고 COUNT(DISTINCT BASE)로 종별 기지 수를 센다.",
+  "practice": "sql-deep-sea-union"
+ },
+ {
+  "keywords": [
    "서브쿼리",
    "CTE",
    "NULL 처리",
