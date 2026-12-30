@@ -283,6 +283,7 @@ const Theory = (() => {
     if (q.type === 'mcq') { const m = multi(q), sel = picks(val), abc = letters(q);
       return `<div class="th-mcq"${n}${m ? ` data-need="${q.correct.length}"` : ''}>${m ? `<p class="th-need"><b>${q.correct.length}개 고르기</b><span>${sel.length ? `지금 ${sel.length}개` : ''}</span></p>` : ''}${q.choices.map((c, i) =>
         `<label><input type="${m ? 'checkbox' : 'radio'}" name="mcq-${esc(q.key)}" value="${i}" ${sel.includes(i) ? 'checked' : ''}>${abc ? `<b class="abc">${String.fromCharCode(65 + i)}</b>` : ''}<span>${inl(c)}</span></label>`).join('')}</div>`; }
+    if (q.design) return `<textarea class="th-in th-design"${n} rows="${q.paper || q.difficulty === 3 ? 24 : 14}" aria-label="답안" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off">\n${v}</textarea>`;
     if (q.type === 'short' || q.type === 'calc') return `<input class="th-in" type="text"${n} value="${v}" placeholder="답" autocomplete="off" autocapitalize="off" spellcheck="false">`;
     if (q.type === 'task') return `<textarea class="th-in mono th-task"${n} rows="12" data-ind="${/^(ya?ml|json|html|xml)$/i.test(q.lang || '') ? 2 : 4}" placeholder="답을 직접 써 보세요 · Tab 들여쓰기" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off">${v}</textarea>`;
     return `<textarea class="th-in ${q.type === 'output' ? 'mono' : ''}"${n} rows="${q.type === 'output' ? 3 : q.paper ? 10 : 5}" placeholder="${q.type === 'output' ? '출력을 그대로 쓰세요' : q.type === 'interview' ? '면접에서 말하듯 쓰세요' : '답안'}" spellcheck="false">${v}</textarea>`;
@@ -306,6 +307,18 @@ const Theory = (() => {
     return `<div class="th-qh">${n ? `<span class="ex-n">${n}</span>` : ''}${open ? `<span class="tag">${esc(L ? L.title : S.unitTitle[q.unit] || q.unit)}</span><span class="tag">${esc(q.label || TYPE_KO[q.type])}</span>${L ? stars(L, S.maxStars) : ''}` : ''}</div>`;
   }
   // 채점 뒤 보여 주는 판정·모범 답안·풀이·암기법
+  function designSummary(q, res) {
+    if (!res.items?.length) return '';
+    const counts = new Map();
+    q.rubric.forEach((r, i) => {
+      const name = r.match(/^\[([^\]]+)\]/)?.[1] || '공통';
+      if (!counts.has(name)) counts.set(name, {ok: 0, n: 0});
+      const stat = counts.get(name);
+      stat.n++;
+      if (res.items[i]?.ok) stat.ok++;
+    });
+    return `<div class="th-design-score">${[...counts].map(([name, v]) => `<span class="tag">${esc(name)} <b>${v.ok}/${v.n}</b></span>`).join('')}</div>`;
+  }
   function resultHtml(q, res, ans, key) {
     const g = res.g, code = q.type === 'code', task = q.type === 'task', writ = !AUTO.has(q.type) && !code, S = subjects[q.sid], L = S.lessonById[q.lesson];
     const sim = L ? S.byLesson[L.id].filter(x => x !== q).sort((a, b) => (lastG(a.key) === 2) - (lastG(b.key) === 2)).slice(0, 2) : [];
@@ -319,13 +332,13 @@ const Theory = (() => {
     const cmp = code ? (q.answer ? `<div class="th-sec"><h4>핵심 아이디어</h4><p class="th-idea">${inl(q.answer)}</p></div>` : '')
       : task ? `<div class="th-cmp one"><div><h4>내 답</h4><pre class="mono">${mine || none}</pre></div><div><h4>모범 답</h4><div class="md th-ansmd">${q.answerH || `<pre>${model}</pre>`}</div></div></div>
           ${q.checkH ? `<div class="th-sec"><h4>확인 방법</h4><div class="md th-ansmd">${q.checkH}</div></div>` : ''}`
-      : `<div class="th-cmp"><div><h4>내 답</h4><pre>${mine || none}</pre></div><div><h4>${writ ? '모범 답안' : '정답'}</h4><pre>${model}</pre></div></div>`;
+      : `<div class="th-cmp${q.design ? ' one' : ''}"><div><h4>내 답</h4><pre>${mine || none}</pre></div><div><h4>${writ ? '모범 답안' : '정답'}</h4><pre>${model}</pre></div></div>`;
     const iv = Array.isArray(q.interview) && q.interview.length ? fold(`이어질 면접 질문 ${q.interview.length}개`, `<ol class="th-iv">${q.interview.map(x => `<li>${inl(x)}</li>`).join('')}</ol>`) : '';
     const rub = writ && (q.rubric || []).length ? `<div class="th-sec"><h4>${q.practiceOnly ? '연습용 채점 기준' : '채점 기준'}</h4><ul class="th-rub">${q.rubric.map((r, i) => { const it = (res.items || [])[i];
       return `<li class="${it ? (it.ok ? 'ok' : 'no') : ''}"><span class="mk">${it ? (it.ok ? '✓' : '✗') : '·'}</span><div>${esc(r)}${it && it.why ? `<small>${esc(it.why)}</small>` : ''}</div></li>`; }).join('')}</ul>${res.feedback ? `<p class="th-fb">${esc(res.feedback)}</p>` : ''}</div>` : '';
     return `${verdict}${res.err ? `<p class="ex-msg">자동 채점 실패 · ${esc(res.err)}</p>` : ''}
       ${cmp}
-      ${rub}
+      ${q.design ? designSummary(q, res) : ''}${rub}
       ${q.wrong_tip && g !== 2 ? `<div class="th-sec th-tip"><h4>틀렸다면 이렇게</h4><p>${inl(q.wrong_tip)}</p></div>` : ''}
       ${q.explH ? (code ? fold('풀이 해설', `<div class="md th-ansmd">${q.explH}</div>`) : `<div class="th-sec"><h4>풀이</h4><div class="md">${q.explH}</div></div>`) : ''}
       ${iv}
@@ -422,13 +435,14 @@ const Theory = (() => {
     const a = {key, hints: 0, res: null, ans: '', busy: false};
     try {
       const saved = JSON.parse(sessionStorage.getItem(pendingKey(key)));
-      if (saved) { a.ans = saved.ans; a.hints = saved.hints; a.res = {g: null, err: saved.err || '채점이 중단되었습니다.'}; }
+      if (saved?.draft) { a.ans = saved.ans; a.hints = saved.hints; }
+      else if (saved) { a.ans = saved.ans; a.hints = saved.hints; a.res = {g: null, err: saved.err || '채점이 중단되었습니다.'}; }
     } catch (_) {}
     return a;
   }
   function keepPending(a) {
     try {
-      if (a.busy || a.res?.g == null) sessionStorage.setItem(pendingKey(a.key), JSON.stringify({ans: a.ans, hints: a.hints, err: a.res?.err}));
+      if (a.busy || a.res?.g == null) sessionStorage.setItem(pendingKey(a.key), JSON.stringify({ans: a.ans, hints: a.hints, err: a.res?.err, draft: !a.busy && !a.res}));
       else sessionStorage.removeItem(pendingKey(a.key));
     } catch (_) {}
   }
@@ -468,6 +482,7 @@ const Theory = (() => {
     const q = qOf(cur.key); if (!q || cur.busy || q.type === 'code') return;
     if (!retry) cur.ans = readAns($('list'), q);
     cur.msg = '';
+    if (q.design && !cur.ans.trim()) { cur.msg = '답안을 입력해 주세요.'; go(); return; }
     if (multi(q)) { const n = picks(cur.ans).length; if (n !== q.correct.length) { cur.msg = `${q.correct.length}개를 골라야 합니다 (지금 ${n}개)`; go(); return; } }   // 고른 개수가 다르면 제출하지 않는다
     const a = cur, uid = sbUser.id;
     a.busy = true; a.res = null; gradingNow.set(q.key, a); keepPending(a); go();
@@ -631,7 +646,7 @@ const Theory = (() => {
     else if (visit.up && !pend) { const a = last()[sid]; if (a && a.l === lid) pend = {k: at, y: a.y || 0}; }   // 띄워 두고 다른 탭에 다녀왔으면 보던 자리로
     const isRead = l => l === L || !!read()[sid + ':' + l.id], order = lessonOrder(sid, S), q = seqOf(order, S.toc.stages, L, imp, isRead), prev = q.prev, next = q.next, st = lStat(S, L);
     const nRead = order.filter(isRead).length, href = l => `#th/${sid}/l/${l.id}`;
-    const nq = lqN(S, L), qbtn = st.n ? `<button class="ib primary" data-go="lq" data-l="${L.id}" title="틀린 문제·안 푼 문제·빈출을 섞어 뽑습니다">확인 문제 ${nq}개${st.ok ? ` · 맞힘 ${st.ok}/${st.n}` : ''}</button>${st.n > nq ? `<button class="ib th-lqall" data-go="lqall" data-l="${L.id}" title="이 개념의 문제를 모두 풉니다">전체 ${st.n}</button>` : ''}` : '';
+    const nq = lqN(S, L), qbtn = st.n ? `<button class="ib primary" data-go="lq" data-l="${L.id}" title="${S.byLesson[L.id]?.[0]?.stepOrder ? '단계 순서대로 풉니다' : '틀린 문제·안 푼 문제·빈출을 섞어 뽑습니다'}">확인 문제 ${nq}개${st.ok ? ` · 맞힘 ${st.ok}/${st.n}` : ''}</button>${st.n > nq ? `<button class="ib th-lqall" data-go="lqall" data-l="${L.id}" title="이 개념의 문제를 모두 풉니다">전체 ${st.n}</button>` : ''}` : '';
     // 이 쪽의 실습 문제(풀이 화면에서 푸는 것)는 확인 문제로 뽑히기를 기다리지 않고 쪽에서 바로 연다
     const labs = (S.byLesson[L.id] || []).filter(x => x.type === 'code').map(x => ({P: prOf(x.practice), r: pRec(x.practice)})).filter(x => x.P);
     const readingLinks = (S.subject.reading?.[lid] || []).map(([label, href]) => {
@@ -691,6 +706,7 @@ const Theory = (() => {
   // 틀렸거나 복습할 문제 → 안 푼 문제(빈출부터) 순으로 채우고, 맞힌 문제는 한두 개만 섞는다. 나오는 순서는 매번 섞는다. all 이면 그 쪽의 문제 전부
   function lqPick(S, lid, all) {
     const qs = S.byLesson[lid] || [], L = S.lessonById[lid], n = all || !L ? qs.length : lqN(S, L);
+    if (qs.length && qs.every(q => q.stepOrder)) return qs.slice().sort((a,b) => a.stepOrder - b.stepOrder).slice(0,n);
     if (n >= qs.length) return shuf(qs);
     const st = {new: [], bad: [], firm: [], ok: []}; qs.forEach(q => st[exState(q)].push(q));
     const todo = [...lqRank(st.bad), ...lqRank(st.new)], done = [...lqRank(st.firm), ...lqRank(st.ok)];
@@ -923,8 +939,22 @@ const Theory = (() => {
       if (ev.target.name === 'sid') presets();
       const mq = ev.target.closest('.th-mcq[data-need]'); if (mq) { const n = mq.querySelectorAll('input:checked').length, el = mq.querySelector('.th-need span'); if (el) { el.textContent = n ? `지금 ${n}개` : ''; el.classList.toggle('over', n > +mq.dataset.need); } }
       const x = (state.th || '').startsWith('exam/') && exGet(state.th.slice(5)); if (x && x.startedAt && !x.endedAt && ev.target.closest('.th-paper')) { exSave(x); padMark(x); } });
+    // 긴 서술 답안은 일반 문제에서는 이 탭에만, 시험에서는 기존 시험 기록에 저장한다.
+    list.addEventListener('input', ev => {
+      if (state.tab !== 'th' || !ev.target.matches('textarea.th-design')) return;
+      if (ev.target.closest('.th-paper')) {
+        const exam = exGet(runId);
+        if (exam && !exam.endedAt) {
+          exam.ans[ev.target.dataset.ans] = ev.target.value;
+          touch(exam); padMark(exam);
+        }
+      } else if (cur && !cur.busy && !cur.res) {
+        cur.ans = ev.target.value;
+        keepPending(cur);
+      }
+    });
     let saveT = null;
-    list.addEventListener('input', ev => { if (state.tab !== 'th' || !ev.target.closest('.th-paper')) return;
+    list.addEventListener('input', ev => { if (state.tab !== 'th' || !ev.target.closest('.th-paper') || ev.target.matches('textarea.th-design')) return;
       const x = exGet((state.th || '').slice(5)); if (!x || x.endedAt) return; clearTimeout(saveT); saveT = setTimeout(() => { if (document.querySelector('.th-paper') && !x.endedAt) { exSave(x); padMark(x); } }, 1500); });
     // 개념서 읽기: 내려간 자리 적기, ← → 로 쪽 넘기기, 창을 가리거나 닫을 때 보던 자리 보내기
     window.addEventListener('scroll', onScroll, {passive: true});
@@ -963,8 +993,8 @@ const Theory = (() => {
         return; }
       const a = t.dataset.go, sid = p[0];
       if (a === 'lq' || a === 'lqall') { const S = subjects[sid], qs = lqPick(S, t.dataset.l, a === 'lqall'); if (qs.length) { queue = qs.map(q => q.key); from = {sid, lid: t.dataset.l}; cur = null; const h = `#th/${sid}/q/${qs[0].id}`; if (location.hash === h) go(); else location.hash = h; } }
-      else if (a === 'hint') { cur.ans = readAns(list, qOf(cur.key)); cur.hints++; go(); }
-      else if (a === 'reveal') { const q = qOf(cur.key); cur.ans = readAns(list, q); cur.res = {g: 0, by: 'match', note: q.type === 'code' ? '풀이를 먼저 봤습니다' : '정답을 확인했습니다'}; record(q.key, 0, cur.ans); go(); }
+      else if (a === 'hint') { cur.ans = readAns(list, qOf(cur.key)); cur.hints++; if (qOf(cur.key).design) keepPending(cur); go(); }
+      else if (a === 'reveal') { const q = qOf(cur.key); cur.ans = readAns(list, q); cur.res = {g: 0, by: 'match', note: q.type === 'code' ? '풀이를 먼저 봤습니다' : '정답을 확인했습니다'}; record(q.key, 0, cur.ans); if (q.design) keepPending(cur); go(); }
       else if (a === 'again') { try { sessionStorage.removeItem(pendingKey(cur.key)); } catch (_) {} cur = null; go(); }
       else if (a === 'more') { limit += 200; go(); }
       else if (a === 'due') { const S = subjects[sid], d = S.questions.filter(q => isDue(q.key)).sort((a, b) => th()[a.key].d.localeCompare(th()[b.key].d)); if (d.length) { queue = d.map(q => q.key); from = null; location.hash = `#th/${sid}/q/${d[0].id}`; } }

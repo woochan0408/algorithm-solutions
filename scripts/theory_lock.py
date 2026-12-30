@@ -9,7 +9,7 @@
   lessons/<쪽 id>.html      개념서 한 쪽. site/kit 의 틀을 쓰는 혼자 열리는 HTML. 아직 쓰지 않은 쪽은 "준비 중"으로 실린다
   research/freq.json       출제 빈도 조사 (쪽마다 최근 12회 출제 표시와 점수를 여기서 계산한다)
   subject.json 에 "draft": true 가 있으면 만드는 중인 책이다: 표지만 "준비 중"으로 실린다(THEORY_DRAFTS=1 로 빌드하면 내용까지 실어 미리 본다)
-  password.txt 는 private/theory/ 바로 아래에 둔다(과목 공통). 없으면 --init 으로 만든다.
+  과목 공통 비밀번호는 루트 .env의 THEORY_PASSWORD를 읽는다. 기존 private/theory/password.txt도 지원한다.
 
   python3 scripts/theory_lock.py           검사 후 암호화
   python3 scripts/theory_lock.py --init    비밀번호 파일이 없으면 새로 만든다(값은 화면에 찍지 않는다)
@@ -146,13 +146,32 @@ def build_toc(sid: str, nd: Path, qs: list, errors: list, warns: list) -> dict:
     return {"stages": toc["stages"], "lessons": lessons, "recent": recent}
 
 
-def main():
-    if "--init" in sys.argv and not PASS.exists():
+def password(init=False):
+    # 시험용 파일 지정 시 실제 비밀번호를 읽지 않는다.
+    env = ROOT / ".env"
+    if not os.environ.get("THEORY_LOCK_PASS") and env.exists():
+        if env.is_symlink() or env.stat().st_mode & 0o077:
+            raise SystemExit(".env 권한 확인 필요 (chmod 600 .env)")
+        for line in env.read_text(encoding="utf-8").splitlines():
+            if line.startswith("THEORY_PASSWORD="):
+                return line.partition("=")[2].strip().encode()
+    if init and not PASS.exists():
         PRIV.mkdir(parents=True, exist_ok=True)
-        PASS.write_text(secrets.token_urlsafe(24) + "\n", encoding="utf-8")
+        with open(PASS, "x", opener=lambda path, flags: os.open(path, flags, 0o600)) as f:
+            f.write(secrets.token_urlsafe(24) + "\n")
         print(f"비밀번호 파일을 만들었습니다: {PASS}")
     if not PASS.exists():
         raise SystemExit(f"비밀번호 파일이 없습니다: {PASS}  (--init 으로 만듭니다)")
+    return PASS.read_bytes().strip()
+
+
+def lock_files(plain, out, secret, **kwargs):
+    subprocess.run(["node", str(ROOT / "scripts/theory_lock.mjs"), str(plain), str(out), "-"],
+                   input=secret, check=True, **kwargs)
+
+
+def main():
+    secret = password("--init" in sys.argv)
     md = renderer()
     errors, warns, summary = [], [], []
     if PLAIN.exists():
@@ -222,7 +241,7 @@ def main():
     summary.sort(key=lambda s: (s["order"], s["id"]))
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "index.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    subprocess.run(["node", str(ROOT / "scripts/theory_lock.mjs"), str(PLAIN), str(OUT), str(PASS)], check=True)
+    lock_files(PLAIN, OUT, secret)
     shutil.rmtree(PLAIN)
     print("이론: " + " · ".join(f"{s['title']} 문제 {s['count']}" + (f"·개념서 {s['lessons']}쪽" if s["lessons"] else "") for s in summary))
 

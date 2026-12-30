@@ -13,7 +13,7 @@ const [plainDir, outDir, passFile] = process.argv.slice(2);
 const ITER = 600000;
 const CHECK = "th-ok";
 
-const password = readFileSync(passFile, "utf8").trim();
+const password = readFileSync(passFile === "-" ? 0 : passFile, "utf8").trim();
 if (password.length < 12) throw new Error("비밀번호가 너무 짧습니다 (12자 이상).");
 
 mkdirSync(outDir, { recursive: true });

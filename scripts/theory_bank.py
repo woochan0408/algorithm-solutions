@@ -70,9 +70,9 @@ def main():
         sealed.mkdir()
         (plain / "bank.json").write_text(json.dumps(pack, ensure_ascii=False), encoding="utf-8")
         shutil.copy(LOCK / "key.json", sealed / "key.json")          # 페이지와 같은 소금 → 같은 열쇠
-        subprocess.run(["node", str(ROOT / "scripts/theory_lock.mjs"), str(plain), str(sealed), str(theory_lock.PASS)], check=True, stdout=subprocess.DEVNULL)
+        theory_lock.lock_files(plain, sealed, theory_lock.password(), stdout=subprocess.DEVNULL)
         if (sealed / "key.json").read_bytes() != (LOCK / "key.json").read_bytes():
-            raise SystemExit("비밀번호가 페이지의 잠금과 다릅니다. private/theory/password.txt 를 확인하세요.")
+            raise SystemExit("비밀번호가 페이지의 잠금과 다릅니다. .env의 THEORY_PASSWORD 또는 기존 비밀번호 파일을 확인하세요.")
         out.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(sealed / "bank.json.bin", out)
     print(f"{subject['title']}: 문제 {len(qs)}개 · {out.stat().st_size // 1024}KB → {out}")

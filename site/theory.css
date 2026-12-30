@@ -309,3 +309,7 @@ a.th-lprev:hover span{color:var(--accent)}
   .th-tabs .ib{flex:1}
   .th-stage{padding:0 12px}
 }
+
+.th-in.th-design{line-height:1.65;font-size:16px;tab-size:4;max-height:none}
+.th-design-score{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}
+.th-design-score b{margin-left:6px}

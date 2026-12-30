@@ -455,9 +455,10 @@ def build_site(problems, sql, out: Path):
     (out / "search.json").write_text(json.dumps(search, ensure_ascii=False), encoding="utf-8")
     tpl = (ROOT / "site/template.html").read_text(encoding="utf-8")
     # 책장 화면이 바뀌면 이전 배포의 스크립트 캐시를 재사용하지 않는다.
-    if (out / "theory.js").exists():
-        version = hashlib.sha256((out / "theory.js").read_bytes()).hexdigest()[:12]
-        tpl = tpl.replace('src="theory.js"', f'src="theory.js?v={version}"')
+    for asset in ("theory.js", "theory.css"):
+        if (out / asset).exists():
+            version = hashlib.sha256((out / asset).read_bytes()).hexdigest()[:12]
+            tpl = tpl.replace(f'"{asset}"', f'"{asset}?v={version}"')
     light = HtmlFormatter(style="xcode").get_style_defs(".md pre")
     dark = HtmlFormatter(style="github-dark").get_style_defs("[data-theme=dark] .md pre")
     dark = "\n".join(l for l in dark.splitlines() if "background" not in l.split("{")[0] or ".md pre ." in l)
