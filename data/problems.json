@@ -1,5 +1,20 @@
 [
  {
+  "category": "BFS_DFS",
+  "tier": {
+   "kind": "etc",
+   "label": "Medium"
+  },
+  "emoji": "🍊",
+  "title": "썩어 가는 오렌지",
+  "url": "https://leetcode.com/problems/rotting-oranges/description/",
+  "source": "리트코드",
+  "file": "solutions/BFS_DFS/썩어가는오렌지_994.md",
+  "date": "2026-12-30",
+  "comment": "처음부터 썩은 오렌지를 모두 큐에 넣고, BFS가 끝난 뒤 남은 싱싱한 오렌지 수를 확인한다.",
+  "practice": "lc-994"
+ },
+ {
   "category": "Sorting",
   "tier": {
    "kind": "etc",
