@@ -1,6 +1,21 @@
 [
  {
   "keywords": [
+   "서브쿼리",
+   "CTE",
+   "NULL 처리",
+   "GROUP BY"
+  ],
+  "title": "아무도 안 고른 챔피언",
+  "url": "https://woochan0408.github.io/algorithm-solutions/#solve/sql-lol-unpicked-champion",
+  "source": "자작",
+  "file": "SQL/solves/자작문제_아무도안고른챔피언.md",
+  "date": "2026-12-30",
+  "comment": "NOT IN으로 미선택 챔피언을 찾을 때 NULL을 먼저 제외한다.",
+  "practice": "sql-lol-unpicked-champion"
+ },
+ {
+  "keywords": [
    "JOIN",
    "날짜",
    "CTE"
