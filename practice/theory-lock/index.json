@@ -39,10 +39,10 @@
   "id": "company",
   "title": "기업대비",
   "emoji": "📝",
-  "desc": "기업별 서술 과제와 설계 연습",
-  "count": 60,
+  "desc": "백엔드 직무과제 · 서술형과 DB·API 설계",
+  "count": 70,
   "order": 45,
-  "lessons": 23,
+  "lessons": 15,
   "cover": "mint"
  },
  {
