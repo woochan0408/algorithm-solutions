@@ -1,4 +1,5 @@
 [
+ {"id": "sql-lol-gank-gap", "title": "우리 정글은 어디에?", "emoji": "🌲", "src": "lol-gank-gap.md", "date": "2026-12-30", "url": "https://woochan0408.github.io/algorithm-solutions/#solve/sql-lol-gank-gap", "lv": 2, "kw": ["집합 연산", "GROUP BY", "CASE WHEN"], "domain": "롤"},
  {"id": "sql-hotel-1307", "title": "호텔 1307호 살인사건", "emoji": "🏨", "src": "hotel-1307.md", "date": "2026-12-30", "url": "https://woochan0408.github.io/algorithm-solutions/#solve/sql-hotel-1307", "lv": 4, "kw": ["집합 연산", "JOIN", "GROUP BY", "CASE WHEN"], "domain": "추리"},
  {"id": "sql-popup-store", "title": "팝업스토어 운영 실적 조회", "emoji": "🛍️", "src": "popup-store.md", "date": "2026-03-24", "url": "https://woochan0408.github.io/algorithm-solutions/#solve/sql-popup-store", "lv": 4, "kw": ["집합 연산", "JOIN", "GROUP BY", "HAVING", "CASE WHEN"], "domain": "참신"},
  {"id": "sql-ufo", "title": "UFO 목격 신고 집계", "emoji": "🛸", "src": "ufo.md", "date": "2026-03-06", "url": "https://woochan0408.github.io/algorithm-solutions/#solve/sql-ufo", "lv": 2, "kw": ["JOIN", "GROUP BY", "NULL 처리"], "domain": "참신"},
