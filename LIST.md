@@ -1,11 +1,12 @@
 <!-- 이 파일은 scripts/build.py 가 data/ 에서 만듭니다. 직접 고치지 마세요. -->
 
-# 알고리즘 풀이 전체 목록 (216문제)
+# 알고리즘 풀이 전체 목록 (217문제)
 
 <a href="https://woochan0408.github.io/algorithm-solutions/"><img src="https://img.shields.io/badge/%EA%B2%80%EC%83%89%20%C2%B7%20%ED%95%84%ED%84%B0-%ED%8E%98%EC%9D%B4%EC%A7%80%EC%97%90%EC%84%9C%20%EB%B3%B4%EA%B8%B0-1F6FEB?style=for-the-badge" alt="검색 · 필터 페이지에서 보기"></a> <a href="README.md"><img src="https://img.shields.io/badge/%EC%B2%98%EC%9D%8C%EC%9C%BC%EB%A1%9C-README-24292F?style=for-the-badge" alt="처음으로 README"></a>
 
 | 날&#8288;짜 | 난이도 | 문제 | 분류 | 출처 | 풀&#8288;이 | 메모 |
 |:--:|:--:|:--|:--:|:--:|:--:|:--|
+| 2026&#8209;12&#8209;31 | Medium | [🌡️ 일일 온도](https://leetcode.com/problems/daily-temperatures/description/) | 스택/큐 | 리트코드 | [풀&#8288;이](solutions/Stack_Queue/%EC%9D%BC%EC%9D%BC%EC%98%A8%EB%8F%84_739.md) | 더 따뜻한 날을 기다리는 날짜의 인덱스를 단조 스택에 저장 |
 | 2026&#8209;12&#8209;30 | Medium | [🍊 썩어 가는 오렌지](https://leetcode.com/problems/rotting-oranges/description/) | BFS/DFS | 리트코드 | [풀&#8288;이](solutions/BFS_DFS/%EC%8D%A9%EC%96%B4%EA%B0%80%EB%8A%94%EC%98%A4%EB%A0%8C%EC%A7%80_994.md) | 처음부터 썩은 오렌지를 모두 큐에 넣고, BFS가 끝난 뒤 남은 싱싱한 오렌지 수를 확인한다. |
 | 2026&#8209;12&#8209;30 | Medium | [📊 가장 자주 나오는 원소 k개](https://leetcode.com/problems/top-k-frequent-elements/description/) | 정렬 | 리트코드 | [풀&#8288;이](solutions/Sorting/%EA%B0%80%EC%9E%A5%EC%9E%90%EC%A3%BC%EB%82%98%EC%98%A4%EB%8A%94%EC%9B%90%EC%86%8Ck%EA%B0%9C_347.md) | 같은 빈도의 원소를 묶고, 빈도가 높은 순서대로 원소 k개를 모은다. |
 | 2026&#8209;12&#8209;28 | Medium | [💧 물을 가장 많이 담는 용기](https://leetcode.com/problems/container-with-most-water/description/) | 투포인터 | 리트코드 | [풀&#8288;이](solutions/Two_Pointer/%EB%AC%BC%EC%9D%84%EA%B0%80%EC%9E%A5%EB%A7%8E%EC%9D%B4%EB%8B%B4%EB%8A%94%EC%9A%A9%EA%B8%B0_11.md) | 양끝에서 시작해 낮은 쪽을 옮기며 최대 넓이 갱신 |

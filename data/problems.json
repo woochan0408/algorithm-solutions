@@ -1,5 +1,20 @@
 [
  {
+  "category": "Stack_Queue",
+  "tier": {
+   "kind": "etc",
+   "label": "Medium"
+  },
+  "emoji": "🌡️",
+  "title": "일일 온도",
+  "url": "https://leetcode.com/problems/daily-temperatures/description/",
+  "source": "리트코드",
+  "file": "solutions/Stack_Queue/일일온도_739.md",
+  "date": "2026-12-31",
+  "comment": "더 따뜻한 날을 기다리는 날짜의 인덱스를 단조 스택에 저장",
+  "practice": "lc-739"
+ },
+ {
   "category": "BFS_DFS",
   "tier": {
    "kind": "etc",
