@@ -27,6 +27,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import theory_films  # noqa: E402
 import theory_build  # noqa: E402
 
 ROOT = theory_build.ROOT
@@ -177,6 +178,7 @@ def main():
     if PLAIN.exists():
         shutil.rmtree(PLAIN)
     PLAIN.mkdir(parents=True)
+    films = theory_films.pack(PLAIN, OUT)
     for sid, d in theory_build.subject_dirs().items():
         subject, qs = theory_build.load_subject(d, errors, warns)
         nd = new_dir(sid, d)
@@ -223,6 +225,12 @@ def main():
             errors.append(f"{sid}: 모의시험 전용 문항의 시험 id·쪽·유형 확인 필요")
         qs = [q for q in qs if not q.get("paper")]
         pack = {"subject": subject, "toc": toc, "books": books, "questions": [theory_build.pack_question(q, md) for q in qs]}
+        if films.get(sid) and not draft:
+            pack["films"] = films[sid]
+            lids = {l["id"] for l in toc["lessons"]}
+            for film in films[sid]:
+                if not lids.issuperset(film["lessons"]):
+                    errors.append(f"{sid} 영상 {film['id']}의 개념서 연결 확인 필요")
         # 기존 시험의 문항 키는 유지하되 새 문제집·출제 목록에는 포함하지 않는다.
         history = d / "exam-history.json"
         if not draft and history.is_file():

@@ -320,6 +320,7 @@ pre.out{background:var(--panel);color:var(--ink)}
 }
 </style>
 <link rel="stylesheet" href="theory.css">
+<link rel="stylesheet" href="theory-films.css">
 <link rel="stylesheet" href="theory-books.css">
 </head>
 <body>
@@ -373,6 +374,7 @@ pre.out{background:var(--panel);color:var(--ink)}
   </div>
   <div class="db"><div class="md" id="dbody"></div></div>
 </section>
+<script src="theory-films.js"></script>
 <script src="theory.js"></script>
 <script src="theory-books.js"></script>
 <script>
@@ -460,6 +462,7 @@ function hi(text){
 }
 function render(){
   if(state.tab==='th'&&!thOk()){ state.tab='algo'; state.th=''; }   // 이론 탭은 주인만 본다
+  if(state.tab!=='th') TheoryFilms.stop();
   const all=items(), lc=state.tab==='lc';
   // 탭
   $('tabs').innerHTML=[['algo','알고리즘'],['sql','SQL']].concat(DATA.lc?[['lc','프리미엄']]:[]).concat(thOk()?[['th','이론']]:[]).map(([k,l])=>`<button data-tab="${k}" class="${state.tab===k?'on':''}">${l}<span class="c">${k==='lc'?(LC?LC.entries.length:''):k==='th'?Theory.total():DATA[k].length}</span></button>`).join('');
@@ -559,7 +562,7 @@ function setTab(t){ if(state.tab===t) return; state.tab=t; state.th=''; state.li
 function route(){
   const h=decodeURIComponent(location.hash.slice(1));
   const sm=h.match(/^solve\/([\w-]+)$/);
-  if(sm){ openSolve(sm[1]); return; }
+  if(sm){ TheoryFilms.stop(); openSolve(sm[1]); return; }
   closeSolve(); state.exam=null;
   const em=h.match(/^exam(?:\/(\w+))?$/);
   if(em&&DATA.lc){ setTab('lc'); state.exam=em[1]||'list'; const pr=lcLoad(); render(); pr.then(ok=>state.tab==='lc'&&render()); window.scrollTo(0,0); return; }
