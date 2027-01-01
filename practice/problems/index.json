@@ -192,6 +192,270 @@
     "level": "Lv. 2"
   },
   {
+    "id": "encore-penguin-booth",
+    "title": "펭귄 졸업 앨범",
+    "type": "DP",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "encore-soup-skates",
+    "title": "롤러스케이트로 국 배달",
+    "type": "최단경로",
+    "level": "Lv. 3"
+  },
+  {
+    "id": "encore-lantern-nursery",
+    "title": "도깨비불 야간 보육원",
+    "type": "구현",
+    "level": "Lv. 3"
+  },
+  {
+    "id": "encore-clown-egg",
+    "title": "용의 알을 웃겨라",
+    "type": "DP",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "encore-mirror-ducks",
+    "title": "거울 속 오리 떼",
+    "type": "DP",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "encore-rain-recital",
+    "title": "빗방울 독주회",
+    "type": "DP",
+    "level": "Lv. 3"
+  },
+  {
+    "id": "encore-mole-duet",
+    "title": "두더지 합창단의 방음 공사",
+    "type": "그래프",
+    "level": "Lv. 3"
+  },
+  {
+    "id": "encore-mask-bis",
+    "title": "탈바꿈 앙코르",
+    "type": "그래프",
+    "level": "Lv. 3"
+  },
+  {
+    "id": "encore-whale-whistle",
+    "title": "고래 호텔의 기상 나팔",
+    "type": "최단경로",
+    "level": "Lv. 3"
+  },
+  {
+    "id": "encore-kite-tails",
+    "title": "꼬리가 긴 가오리연",
+    "type": "그리디",
+    "level": "Lv. 3"
+  },
+  {
+    "id": "encore-haunted-booth",
+    "title": "귀신의 집 역면접",
+    "type": "그리디",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "encore-cloud-beasts",
+    "title": "구름 동물 도감",
+    "type": "브루트포스",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "encore-lighthouse-wink",
+    "title": "등대의 윙크",
+    "type": "그리디",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "encore-hatch-day",
+    "title": "모이통 앞자리 쟁탈전",
+    "type": "BFS/DFS",
+    "level": "Lv. 3"
+  },
+  {
+    "id": "encore-cats-on-cushions",
+    "title": "고양이 방석 이사",
+    "type": "분할정복",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "encore-moon-auction",
+    "title": "달토끼 경매장의 도장값",
+    "type": "정렬",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "encore-tin-festival",
+    "title": "깡통 밴드의 앙코르",
+    "type": "DP",
+    "level": "Lv. 3"
+  },
+  {
+    "id": "encore-pup-train",
+    "title": "꼬리를 물면 출발 못 해요",
+    "type": "백트래킹",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "encore-ghost-marquee",
+    "title": "유령 극장의 간판지기",
+    "type": "BFS",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "encore-rainbow-slide",
+    "title": "무지개 미끄럼틀의 잉크 배달",
+    "type": "스택/큐",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "encore-dream-loom",
+    "title": "겨울잠 전용 꿈 이불",
+    "type": "DP",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "encore-sherbet-wind",
+    "title": "셔벗 성을 녹이는 바람",
+    "type": "구현",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "encore-snore-recital",
+    "title": "코골이 독주회",
+    "type": "DP",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "encore-parrot-tape",
+    "title": "앵무새가 잘라 먹은 필름",
+    "type": "스택/큐",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "encore-star-arks",
+    "title": "토성 고리 원정대",
+    "type": "이분탐색",
+    "level": "Lv. 3"
+  },
+  {
+    "id": "encore-whale-echo",
+    "title": "두 바다에서 들려온 휘파람",
+    "type": "DP",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "encore-mushroom-radio",
+    "title": "버섯 숲의 지하 방송국",
+    "type": "그래프",
+    "level": "Lv. 3"
+  },
+  {
+    "id": "encore-lantern-post",
+    "title": "등불 우체국의 야간 편지",
+    "type": "백트래킹",
+    "level": "Lv. 1"
+  },
+  {
+    "id": "encore-sleeping-nursery",
+    "title": "낮잠 시간의 장난감 수거 작전",
+    "type": "DP",
+    "level": "Lv. 3"
+  },
+  {
+    "id": "encore-paint-paws",
+    "title": "물감 발바닥과 알리바이",
+    "type": "백트래킹",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "encore-rewind",
+    "title": "범인은 첫 장면에서 체포된다",
+    "type": "BFS/DFS",
+    "level": "Lv. 3"
+  },
+  {
+    "id": "encore-moon-dials",
+    "title": "오늘 밤 달은 열두 가지 맛",
+    "type": "그리디",
+    "level": "Lv. 3"
+  },
+  {
+    "id": "encore-shadow-cast",
+    "title": "주연 배우의 그림자가 파업했다",
+    "type": "그리디",
+    "level": "Lv. 1"
+  },
+  {
+    "id": "encore-bubble-mail",
+    "title": "숨 한 번에 배달하는 편지",
+    "type": "이분탐색",
+    "level": "Lv. 3"
+  },
+  {
+    "id": "encore-firework",
+    "title": "한밤의 불꽃을 주머니에 넣는 법",
+    "type": "비트마스킹",
+    "level": "Lv. 3"
+  },
+  {
+    "id": "encore-whisper",
+    "title": "임금님 귀는 몇 갈래로 퍼질까",
+    "type": "그리디",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "encore-blooper",
+    "title": "방송 사고도 예고편이 된다",
+    "type": "투포인터",
+    "level": "Lv. 3"
+  },
+  {
+    "id": "encore-roast",
+    "title": "결혼식 양가 축사 대결",
+    "type": "백트래킹",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "encore-jelly",
+    "title": "스카이라인을 먹는 방법",
+    "type": "스택/큐",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "encore-pigeon",
+    "title": "비둘기 패션쇼의 다음 착장",
+    "type": "구현",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "encore-dragon-dance",
+    "title": "용춤 추다 포장마차를 치면 안 돼",
+    "type": "DP",
+    "level": "Lv. 3"
+  },
+  {
+    "id": "encore-photobomb",
+    "title": "유령 증명사진은 노출 시간 0초",
+    "type": "그리디",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "encore-octave",
+    "title": "주전자가 독창을 맡은 날",
+    "type": "최단경로",
+    "level": "Lv. 3"
+  },
+  {
+    "id": "encore-web-bells",
+    "title": "거미가 잠든 사이에",
+    "type": "트리",
+    "level": "Lv. 3"
+  },
+  {
     "id": "jar-two-slot-deploy",
     "title": "두 칸 교대 배포",
     "type": "구현",

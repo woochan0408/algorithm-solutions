@@ -6,6 +6,7 @@
 
 - ref: 정답 함수. 숨은 테스트의 기대값을 이걸로 계산한다.
 - examples: 문제에 보이는 입출력 예 (args 리스트)
+- checks: 직접 계산한 예제 정답 목록 (선택)
 - hidden: 숨은 테스트 입력을 만드는 함수 (args 리스트들을 반환)
 """
 import json
@@ -1660,9 +1661,15 @@ for _path in sorted(Path(__file__).resolve().parent.glob("problems_*.py")):
 
 def main():
     index = []
+    seen = set()
     for p in PROBLEMS:
+        if p["id"] in seen:
+            raise ValueError(f"문제 ID 중복: {p['id']}")
+        seen.add(p["id"])
         ref = p["ref"]
         examples = [{"args": a, "expected": ref(*json.loads(json.dumps(a)))} for a in p["examples"]]
+        if "checks" in p and [e["expected"] for e in examples] != p["checks"]:
+            raise ValueError(f"{p['id']}: 예제 정답이 직접 계산한 값과 다릅니다")
         hidden = [{"args": a, "expected": ref(*json.loads(json.dumps(a)))} for a in p["hidden"]()]
         data = {
             "id": p["id"], "title": p["title"], "type": p["type"], "level": p["level"],

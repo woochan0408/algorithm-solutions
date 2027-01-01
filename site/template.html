@@ -448,7 +448,8 @@ function match(e, skip){
 }
 function matchText(e){
   if(state.q){
-    const hay=(e.title+' '+e.comment+' '+e.num+' '+(e.cat||'')+' '+(e.keywords||[]).join(' ')+' '+e.source+' '+e.date).toLowerCase();
+    const series=/^(sql-)?encore-/.test(e.practice) ? ' 재도전' : '';
+    const hay=(e.title+' '+e.comment+' '+e.num+' '+(e.cat||'')+' '+(e.keywords||[]).join(' ')+' '+e.source+' '+e.date+series).toLowerCase();
     const body = bodies && e.slug ? bodies[e.slug]||'' : '';
     for(const term of state.q.toLowerCase().split(/\s+/).filter(Boolean)) if(!hay.includes(term) && !body.includes(term)) return false;
   }
@@ -569,6 +570,11 @@ function route(){
   const tm=h.match(/^th(?:\/(.*))?$/);
   if(tm&&thOk()){ const was=state.th; setTab('th'); state.th=tm[1]||''; render(); if(was!==state.th) window.scrollTo(0,0); return; }
   if(h==='sql'){ setTab('sql'); render(); return; }
+  if(h==='encore'){
+    setTab('algo'); state.retry=false; state.limit=80;
+    Object.values(state.f).forEach(s=>s.clear());
+    state.q=$('q').value='재도전'; render(); return;
+  }
   if(h==='lc'&&DATA.lc){ setTab('lc'); const pr=lcLoad(); render(); pr.then(ok=>state.tab==='lc'&&render()); return; }
   if(h==='retry'){ state.retry=true; render(); return; }
   const m=h.match(/^([as])\/(.+)$/);
