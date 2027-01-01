@@ -684,7 +684,7 @@ const Theory = (() => {
       return `<a class="ib" href="${esc(href)}"${internal ? '' : ' target="_blank" rel="noopener noreferrer"'}>${esc(label)} ${internal ? '→' : '↗'}</a>`;
     }).join('');
     const videos = (S.films || []).filter(v => v.lessons.includes(lid));
-    const videoBtn = videos.length ? `<a class="ib" href="#th/${sid}/films${videos.length===1?'/'+videos[0].id:''}">▷ 풀이 영상${videos.length>1?' '+videos.length:''}</a>` : '';
+    const videoBtn = videos.length ? `<a class="ib" href="#th/${sid}/films${videos.length===1?'/'+videos[0].id:'/l-'+lid}">▷ 풀이 영상${videos.length>1?' '+videos.length:''}</a>` : '';
     const labBtn = labs.length ? `<button class="ib" type="button" data-go="labs" title="이 쪽의 실습 문제로 내려갑니다">실습 ${labs.length}</button>` : '';
     const labBox = labs.length ? `<section class="th-labs" id="th-labs"><h3>실습<small>배운 것을 바로 풀어 봅니다 · 통과하면 이 쪽의 문제를 맞힌 것으로 적습니다</small></h3>${labs.map(x => { const at = passAt(x.r), tried = ((x.r || {}).submissions || []).length > 0;
       return `<a class="th-lab" href="#solve/${esc(x.P.id)}" data-go="solve" data-pid="${esc(x.P.id)}"><span class="tag">${prKind(x.P)}</span><b>${esc(x.P.title)}</b>${at ? chip('solved', '통과') : tried ? chip('tried', '통과 전') : ''}<em>${at ? '다시 풀기' : tried ? '이어서 풀기' : '풀기'} →</em></a>`; }).join('')}</section>` : '';
@@ -942,7 +942,7 @@ const Theory = (() => {
     cur = null;
     if (p[1] === 'films' && S.films?.length) {
       $('filters').innerHTML = '';
-      TheoryFilms.view(sid, S, p[2], subnav(sid, 'films'), shell, fetchLocked);
+      TheoryFilms.view(sid, S, p[2], subnav(sid, 'films'), shell, fetchLocked, p[3]);
       return;
     }
     if (p[1] === 'book') { if (p[2]) bookView(sid, p[2], p[3]); else bookIndex(sid); return; }

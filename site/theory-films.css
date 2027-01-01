@@ -32,6 +32,11 @@
 .fl-state th,.fl-state td{text-align:center;padding:.78cqw .55cqw;border:1px solid var(--rule);font-variant-numeric:tabular-nums;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;transition:background .35s,color .35s;vertical-align:middle}
 .fl-state th{background:#f1f6f9;color:#466074;font-size:.85em;font-weight:650}
 .fl-work:has(.fl-write) :is(td,th){padding-block:.36cqw}
+@container (min-width:701px){
+  .fl-work:has(.fl-write):has(tr:nth-child(6)){gap:1cqw}
+  .fl-work:has(.fl-write) table:has(tr:nth-child(6)) :is(td,th){padding-block:.16cqw}
+  .fl-state:has(tr:nth-child(6)) + .fl-note.fl-write{line-height:1.32;padding-block:.45em}
+}
 .fl-state .hot.ink{background:#caf2e5;color:#074f46;font-weight:750}
 .fl-state .diff.ink{background:#e9f2ff}
 .fl-note{align-self:center;text-align:center;font-size:clamp(15px,2.05cqw,29px);line-height:1.42;letter-spacing:-.02em;color:#254c76;font-weight:700;word-break:keep-all;overflow-wrap:anywhere;text-decoration:underline;text-decoration-color:#fad5d8;text-underline-offset:.12em;text-decoration-thickness:.28em;text-decoration-skip-ink:none;max-width:100%;padding-bottom:.45em}
@@ -43,6 +48,8 @@
 .fl-erd em{font:600 .8em monospace;padding:0 .25em;position:absolute;bottom:.3em}
 .fl-erd em+em{right:0}
 .fl-erd small{position:absolute;top:.35em;width:100%;text-align:center;font-size:.72em;overflow-wrap:anywhere}
+.fl-erd:has(>div:nth-child(5))>div{margin:.78em 0}
+.fl-erd:has(>div:nth-child(5)) b{padding-block:.32em}
 .fl-controls{padding:0 2.7cqw 1cqw;line-height:1}
 .fl-seek{width:100%;height:22px;display:block;margin:0;appearance:none;-webkit-appearance:none;cursor:pointer;accent-color:var(--fl);background:linear-gradient(to right,var(--fl) var(--played),#dae6e4 var(--played)) center/100% 5px no-repeat}
 .fl-seek::-webkit-slider-thumb{appearance:none;width:14px;height:14px;background:var(--fl);border-radius:50%}
@@ -93,6 +100,7 @@ body:has(.fl-wide){overflow:hidden}
 .fl-player{scroll-margin-top:6px}
 @container (max-width:700px){
   .fl-player .fl-source{max-height:min(25dvh,215px)}
+  .fl-player .fl-source:has(.fl-hole){max-height:min(39dvh,340px)}
   .fl-caption{min-height:5.92em}
   .fl-work{gap:10px}
   .fl-note.fl-write{font-size:12px}
@@ -112,3 +120,29 @@ body:has(.fl-wide){overflow:hidden}
 .fl-track span{position:relative;text-align:center;background:var(--tone);border:1px solid white;padding:.4em 0;line-height:1.3}
 .fl-track i{font-style:normal;font-weight:500;position:absolute;top:110%;left:-.3em}
 .fl-track>i{top:auto;bottom:.01em;left:auto;right:.15em}
+.fl-groups{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px}
+.fl-groups .ib{gap:6px}
+.fl-groups .ib[aria-current=true]{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.fl-groups small{font-variant-numeric:tabular-nums;opacity:.85}
+.fl-list{margin-bottom:26px}
+.fl-list h3{margin:0;padding:6px 10px;border-bottom:1px solid var(--line);font-size:16px}
+.fl-list h3 small{margin-left:6px;color:var(--sub);font-weight:500}
+#th-film+.th-go .ib{height:auto;min-height:32px;padding-block:5px;white-space:normal}
+.fl-fig,.fl-bits,.fl-sort,.fl-stack{margin: .65em auto 0;clip-path:inset(0 calc(100% - var(--trace)) 0 0)}
+.fl-fig{display:block;width:min(100%, 17em);height:7em;font:600 .96em ui-monospace,monospace;fill:#234658}
+.fl-fig text{font-size:16px}
+.fl-fig .fl-tiny{font-size:13px;fill:#476278}
+.fl-bits,.fl-sort{display:flex;font:600 .9em ui-monospace,monospace;text-align:center;gap:.18em}
+.fl-bits span,.fl-sort span{flex:1;display:grid;gap:.25em;align-items:center}
+.fl-bits span:nth-child(4){margin-right:.65em}
+.fl-bits b,.fl-sort b,.fl-stack b{padding:.26em .15em;background:#edf4fb;border-radius:4px}
+.fl-bits .lit,.fl-sort .lit,.fl-stack b:last-child{background:#c7efdf;color:#15594d}
+.fl-sort{height:6em}
+.fl-sort span{display:flex;flex-direction:column;justify-content:end}
+.fl-sort b{width:86%;min-height:1.36em;display:grid;place-content:center}
+.fl-sort .watch{background:#ffdfd7;padding-inline:.42em;border-radius:4px}
+.fl-stack{padding:.5em 0;text-align:center;font:600 .9em ui-monospace,monospace}
+.fl-stack b{display:inline-block;padding-inline:.48em}
+.fl-state:has(:is(.fl-fig,.fl-sort)) :is(td,th){padding-block:.26cqw}
+.fl-source .fl-hole{font:inherit;display:inline;color:#8c4627;background:#ffe3d5;box-shadow:inset 0 -2px #cb8664;border-radius:3px;padding:0 .18em}
+.fl-source .fl-hole.done{color:#0c5547;background:#c7f3e7;box-shadow:inset 0 -2px #60b6a2}

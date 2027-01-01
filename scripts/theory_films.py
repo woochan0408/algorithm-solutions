@@ -14,6 +14,7 @@ SRC = Path(__file__).resolve().parents[1] / 'private/theory/films'
 AUDIO = SRC / 'voice'
 VOICE = 'Yuna'
 RATE = 148
+DESIGN = 'design-db design-api design-index'
 LESSONS = [
     'c-pointer-array', 'c-pointer-2d', 'c-struct c-linked-list', 'c-function-scope c-recursion',
     'java-inheritance-binding', 'java-constructor-order java-overloading',
@@ -21,7 +22,37 @@ LESSONS = [
     'py-slicing py-comprehension-lambda', 'py-reference-copy',
     'sql-group-having sql-join sql-subquery', 'subnetting subnetting-variants',
     'cpu-scheduling-types cpu-scheduling-calc', 'page-replacement',
-] + ['design-db design-api design-index'] * 4
+    *([DESIGN] * 4),
+    # 같은 쪽의 새 문제도 기존 영상 번호와 링크는 유지한다.
+    'c-control-flow', 'c-operators', 'c-string c-pointer-array', 'c-function-scope',
+    'c-function-pointer', 'c-tree-stack-queue c-recursion', 'c-tree-stack-queue', 'c-sort sort-search-theory',
+    'java-field-static-hiding', 'java-string', 'java-interface-enum java-inheritance-binding',
+    'java-reference-array', '', '',
+    'py-basics', 'py-string-methods', 'py-set-dict', 'py-reference-copy',
+    'py-class', 'py-comprehension-lambda',
+    'sql-join', 'sql-distinct-union', 'sql-dcl-window', 'sql-subquery',
+    'sql-distinct-union', 'sql-dml', 'transaction-recovery sql-dcl-window', 'sql-group-having sql-join',
+    'subnetting-variants', 'cpu-scheduling-calc', 'cpu-scheduling-calc', 'page-replacement',
+    'ds-theory', 'coverage-types coverage-path', 'db-keys normalization normal-form-judging',
+    'relational-algebra relational-algebra-result',
+    *([DESIGN] * 6),
+    'sort-search-theory', 'c-string', 'c-linked-list', 'c-recursion c-number-algo',
+    'java-interface-enum java-inheritance-binding', 'java-constructor-order',
+    'py-set-dict py-comprehension-lambda', 'py-basics py-set-dict',
+    'sql-ddl db-integrity', 'sql-dml', 'sql-dcl-window', 'sql-subquery',
+]
+
+
+# 번호는 영구 링크다. 권과 유형은 잠긴 목차에만 보낸다.
+SERIES = [
+    ('기본 실전', ['C']*4 + ['Java']*4 + ['Python']*2 + ['SQL'] + ['계산']*3),
+    ('기본 설계', ['설계']*4),
+    ('C · Java', ['C']*8 + ['Java']*6),
+    ('Python · SQL', ['Python']*6 + ['SQL']*8),
+    ('계산 · 자료구조 · DB', ['계산']*4 + ['스택', '테스트', 'DB', 'DB']),
+    ('응용 설계', ['설계']*6),
+    ('빈칸 채우기', ['C']*4 + ['Java']*2 + ['Python']*2 + ['SQL']*4),
+]
 
 
 def read(p):
@@ -35,11 +66,19 @@ def load(num):
             raise ValueError(f'{num}: {k}')
     if not data['source'] or len(data['steps']) < 18 or '/Users/' in str(data):
         raise ValueError(num)
+    holes = set(re.findall('[①-⑳]', '\n'.join(data['source'])))
+    filled = set()
     for i, s in enumerate(data['steps']):
         if not (s['title'] and s['phase'] and s['say'].strip() and s['note'] and s['grid']
                 and all(0 < n <= len(data['source']) for n in s['lines'])
                 and all(len(r) == len(s['grid'][0]) for r in s['grid'])):
             raise ValueError(f'{num} 장면 {i+1}')
+        for key, value in s.get('fills', {}).items():
+            if key not in holes or key in filled or not value.strip():
+                raise ValueError(f'{num} 장면 {i+1}의 빈칸 확인 필요')
+            filled.add(key)
+    if (filled or int(num) in {46, *range(61, 73)}) and (not holes or filled != holes):
+        raise ValueError(f'{num} 정답이 없는 빈칸이 있습니다.')
     return data
 
 
@@ -76,7 +115,7 @@ def render(num):
                 if w.getnchannels()!=1 or w.getsampwidth()!=2 or w.getnframes()<hz:
                     raise ValueError(f'{num}-{i+1} 음성 합성 실패')
                 pieces.append(w.readframes(w.getnframes()))
-        target = 300 if int(num)<=14 else 600
+        target = 600 if LESSONS[int(num)-1] == DESIGN else 300
         pause = max(.85, min(2.75, (target-sum(map(len,pieces))/2/hz)/len(pieces)))
         starts = []
         with wave.open(str(d/'all.wav'),'wb') as w:
@@ -99,7 +138,8 @@ def pack(plain, existing):
         return {}
     dest.mkdir()
     library = {'ipe':[], 'company':[]}
-    for n, lessons in enumerate(LESSONS,1):
+    groups = [(name, tag) for name, tags in SERIES for tag in tags]
+    for n, (lessons, (series, tag)) in enumerate(zip(LESSONS, groups, strict=True), 1):
         num = f'{n:02}'
         data = load(num)
         timing = read(AUDIO / f'{num}.json')
@@ -113,13 +153,13 @@ def pack(plain, existing):
         data['seconds'] = timing['seconds']
         (dest / f'{num}.json').write_text(json.dumps(data,ensure_ascii=False), encoding='utf8')
         shutil.copyfile(AUDIO / f'{num}.m4a', dest / f'{num}.m4a')
-        library['ipe' if n<=14 else 'company'].append(dict(
-            id=num,title=data['title'],ask=data['ask'],seconds=data['seconds'],lessons=lessons.split()))
+        library['company' if lessons == DESIGN else 'ipe'].append(dict(
+            id=num,series=series,tag=tag,title=data['title'],ask=data['ask'],seconds=data['seconds'],lessons=lessons.split()))
     return library
 
 
 if __name__ == '__main__':
     AUDIO.mkdir(exist_ok=True)
-    nums = [f'{int(n):02}' for n in sys.argv[1:]] or [f'{n:02}' for n in range(1,19)]
+    nums = [f'{int(n):02}' for n in sys.argv[1:]] or [f'{n:02}' for n in range(1, len(LESSONS)+1)]
     with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
         list(pool.map(render,nums))

@@ -1,6 +1,10 @@
 // 음성의 실제 재생 시각이 장면·필기·자막의 공통 기준이다.
 const TheoryFilms = (() => {
-  const clock = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+  const clock = t => {
+    // 오디오 샘플 단위로 나눈 299.999초도 5:00으로 표시한다.
+    const seconds = Math.floor(t+.002);
+    return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+  };
   const num = n => String(n).padStart(2, '0');
   const index = sid => '#th/' + sid + '/films';
   const link = (sid, item) => index(sid) + '/' + item.id;
@@ -17,10 +21,28 @@ const TheoryFilms = (() => {
     current = null;
   }
   window.addEventListener('pagehide', () => current?.audio.pause());
-  function library(sid, films) {
-    return `<div class="fl-list">${films.map(f => `<a href="${link(sid, f)}">
-      <i>${f.id}</i><span><small>${group(f.id)}</small><b>${esc(f.title)}</b></span>
-      <time>${clock(f.seconds)}</time>${play}</a>`).join('')}</div>`;
+  function library(sid, S, filter) {
+    const groups = [...new Set(S.films.map(f=>f.series || '실전 풀이'))];
+    const lesson = filter?.startsWith('l-') && S.lessonById[filter.slice(2)];
+    const selected = groups.findIndex((_, i) => filter==='set-'+i);
+    const pills = [['전체', '', S.films.length], ...groups.map((name,i)=>
+      [name,'set-'+i,S.films.filter(f=>(f.series || '실전 풀이')===name).length])];
+    const nav = lesson
+      ? `<div class="th-go"><a class="ib" href="#th/${sid}/l/${esc(lesson.id)}">← 개념서</a>
+          <b>${esc(lesson.title)}</b><a class="ib" href="${index(sid)}">전체 영상</a></div>`
+      : `<nav aria-label="영상 묶음" class="fl-groups">${pills.map(([title,k,count],i)=>
+          `<a class="ib" href="${index(sid)+(k?'/'+k:'')}" aria-current="${selected===i-1}">${esc(title)} <small>${count}</small></a>`).join('')}</nav>`;
+    const suffix = lesson || selected>=0 ? '/'+esc(filter) : '';
+    return nav + groups.map((name,i)=>{
+      if (selected>=0 && selected!==i) return '';
+      const list=S.films.filter(f=>(f.series || '실전 풀이')===name && (!lesson || f.lessons.includes(lesson.id)));
+      if (!list.length) return '';
+      const minutes=Math.round(list.reduce((sum,f)=>sum+f.seconds,0)/60);
+      return `<section class="fl-list"><h3>${esc(name)} <small>${list.length}편 · 약 ${minutes}분</small></h3>
+        ${list.map(f => `<a href="${link(sid,f)+suffix}">
+          <i>${f.id}</i><span><small>${esc(f.tag || group(f.id))}</small><b>${esc(f.title)}</b></span>
+          <time>${clock(f.seconds)}</time>${play}</a>`).join('')}</section>`;
+    }).join('');
   }
   function button(id, label, glyph) {
     return `<button type="button" class="fl-${id}" title="${label}" aria-label="${label}">${glyph}</button>`;
@@ -58,7 +80,53 @@ const TheoryFilms = (() => {
   function diagram(edges) {
     return `<div class="fl-erd">${edges.map(([a,b,fk])=>`<div><b>${esc(a)}</b><span><em>1</em><em>N</em><small>${esc(fk)}</small></span><b>${esc(b)}</b></div>`).join('')}</div>`;
   }
+  function treeDiagram({labels,active,visited}) {
+    // 완전 이진 트리의 배열 첨자는 1부터 시작한다.
+    function point(n) {
+      const level = Math.floor(Math.log2(n)), count=2**level;
+      return [320*(n-count+.5)/count, 21+level*45];
+    }
+    const lines = labels.map((_,i)=>{
+      if(!i) return '';
+      const [x,y]=point(i+1), [px,py]=point((i+1)>>1);
+      return `<path d="M${px} ${py} L${x} ${y}" stroke="${active===i+1?'#217967':'#b0c2cd'}" stroke-width="${active===i+1?3:2}"/>`;
+    }).join('');
+    const nodes = labels.map((label,i)=>{
+      const [x,y]=point(i+1);
+      const fill = active===i+1?'#ffe0a4':visited.includes(i+1)?'#c7efdf':'#f2f6fa';
+      return `<g transform="translate(${x},${y})"><circle r="17" fill="${fill}" stroke="#8aabba"/>
+        <text y="5" text-anchor="middle">${esc(label)}</text><text class="fl-tiny" x="21" y="5">${i+1}</text></g>`;
+    }).join('');
+    return `<svg class="fl-fig" viewBox="0 0 320 132" role="img" aria-label="이진 트리, 현재 노드 ${esc(labels[active-1]||'없음')}">${lines}${nodes}</svg>`;
+  }
+  function ringDiagram({labels,front,rear}) {
+    const nodes=labels.map((val,i)=>{
+      const x=i===0||i===3?83:217, y=i<2?28:96;
+      const mark=[i===front?'F':'',i===rear?'R':''].filter(Boolean).join(',');
+      return `<g transform="translate(${x},${y})"><rect x="-28" y="-19" width="56" height="38" rx="7"
+        fill="${i===front?'#ffdfd7':i===rear?'#c7efdf':'#f2f6fa'}" stroke="#91adba"/>
+        <text text-anchor="middle" y="5">${esc(val)}</text>
+        <text text-anchor="middle" x="${x<150?-43:43}" y="5" class="fl-tiny">[${i}]</text>
+        <text text-anchor="middle" x="${x<150?-67:67}" y="5">${mark}</text></g>`;
+    }).join('');
+    return `<svg class="fl-fig" viewBox="0 0 300 124" role="img" aria-label="원형 큐, 앞 ${front}, 뒤 ${rear}">
+      <path d="M116 28H183m-6-5 6 5-6 5M217 51V73m-5-6 5 6 5-6M184 96H117m6-5-6 5 6 5M83 73V51m-5 6 5-6 5 6"
+        fill="none" stroke="#527c8a" stroke-width="2" stroke-linejoin="round"/>${nodes}</svg>`;
+  }
   function drawing(s) {
+    if (s.stack) return `<div class="fl-stack"><small>${esc(s.stack.label)} </small>
+      ${s.stack.items.length?s.stack.items.map(x=>`<b>${esc(x)}</b>`).join(' '):'∅'}
+      ${s.stack.items.length?'<small> ← 맨 위</small>':''}</div>`;
+    if (s.tree) return treeDiagram(s.tree);
+    if (s.ring) return ringDiagram(s.ring);
+    if (s.bits) return `<div class="fl-bits">${[...s.bits].map((v,j)=>
+      `<span><small>${2**(7-j)}</small><b class="${v==='1'?'lit':''}">${esc(v)}</b></span>`).join('')}</div>`;
+    if (s.order) return `<div class="fl-sort">${s.order.values.map((v,i)=>
+      `<span><b class="${i<s.order.locked?'lit':''}" style="height:${v*16}%">${esc(v)}</b>
+        <small class="${i===s.order.watch?'watch':''}">[${i}]</small></span>`).join('')}</div>`;
+    if (s.frames) return `<div class="fl-stack"><small>호출 순서</small> ${s.frames.map((v,i)=>
+      (i?' → ':'')+`<b>${esc(v)}</b>`).join('')}</div>`;
+
     if (s.bars) {
       const colors = [...new Set(s.bars.map(([name])=>name))];
       const end = s.bars.at(-1)[2];
@@ -109,10 +177,50 @@ const TheoryFilms = (() => {
       if (!root.isConnected) return;
       fit(src, 12);
       fit(work, 12);
-      const row = src.querySelector('.on');
-      if (row && src.scrollHeight>src.clientHeight) {
-        src.scrollTop = row.offsetTop - (src.clientHeight-row.offsetHeight)/2;
+      const rows = [...src.querySelectorAll('.on')];
+      if (rows.length && src.scrollHeight>src.clientHeight) {
+        const top = rows[0].offsetTop, last = rows.at(-1);
+        const bottom = last.offsetTop + last.offsetHeight;
+        const row = rows.find(r=>r.querySelector('.fl-hole')) || rows[0];
+        src.scrollTop = bottom-top <= src.clientHeight
+          ? (top+bottom-src.clientHeight)/2
+          : row.offsetTop - (src.clientHeight-row.offsetHeight)/2;
       }
+    }
+    // 앞 장면에서 확정한 식만 모은다. 되감으면 뒤에서 채운 식도 다시 빈칸이 된다.
+    const blanks = new Map();
+    if (f.steps.some(s=>s.fills)) {
+      const fragment = document.createDocumentFragment();
+      src.querySelectorAll('span').forEach(el=>{
+        const parts = el.textContent.split(/([①-⑳])/u);
+        if (parts.length<2) return;
+        parts.forEach((v,j)=>{
+          if (!(j%2)) fragment.append(v);
+          else {
+            const slot=document.createElement('mark');
+            slot.className='fl-hole';
+            slot.textContent=v;
+            if(!blanks.has(v)) blanks.set(v,[]);
+            blanks.get(v).push(slot);
+            fragment.append(slot);
+          }
+        });
+        el.replaceChildren(fragment);
+      });
+    }
+    let filledTo=-2;
+    function fillTo(last) {
+      if(!blanks.size || filledTo===last) return;
+      filledTo=last;
+      const filled=Object.assign({},...f.steps.slice(0,last+1).map(x=>x.fills));
+      for(const [symbol,slots] of blanks) {
+        for(const slot of slots) {
+          slot.textContent=filled[symbol] || symbol;
+          slot.classList.toggle('done',!!filled[symbol]);
+          slot.title=filled[symbol]?symbol+' '+filled[symbol]:symbol;
+        }
+      }
+      layout();
     }
     function draw(t) {
       const i = Math.max(0, f.steps.findLastIndex(s => s.at <= t + 0.005));
@@ -138,6 +246,7 @@ const TheoryFilms = (() => {
       const span = (f.steps[i+1]?.at || f.seconds)-s.at;
       const p = audio.paused || reduced ? 1 : (t-s.at)/span;
       // 한 장면 안에서도 지문 표시 → 표의 변화 → 핵심 식 순으로 쓴다.
+      fillTo(p>=.4 ? i : i-1);
       const progress = Math.min(1,Math.max(0,p*5));
       frame.style.setProperty('--sweep',progress*100+'%');
       work.style.setProperty('--trace',Math.min(100,Math.max(0,(p-.14)*330))+'%');
@@ -231,28 +340,33 @@ const TheoryFilms = (() => {
     }};
   }
 
-  function view(sid,S,id,nav,shell,fetchLocked) {
+  function view(sid,S,id,nav,shell,fetchLocked,origin) {
     const films=S.films, film=films.find(f=>f.id===id);
     const key=state.th;
     if(current?.key===key && current.root.isConnected) return;
     stop();
     if(!film) {
-      shell(nav+library(sid,films));
+      shell(nav+library(sid,S,id));
       return;
     }
-    const next=films[films.indexOf(film)+1];
-    shell(`<div class="th-nav"><a class="ib" href="${index(sid)}">← 풀이 영상</a>
+    const series = [...new Set(films.map(f=>f.series))];
+    const seen = origin?.startsWith('l-') ? films.filter(f=>f.lessons.includes(origin.slice(2))) :
+      origin?.startsWith('set-') ? films.filter(f=>f.series===series[+origin.slice(4)]) : films;
+    const list = seen.includes(film) ? seen : films;
+    const suffix = list!==films && /^(set-\d+|l-[\w-]+)$/.test(origin) ? '/'+origin : '';
+    const next=list[list.indexOf(film)+1];
+    shell(`<div class="th-nav"><a class="ib" href="${index(sid)+suffix}">← 풀이 영상</a>
       <h2>${film.id} · ${esc(film.title)}</h2></div>
       <div id="th-film"><div class="empty">영상을 준비하고 있어요…</div></div>
       <div class="th-go">${film.lessons.map(l=>`<a class="ib" href="#th/${sid}/l/${l}">${esc(S.lessonById[l].title)}</a>`).join('')}
-      ${next?`<a class="ib primary" href="${link(sid,next)}">다음 영상 →</a>`:''}</div>`);
+      ${next?`<a class="ib primary" href="${link(sid,next)+suffix}">다음 영상 →</a>`:''}</div>`);
     const root=$('th-film');
     const path='films/'+id;
     Promise.all([fetchLocked(path+'.json'),fetchLocked(path+'.m4a','audio')]).then(([f,blob])=>{
       if (root.isConnected && state.tab==='th' && state.th===key && thOk()) mount(root,f,blob,sid==='company',key);
     }).catch(()=>{
       root.innerHTML='<div class="empty">영상을 불러오지 못했어요. <button type="button" class="ib">다시 열기</button></div>';
-      root.querySelector('button').onclick=()=>view(sid,S,id,nav,shell,fetchLocked);
+      root.querySelector('button').onclick=()=>view(sid,S,id,nav,shell,fetchLocked,origin);
     });
   }
   return {view,stop};
