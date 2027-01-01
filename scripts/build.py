@@ -359,7 +359,7 @@ def build_site(problems, sql, out: Path):
     shutil.copytree(ROOT / "practice/problems", out / "problems")
     for f in ("worker.js", "harness.py", "sqlworker.js", "sqlcompat.js"):
         shutil.copy(ROOT / "practice" / f, out / f)
-    for f in ("theory.js", "theory.css", "theory-films.js", "theory-films.css", "theory-books.js", "theory-books.css"):
+    for f in ("theory.js", "theory.css", "theory-books.js", "theory-books.css"):
         if (ROOT / "site" / f).exists():
             shutil.copy(ROOT / "site" / f, out / f)
     # 이론 탭: 암호화된 파일만 올라간다 (원본은 private/theory, scripts/theory_lock.py 가 만든다). kit 은 개념서 쪽의 틀이다
@@ -455,7 +455,7 @@ def build_site(problems, sql, out: Path):
     (out / "search.json").write_text(json.dumps(search, ensure_ascii=False), encoding="utf-8")
     tpl = (ROOT / "site/template.html").read_text(encoding="utf-8")
     # 책장 화면이 바뀌면 이전 배포의 스크립트 캐시를 재사용하지 않는다.
-    for asset in ("theory.js", "theory.css", "theory-films.js", "theory-films.css"):
+    for asset in ("theory.js", "theory.css"):
         if (out / asset).exists():
             version = hashlib.sha256((out / asset).read_bytes()).hexdigest()[:12]
             tpl = tpl.replace(f'"{asset}"', f'"{asset}?v={version}"')

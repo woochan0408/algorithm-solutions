@@ -156,9 +156,7 @@ const Theory = (() => {
   }
   async function fetchLocked(path, text) {
     const r = await fetch('thl/' + path + '.bin'); if (!r.ok) throw new Error(path);
-    const payload = new Response(new Blob([await opn(new Uint8Array(await r.arrayBuffer()))]).stream().pipeThrough(new DecompressionStream('gzip')));
-    if (text === 'audio') return new Blob([await payload.arrayBuffer()], {type:'audio/mp4'});
-    const t = await payload.text();
+    const t = await new Response(new Blob([await opn(new Uint8Array(await r.arrayBuffer()))]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
     return text ? t : JSON.parse(t);
   }
   // ---------- 내 문제 묶음 ----------
@@ -354,9 +352,9 @@ const Theory = (() => {
   const back = (href, label) => `<a class="ib" href="${href}">← ${label}</a>`;
   function shell(html) { const el = $('list'); el.innerHTML = `<div class="th">${html}</div>`; $('stats').innerHTML = ''; $('count').textContent = ''; $('active').innerHTML = ''; $('more').hidden = true; }
   const listHref = sid => '#th/' + sid + '/all';   // 책의 첫 화면(#th/<책>)은 개념서, 문제집은 /all
-  // 개념서 · 문제집 · 모의고사에 더해 영상이 있는 책에서만 풀이 영상 탭을 연다.
+  // 책 안은 개념서 · 문제집 · 모의고사 세 칸이다. 없는 칸도 탭은 두고 빈 상태를 보여 준다
   function subnav(sid, on) { const S = subjects[sid]; return `<div class="th-nav">${back('#th', '책장')}<h2>${esc(S.subject.emoji || '')} ${esc(S.subject.title)}</h2><span class="grow"></span>
-    <div class="th-tabs">${[['', '개념서'], ['all', '문제집'], ['exam', '모의고사'], ...(S.films?.length ? [['films','풀이 영상']] : [])].map(([k, l]) => `<a class="ib ${on === k ? 'on' : ''}" href="#th/${k === 'exam' ? 'exam?' + sid : sid + (k ? '/' + k : '')}">${l}</a>`).join('')}</div>${gear()}</div>${setPanel(sid)}`; }
+    <div class="th-tabs">${[['', '개념서'], ['all', '문제집'], ['exam', '모의고사']].map(([k, l]) => `<a class="ib ${on === k ? 'on' : ''}" href="#th/${k === 'exam' ? 'exam?' + sid : sid + (k ? '/' + k : '')}">${l}</a>`).join('')}</div>${gear()}</div>${setPanel(sid)}`; }
   // 설정(자동 채점 안내와 내 문제 올리기)은 톱니 뒤에 둔다. 연 화면에서만 열려 있다
   const GEAR = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
   const setOpen = () => setAt != null && setAt === state.th;
@@ -683,8 +681,6 @@ const Theory = (() => {
       if (!internal && !/^https:\/\//.test(href)) return '';
       return `<a class="ib" href="${esc(href)}"${internal ? '' : ' target="_blank" rel="noopener noreferrer"'}>${esc(label)} ${internal ? '→' : '↗'}</a>`;
     }).join('');
-    const videos = (S.films || []).filter(v => v.lessons.includes(lid));
-    const videoBtn = videos.length ? `<a class="ib" href="#th/${sid}/films${videos.length===1?'/'+videos[0].id:'/l-'+lid}">▷ 풀이 영상${videos.length>1?' '+videos.length:''}</a>` : '';
     const labBtn = labs.length ? `<button class="ib" type="button" data-go="labs" title="이 쪽의 실습 문제로 내려갑니다">실습 ${labs.length}</button>` : '';
     const labBox = labs.length ? `<section class="th-labs" id="th-labs"><h3>실습<small>배운 것을 바로 풀어 봅니다 · 통과하면 이 쪽의 문제를 맞힌 것으로 적습니다</small></h3>${labs.map(x => { const at = passAt(x.r), tried = ((x.r || {}).submissions || []).length > 0;
       return `<a class="th-lab" href="#solve/${esc(x.P.id)}" data-go="solve" data-pid="${esc(x.P.id)}"><span class="tag">${prKind(x.P)}</span><b>${esc(x.P.title)}</b>${at ? chip('solved', '통과') : tried ? chip('tried', '통과 전') : ''}<em>${at ? '다시 풀기' : tried ? '이어서 풀기' : '풀기'} →</em></a>`; }).join('')}</section>` : '';
@@ -693,7 +689,7 @@ const Theory = (() => {
     const nextBtn = next ? `<a class="th-lnext" href="${href(next)}"><small>다음 쪽${!imp && q.stageEnd && q.nextStageNo ? ` · ${q.nextStageNo}단계 ${esc(q.nextStageTitle)}` : ''}</small><b>${esc(next.title)}</b><em>→</em></a>`
       : S.questions.length ? `<a class="th-lnext" href="${listHref(sid)}"><small>책의 마지막 쪽입니다</small><b>문제집으로</b><em>→</em></a>` : `<span class="th-lnext off"><small>책의 마지막 쪽입니다</small><b>끝까지 읽었습니다</b></span>`;
     shell(`<div class="th-nav">${back('#th/' + sid, '목차')}<span class="th-pos">${q.stageNo ? q.stageNo + '단계 · ' : ''}${esc(q.stageTitle || (S.toc.stages.find(x => x.id === L.stage) || {}).title || '')}</span>${stars(L, S.maxStars)}${L.src ? `<span class="th-src">${esc(srcLabel(L.src))}</span>` : ''}<span class="grow"></span>
-        ${prev ? `<a class="ib" href="${href(prev)}" title="이전 쪽 (←)">이전</a>` : ''}${next ? `<a class="ib" href="${href(next)}" title="다음 쪽 (→)">다음 →</a>` : ''}${videoBtn}${labBtn}${qbtn}</div>
+        ${prev ? `<a class="ib" href="${href(prev)}" title="이전 쪽 (←)">이전</a>` : ''}${next ? `<a class="ib" href="${href(next)}" title="다음 쪽 (→)">다음 →</a>` : ''}${labBtn}${qbtn}</div>
       <div class="th-lprog" title="이 책에서 읽은 쪽"><div class="bar2"><i style="width:${q.n ? Math.round(nRead / q.n * 100) : 0}%"></i></div><small>읽은 쪽 ${nRead} / ${q.n}</small>${visit.prev ? `<small class="ago">지난번에 읽은 때 · ${ago(visit.prev)}</small>` : ''}</div>
       <div class="th-stick"><a class="th-fab" href="#th/${sid}" aria-label="목차로 돌아가기" tabindex="-1"><i><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M9.5 3.5 5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></i>목차</a></div>
       <div id="th-lesson"><div class="empty">여는 중…</div></div>${readingLinks ? `<div class="th-go"><b>함께 보기</b>${readingLinks}</div>` : ''}${labBox}
@@ -903,7 +899,6 @@ const Theory = (() => {
 
   // ---------- 주소 → 화면 ----------
   function go() {
-    if (seenTh !== state.th) TheoryFilms.stop();
     wire(); clearInterval(clock); clock = null;
     if (reading && reading.k !== state.th) { reading = null; flushPos(); }   // 쪽을 떠났다: 보던 자리를 다른 기기로도 보낸다
     if (pend && pend.k !== state.th) pend = null;   // 이어서 볼 자리는 그 쪽이 뜰 때 한 번만 쓴다
@@ -940,11 +935,6 @@ const Theory = (() => {
     seenTh = state.th;
     if (p[1] === 'q') { questionView(sid, p[2]); return; }
     cur = null;
-    if (p[1] === 'films' && S.films?.length) {
-      $('filters').innerHTML = '';
-      TheoryFilms.view(sid, S, p[2], subnav(sid, 'films'), shell, fetchLocked, p[3]);
-      return;
-    }
     if (p[1] === 'book') { if (p[2]) bookView(sid, p[2], p[3]); else bookIndex(sid); return; }
     if (S.toc && p[1] === 'l') { lessonView(sid, p[2], fresh); return; }
     if (p[1] === 'design' && S.questions.some(q => q.designTitle)) { designView(sid); return; }
