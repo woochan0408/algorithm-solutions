@@ -36,10 +36,20 @@
   "lessons": 52
  },
  {
-  "id": "company",
+  "id": "career",
   "title": "기업대비",
+  "emoji": "🗂️",
+  "desc": "롯데이노베이트 SI기술팀 · 창작 직무과제",
+  "count": 70,
+  "order": 44,
+  "lessons": 10,
+  "cover": "mint"
+ },
+ {
+  "id": "company",
+  "title": "면접기출",
   "emoji": "📝",
-  "desc": "백엔드 직무과제 · 서술형과 DB·API 설계",
+  "desc": "예상 문제 포함 · 백엔드 직무과제와 DB·API 설계",
   "count": 70,
   "order": 45,
   "lessons": 15,
